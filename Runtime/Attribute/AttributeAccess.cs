@@ -145,25 +145,15 @@ namespace RebornFrame.Spell
             values.EnsureCapacity(layout.Value.Entries.Length);
             for (var index = 0; index < layout.Value.Entries.Length; index++)
             {
-                ref var entry = ref layout.Value.Entries[index];
-                var defaultBits = entry.DefaultBits;
-                values.Add(new AttributeValueSlot
-                {
-                    DefaultBits = defaultBits,
-                    BaseBits = defaultBits,
-                    CurrentBits = defaultBits,
-                    MaxBits = entry.Definition.Behavior == AttributeBehavior.Resource
-                        ? defaultBits
-                        : 0
-                });
+                values.Add(new AttributeValueSlot());
             }
 
             ApplyCurrentOverrides(layout, currentOverrides, values);
         }
 
         /// <summary>
-        ///     在第一次结算前写入这个单位自己的初始值。
-        ///     数值和标记替换基础值；资源可同时替换最大值，并把当前值限制在 0 和最大值之间。
+        ///     写入这个单位的属性数值。布局只声明单位有哪些属性，数值只从这里进入。
+        ///     数值和标记写入基础值；资源可同时写入最大值，并把当前值限制在 0 和最大值之间。
         ///     布局里没有的属性会被跳过。
         /// </summary>
         /// <param name="entityManager">单位所在 World 的实体管理器。</param>
@@ -208,6 +198,7 @@ namespace RebornFrame.Spell
                     if (current > max) current = max;
                     if (initial.HasMax)
                     {
+                        value.DefaultBits = max;
                         value.BaseBits = max;
                         value.MaxBits = max;
                         if (hasStates && (uint)slot < (uint)states.Length)

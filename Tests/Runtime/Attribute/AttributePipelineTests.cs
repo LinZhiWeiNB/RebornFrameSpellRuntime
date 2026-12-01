@@ -390,36 +390,12 @@ namespace RebornFrame.Spell.Tests
                 _catalog,
                 new[]
                 {
-                    new UnitAttributePresetEntry
-                    {
-                        Id = AttackId,
-                        DefaultValue = AttributeValue.FromInt32(10)
-                    },
-                    new UnitAttributePresetEntry
-                    {
-                        Id = HealthId,
-                        DefaultValue = AttributeValue.FromInt32(100)
-                    },
-                    new UnitAttributePresetEntry
-                    {
-                        Id = HiddenId,
-                        DefaultValue = AttributeValue.FromBool(false)
-                    },
-                    new UnitAttributePresetEntry
-                    {
-                        Id = UnscaledHealthId,
-                        DefaultValue = AttributeValue.FromInt32(100)
-                    },
-                    new UnitAttributePresetEntry
-                    {
-                        Id = ZeroHealthId,
-                        DefaultValue = AttributeValue.FromInt32(0)
-                    },
-                    new UnitAttributePresetEntry
-                    {
-                        Id = LongAttackId,
-                        DefaultValue = AttributeValue.FromInt64(0)
-                    }
+                    new UnitAttributePresetEntry { Id = AttackId },
+                    new UnitAttributePresetEntry { Id = HealthId },
+                    new UnitAttributePresetEntry { Id = HiddenId },
+                    new UnitAttributePresetEntry { Id = UnscaledHealthId },
+                    new UnitAttributePresetEntry { Id = ZeroHealthId },
+                    new UnitAttributePresetEntry { Id = LongAttackId }
                 },
                 Allocator.Persistent);
 
@@ -456,6 +432,36 @@ namespace RebornFrame.Spell.Tests
             AttributeAccess.CreateTagCatalogSingleton(_entityManager, _tagCatalog);
             _unit = _entityManager.CreateEntity();
             AttributeAccess.InitializeUnit(_entityManager, _unit, _layout);
+            AttributeAccess.ApplyInitials(
+                _entityManager,
+                _unit,
+                new[]
+                {
+                    new UnitAttributeInitial { Id = AttackId, Raw = 10 },
+                    new UnitAttributeInitial
+                    {
+                        Id = HealthId,
+                        Raw = 100,
+                        HasMax = true,
+                        Max = 100
+                    },
+                    new UnitAttributeInitial { Id = HiddenId, Raw = 0 },
+                    new UnitAttributeInitial
+                    {
+                        Id = UnscaledHealthId,
+                        Raw = 100,
+                        HasMax = true,
+                        Max = 100
+                    },
+                    new UnitAttributeInitial
+                    {
+                        Id = ZeroHealthId,
+                        Raw = 0,
+                        HasMax = true,
+                        Max = 0
+                    },
+                    new UnitAttributeInitial { Id = LongAttackId, Raw = 0 }
+                });
             _entityManager.AddBuffer<CapturedAttributeResolvedEvent>(_unit);
             _entityManager.AddBuffer<CapturedAttributeResolvedEventTag>(_unit);
 
@@ -883,16 +889,18 @@ namespace RebornFrame.Spell.Tests
         public void Resource_InitialCurrentOverride_ClampsWithoutEvent()
         {
             var unit = _entityManager.CreateEntity();
-            AttributeAccess.InitializeUnit(
+            AttributeAccess.InitializeUnit(_entityManager, unit, _layout);
+            AttributeAccess.ApplyInitials(
                 _entityManager,
                 unit,
-                _layout,
                 new[]
                 {
-                    new UnitResourceCurrentOverride
+                    new UnitAttributeInitial
                     {
                         Id = HealthId,
-                        CurrentValue = AttributeValue.FromInt32(30)
+                        Raw = 30,
+                        HasMax = true,
+                        Max = 100
                     }
                 });
             _entityManager.AddBuffer<CapturedAttributeResolvedEvent>(unit);

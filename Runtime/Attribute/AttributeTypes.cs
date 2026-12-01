@@ -288,19 +288,16 @@ namespace RebornFrame.Spell
     }
 
     /// <summary>
-    ///     单位预设中的一条属性默认值。
+    ///     布局中的一条属性。只声明单位拥有它，不携带数值。
     /// </summary>
     public struct UnitAttributePresetEntry
     {
         /// <summary>属性标识。</summary>
         public AttributeId Id;
-
-        /// <summary>单位的默认值。</summary>
-        public AttributeValue DefaultValue;
     }
 
     /// <summary>
-    ///     一个单位进入模拟前的属性初始值。资源的 <see cref="Max" /> 只在 <see cref="HasMax" /> 时替换布局最大值。
+    ///     写入一个单位的属性数值。资源的 <see cref="Max" /> 只在 <see cref="HasMax" /> 时写入最大值。
     /// </summary>
     public struct UnitAttributeInitial
     {

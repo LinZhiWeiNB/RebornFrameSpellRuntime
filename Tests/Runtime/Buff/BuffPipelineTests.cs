@@ -122,11 +122,7 @@ namespace RebornFrame.Spell.Tests
                 _attributesCatalog,
                 new[]
                 {
-                    new UnitAttributePresetEntry
-                    {
-                        Id = Power,
-                        DefaultValue = AttributeValue.FromInt32(10)
-                    }
+                    new UnitAttributePresetEntry { Id = Power }
                 },
                 Allocator.Persistent);
         }
@@ -360,6 +356,10 @@ namespace RebornFrame.Spell.Tests
             UseCatalog(first, second);
             var unit = AddUnit(1);
             AttributeAccess.InitializeUnit(_entityManager, unit, _layout);
+            AttributeAccess.ApplyInitials(
+                _entityManager,
+                unit,
+                new[] { new UnitAttributeInitial { Id = Power, Raw = 10 } });
             BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
             BuffAccess.TryCreate(_entityManager, Spike, 1, 1);
             _buffs.UpdateOnce(0);

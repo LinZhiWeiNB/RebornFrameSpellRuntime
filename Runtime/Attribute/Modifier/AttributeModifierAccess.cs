@@ -51,7 +51,7 @@ namespace RebornFrame.Spell
 
         /// <summary>
         ///     给单位挂上修改器状态、贡献和重载堆。
-        ///     状态缓冲与布局等长，下标就是槽位。标记属性也占一格，基础值来自配置默认值。
+        ///     状态缓冲与布局等长，下标就是槽位。基础值从 0 开始，数值由 AttributeAccess.ApplyInitials 写入。
         /// </summary>
         /// <param name="entityManager">单位所在 World 的实体管理器。</param>
         /// <param name="entity">待挂载的单位。</param>
@@ -336,7 +336,7 @@ namespace RebornFrame.Spell
             {
                 Slot = slot,
                 Id = entry.Definition.Id,
-                BaseBits = entry.DefaultBits,
+                BaseBits = 0,
                 NonNegative = entry.Definition.NonNegative,
                 ValueKind = entry.Definition.ValueKind,
                 Behavior = entry.Definition.Behavior,

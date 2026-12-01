@@ -73,25 +73,15 @@ namespace RebornFrame.Spell.Tests
                     catalog,
                     new[]
                     {
-                        new UnitAttributePresetEntry
-                        {
-                            Id = high.Id,
-                            DefaultValue = AttributeValue.FromInt32(20)
-                        },
-                        new UnitAttributePresetEntry
-                        {
-                            Id = low.Id,
-                            DefaultValue = AttributeValue.FromInt32(10)
-                        }
+                        new UnitAttributePresetEntry { Id = high.Id },
+                        new UnitAttributePresetEntry { Id = low.Id }
                     },
                     Allocator.Persistent);
 
                 Assert.AreEqual(low.Id, layout.Value.Entries[0].Definition.Id);
                 Assert.AreEqual(0, layout.Value.Entries[0].DefinitionIndex);
-                Assert.AreEqual(10, layout.Value.Entries[0].DefaultBits);
                 Assert.AreEqual(high.Id, layout.Value.Entries[1].Definition.Id);
                 Assert.AreEqual(1, layout.Value.Entries[1].DefinitionIndex);
-                Assert.AreEqual(20, layout.Value.Entries[1].DefaultBits);
             }
             finally
             {

@@ -209,7 +209,7 @@ namespace RebornFrame.Spell {
         = pb::FieldCodec.ForMessage(42, global::RebornFrame.Spell.UnitAttributeDefaultConfig.Parser);
     private readonly pbc::RepeatedField<global::RebornFrame.Spell.UnitAttributeDefaultConfig> attributeLayout_ = new pbc::RepeatedField<global::RebornFrame.Spell.UnitAttributeDefaultConfig>();
     /// <summary>
-    /// 全体单位共用的属性默认值。
+    /// 全体单位拥有的属性。这里只登记属性，不带数值。
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2024,7 +2024,7 @@ namespace RebornFrame.Spell {
   }
 
   /// <summary>
-  /// 自定义属性。默认值写在 attribute_layout。
+  /// 自定义属性。单位拥有哪些属性写在 attribute_layout，数值由调用方另行写入。
   /// </summary>
   public sealed partial class AttributeDefinitionConfig : pb::IMessage<AttributeDefinitionConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2370,7 +2370,7 @@ namespace RebornFrame.Spell {
   }
 
   /// <summary>
-  /// 全体单位共用的一条属性默认值。value_kind 必须与属性定义一致。
+  /// 布局中的一条属性，只声明单位拥有它。value_kind 和 raw 已不再使用。
   /// </summary>
   public sealed partial class UnitAttributeDefaultConfig : pb::IMessage<UnitAttributeDefaultConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE

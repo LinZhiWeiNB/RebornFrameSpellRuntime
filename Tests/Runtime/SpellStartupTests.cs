@@ -100,25 +100,21 @@ namespace RebornFrame.Spell.Tests
                 });
                 startup.AddAttributeLayout(new[]
                 {
-                    new UnitAttributePresetEntry
-                    {
-                        Id = Power,
-                        DefaultValue = AttributeValue.FromInt32(10)
-                    }
+                    new UnitAttributePresetEntry { Id = Power }
                 });
                 startup.AddAttributeLayout(new[]
                 {
-                    new UnitAttributePresetEntry
-                    {
-                        Id = Power,
-                        DefaultValue = AttributeValue.FromInt32(10)
-                    }
+                    new UnitAttributePresetEntry { Id = Power }
                 });
                 startup.AddBuffs(new List<BuffDefinitionData>());
                 startup.Start(world);
 
                 var unit = world.EntityManager.CreateEntity();
                 startup.InitializeUnit(unit, 1);
+                AttributeAccess.ApplyInitials(
+                    world.EntityManager,
+                    unit,
+                    new[] { new UnitAttributeInitial { Id = Power, Raw = 10 } });
                 startup.Tick(0);
 
                 Assert.IsTrue(AttributeAccess.TryRead(
@@ -192,7 +188,7 @@ namespace RebornFrame.Spell.Tests
                 var unit = world.EntityManager.CreateEntity();
                 startup.InitializeUnit(unit, 1);
                 Assert.IsTrue(AttributeAccess.TryRead(world.EntityManager, unit, Power, out var value));
-                Assert.AreEqual(10, value.CurrentBits);
+                Assert.AreEqual(0, value.CurrentBits);
                 Assert.IsTrue(BuffAccess.TryCreate(
                     world.EntityManager,
                     new BuffId(first.Buffs[0].Id),
@@ -212,7 +208,7 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
-        ///     验证后加载的模块覆盖相同 ID 的属性、默认值、Tag、Buff 和法术。
+        ///     验证后加载的模块覆盖相同 ID 的属性、Tag、Buff 和法术。布局里的数值不会成为单位的值。
         /// </summary>
         [Test]
         public void AddModuleData_LaterDefinition_ReplacesSameId()
@@ -313,7 +309,7 @@ namespace RebornFrame.Spell.Tests
                 var unit = entityManager.CreateEntity();
                 startup.InitializeUnit(unit, 1);
                 Assert.IsTrue(AttributeAccess.TryRead(entityManager, unit, Power, out var value));
-                Assert.AreEqual(40, value.CurrentBits);
+                Assert.AreEqual(0, value.CurrentBits);
 
                 using var buffQuery = entityManager.CreateEntityQuery(typeof(BuffCatalogReference));
                 var buffs = buffQuery.GetSingleton<BuffCatalogReference>().Value;

@@ -58,20 +58,18 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     读出模块里的全体单位属性默认值。
+        ///     读出模块里全体单位拥有的属性。旧数据里的数值会被忽略。
         /// </summary>
         /// <param name="data">一份法术模块数据。</param>
-        /// <returns>属性默认值。</returns>
+        /// <returns>属性列表。</returns>
         public static List<UnitAttributePresetEntry> AttributeLayout(SpellModuleData data)
         {
             var layout = new List<UnitAttributePresetEntry>(data.AttributeLayout.Count);
             for (var index = 0; index < data.AttributeLayout.Count; index++)
             {
-                var source = data.AttributeLayout[index];
                 layout.Add(new UnitAttributePresetEntry
                 {
-                    Id = new AttributeId(source.AttributeId),
-                    DefaultValue = new AttributeValue((AttributeValueKind)source.ValueKind, source.Raw)
+                    Id = new AttributeId(data.AttributeLayout[index].AttributeId)
                 });
             }
 

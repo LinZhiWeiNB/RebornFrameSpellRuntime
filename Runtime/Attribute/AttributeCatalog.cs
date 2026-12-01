@@ -26,9 +26,6 @@ namespace RebornFrame.Spell
 
         /// <summary>该定义在全局目录中的索引。</summary>
         public int DefinitionIndex;
-
-        /// <summary>该单位类型的默认值原始位。</summary>
-        public long DefaultBits;
     }
 
     /// <summary>
@@ -87,14 +84,14 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     根据冻结目录和单位预设构建共享布局。
+        ///     根据冻结目录和属性列表构建共享布局。布局只记录单位拥有哪些属性。
         /// </summary>
         /// <param name="catalog">冻结后的全局属性目录。</param>
-        /// <param name="preset">单位拥有的属性及默认值。</param>
+        /// <param name="preset">单位拥有的属性。</param>
         /// <param name="allocator">BlobAsset 的持久分配器。</param>
         /// <returns>按属性 ID 排序的共享布局。</returns>
-        /// <exception cref="ArgumentException">目录无效或默认值非法。</exception>
-        /// <exception cref="ArgumentNullException">预设列表为 null。</exception>
+        /// <exception cref="ArgumentException">目录无效或引用了未知属性。</exception>
+        /// <exception cref="ArgumentNullException">属性列表为 null。</exception>
         public static BlobAssetReference<AttributeLayoutBlob> BuildLayout(
             BlobAssetReference<AttributeCatalogBlob> catalog,
             IReadOnlyList<UnitAttributePresetEntry> preset,
@@ -128,12 +125,10 @@ namespace RebornFrame.Spell
 
                 var definition =
                     catalog.Value.Definitions[definitionIndex];
-                ValidateDefaultValue(in definition, in item.DefaultValue);
                 entries[index] = new AttributeLayoutEntry
                 {
                     Definition = definition,
-                    DefinitionIndex = definitionIndex,
-                    DefaultBits = item.DefaultValue.Raw
+                    DefinitionIndex = definitionIndex
                 };
             }
 
@@ -275,19 +270,6 @@ namespace RebornFrame.Spell
 
             if (definition.NonNegative > 1 || definition.ScaleCurrentWithMax > 1)
                 throw new ArgumentException($"属性 {definition.Id} 的布尔配置只能是 0 或 1。");
-        }
-
-        private static void ValidateDefaultValue(
-            in AttributeDefinition definition,
-            in AttributeValue defaultValue)
-        {
-            if (defaultValue.Kind != definition.ValueKind
-                || !WideMath.IsRawValueValid(defaultValue.Kind, defaultValue.Raw))
-                throw new ArgumentException($"属性 {definition.Id} 的默认值类型或范围无效。");
-
-            if ((definition.Behavior == AttributeBehavior.Resource || definition.NonNegative != 0)
-                && defaultValue.Raw < 0)
-                throw new ArgumentException($"属性 {definition.Id} 的默认值不能小于 0。");
         }
 
         private sealed class DefinitionComparer : IComparer<AttributeDefinition>
