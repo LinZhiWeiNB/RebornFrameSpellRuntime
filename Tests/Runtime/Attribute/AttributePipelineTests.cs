@@ -842,6 +842,41 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
+        ///     验证单位自己的初始值会在结算后保留。
+        /// </summary>
+        [Test]
+        public void ApplyInitials_SurvivesResolve()
+        {
+            var unit = _entityManager.CreateEntity();
+            AttributeAccess.InitializeUnit(_entityManager, unit, _layout);
+            AttributeAccess.ApplyInitials(
+                _entityManager,
+                unit,
+                new[]
+                {
+                    new UnitAttributeInitial
+                    {
+                        Id = AttackId,
+                        Raw = 25
+                    },
+                    new UnitAttributeInitial
+                    {
+                        Id = HealthId,
+                        Raw = 40,
+                        HasMax = true,
+                        Max = 80
+                    }
+                });
+            _pipeline.UpdateOnce();
+
+            AttributeAccess.TryRead(_entityManager, unit, AttackId, out var attack);
+            Assert.AreEqual(25, attack.CurrentBits);
+            AttributeAccess.TryRead(_entityManager, unit, HealthId, out var health);
+            Assert.AreEqual(80, health.MaxBits);
+            Assert.AreEqual(40, health.CurrentBits);
+        }
+
+        /// <summary>
         ///     验证初始化重载可无事件地设置资源 Current。
         /// </summary>
         [Test]

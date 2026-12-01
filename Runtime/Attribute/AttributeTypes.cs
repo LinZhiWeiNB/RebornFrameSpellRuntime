@@ -300,6 +300,24 @@ namespace RebornFrame.Spell
     }
 
     /// <summary>
+    ///     一个单位进入模拟前的属性初始值。资源的 <see cref="Max" /> 只在 <see cref="HasMax" /> 时替换布局最大值。
+    /// </summary>
+    public struct UnitAttributeInitial
+    {
+        /// <summary>属性标识。</summary>
+        public AttributeId Id;
+
+        /// <summary>数值和标记的初始值，或资源的初始当前值。</summary>
+        public long Raw;
+
+        /// <summary>为 true 时用 <see cref="Max" /> 作为资源最大值。</summary>
+        public bool HasMax;
+
+        /// <summary>资源最大值。</summary>
+        public long Max;
+    }
+
+    /// <summary>
     ///     单位初始化时对资源当前值的一次无事件覆盖。
     /// </summary>
     public struct UnitResourceCurrentOverride

@@ -162,6 +162,79 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
+        ///     在第一次结算前写入这个单位自己的初始值。
+        ///     数值和标记替换基础值；资源可同时替换最大值，并把当前值限制在 0 和最大值之间。
+        ///     布局里没有的属性会被跳过。
+        /// </summary>
+        /// <param name="entityManager">单位所在 World 的实体管理器。</param>
+        /// <param name="entity">已经初始化属性的单位。</param>
+        /// <param name="initials">初始值。null 或空列表表示不改。</param>
+        /// <exception cref="ArgumentException">单位不存在或还没有初始化属性。</exception>
+        public static void ApplyInitials(
+            EntityManager entityManager,
+            Entity entity,
+            IReadOnlyList<UnitAttributeInitial> initials)
+        {
+            if (initials == null || initials.Count == 0) return;
+
+            if (!entityManager.Exists(entity)) throw new ArgumentException("单位实体不存在。", nameof(entity));
+
+            if (!entityManager.HasComponent<AttributeLayoutReference>(entity)
+                || !entityManager.HasBuffer<AttributeValueSlot>(entity))
+                throw new ArgumentException("单位还没有初始化属性。", nameof(entity));
+
+            var layout = entityManager.GetComponentData<AttributeLayoutReference>(entity).Value;
+            var values = entityManager.GetBuffer<AttributeValueSlot>(entity);
+            var hasStates = entityManager.HasBuffer<AttributeModifierState>(entity);
+            var states = hasStates
+                ? entityManager.GetBuffer<AttributeModifierState>(entity)
+                : default;
+            for (var index = 0; index < initials.Count; index++)
+            {
+                var initial = initials[index];
+                if (!AttributeCatalog.TryFindSlot(layout, initial.Id, out var slot)) continue;
+
+                var definition = layout.Value.Entries[slot].Definition;
+                if (!WideMath.IsRawValueValid(definition.ValueKind, initial.Raw)) continue;
+                if (initial.HasMax && !WideMath.IsRawValueValid(definition.ValueKind, initial.Max)) continue;
+
+                ref var value = ref values.ElementAt(slot);
+                if (definition.Behavior == AttributeBehavior.Resource)
+                {
+                    var max = initial.HasMax ? initial.Max : value.MaxBits;
+                    if (max < 0) max = 0;
+                    var current = WideMath.Normalize(definition.ValueKind, initial.Raw, true);
+                    if (current < 0) current = 0;
+                    if (current > max) current = max;
+                    if (initial.HasMax)
+                    {
+                        value.BaseBits = max;
+                        value.MaxBits = max;
+                        if (hasStates && (uint)slot < (uint)states.Length)
+                        {
+                            ref var state = ref states.ElementAt(slot);
+                            state.BaseBits = max;
+                        }
+                    }
+
+                    value.CurrentBits = current;
+                    continue;
+                }
+
+                var nonNegative = definition.NonNegative != 0;
+                var raw = WideMath.Normalize(definition.ValueKind, initial.Raw, nonNegative);
+                value.DefaultBits = raw;
+                value.BaseBits = raw;
+                value.CurrentBits = raw;
+                if (hasStates && (uint)slot < (uint)states.Length)
+                {
+                    ref var state = ref states.ElementAt(slot);
+                    state.BaseBits = raw;
+                }
+            }
+        }
+
+        /// <summary>
         ///     查询单位是否拥有指定属性。
         /// </summary>
         /// <param name="entityManager">单位所在 World 的实体管理器。</param>
