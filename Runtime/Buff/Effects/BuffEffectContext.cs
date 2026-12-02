@@ -226,6 +226,62 @@ namespace RebornFrame.Spell
             return AttributeAccess.TryRead(_entityManager, target, attributeId, out value);
         }
 
+        /// <summary>一次公式计算前解析好的单位和标签目录。</summary>
+        internal struct FormulaUnits
+        {
+            public Entity Target;
+            public Entity Source;
+            public bool HasTarget;
+            public bool HasSource;
+            public BlobAssetReference<TagCatalogBlob> Tags;
+            public bool HasTags;
+        }
+
+        /// <summary>
+        ///     按掩码解析单位。bit 0 是目标，bit 1 是来源。需要标签时目录只取一次。
+        /// </summary>
+        internal void PrepareFormula(byte unitMask, bool tags, out FormulaUnits units)
+        {
+            units = default;
+            if ((unitMask & 1) != 0)
+                units.HasTarget = TryFindUnit(Request.TargetStableId, out units.Target);
+
+            if ((unitMask & 2) != 0)
+                units.HasSource = TryFindUnit(Request.SourceStableId, out units.Source);
+
+            if (tags)
+                units.HasTags = TryGetTagCatalog(out units.Tags);
+        }
+
+        internal bool TryFindUnit(ulong stableId, out Entity entity)
+        {
+            entity = Entity.Null;
+            if (stableId == 0) return false;
+
+            return BuffEffectSystems.TryFindStableId(_entityManager, stableId, out entity);
+        }
+
+        internal bool TryReadUnitAttribute(Entity entity, AttributeId attributeId, out AttributeSnapshot value)
+        {
+            return AttributeAccess.TryRead(_entityManager, entity, attributeId, out value);
+        }
+
+        internal bool UnitHasTag(Entity entity, TagId query, BlobAssetReference<TagCatalogBlob> catalog)
+        {
+            return BuffAccess.HasTag(_entityManager, entity, query, catalog);
+        }
+
+        bool TryGetTagCatalog(out BlobAssetReference<TagCatalogBlob> catalog)
+        {
+            catalog = default;
+            using var catalogQuery =
+                _entityManager.CreateEntityQuery(ComponentType.ReadOnly<TagCatalogReference>());
+            if (catalogQuery.CalculateEntityCount() != 1) return false;
+
+            catalog = _entityManager.GetComponentData<TagCatalogReference>(catalogQuery.GetSingletonEntity()).Value;
+            return catalog.IsCreated;
+        }
+
         /// <summary>
         ///     判断效果目标当前是否带有指定 Tag，包含父级匹配。
         /// </summary>

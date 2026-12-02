@@ -22,6 +22,7 @@ namespace RebornFrame.Spell
         const byte OpAttr = 7;
         const byte OpTag = 8;
         const byte OpCall = 9;
+        const byte OpBuff = 10;
 
         static readonly Dictionary<string, FormulaProgram> Cache =
             new Dictionary<string, FormulaProgram>(StringComparer.Ordinal);
@@ -29,12 +30,16 @@ namespace RebornFrame.Spell
         readonly Instruction[] _code;
         readonly Fixed64[] _constants;
         readonly int _maxStack;
+        readonly byte _units;
+        readonly bool _tags;
 
-        FormulaProgram(Instruction[] code, Fixed64[] constants, int maxStack)
+        FormulaProgram(Instruction[] code, Fixed64[] constants, int maxStack, byte units, bool tags)
         {
             _code = code;
             _constants = constants;
             _maxStack = maxStack;
+            _units = units;
+            _tags = tags;
         }
 
         /// <summary>
@@ -68,6 +73,12 @@ namespace RebornFrame.Spell
         /// <param name="value">定点结果。</param>
         /// <returns>算完时为 true。</returns>
         public bool Evaluate(in BuffEffectContext context, out Fixed64 value)
+        {
+            context.PrepareFormula(_units, _tags, out var units);
+            return Evaluate(in context, in units, out value);
+        }
+
+        bool Evaluate(in BuffEffectContext context, in BuffEffectContext.FormulaUnits units, out Fixed64 value)
         {
             value = default;
             var depth = _maxStack <= 0 ? 1 : _maxStack;
@@ -104,10 +115,13 @@ namespace RebornFrame.Spell
                         stack[top - 1] /= stack[top];
                         break;
                     case OpAttr:
-                        stack[top++] = ReadAttribute(in context, instruction.Id);
+                        stack[top++] = ReadAttribute(in context, in units, instruction.Arg, instruction.Id);
                         break;
                     case OpTag:
-                        stack[top++] = context.HasTag(new TagId(instruction.Id)) ? Fixed64.One : Fixed64.Zero;
+                        stack[top++] = ReadTag(in context, in units, instruction.Arg, instruction.Id);
+                        break;
+                    case OpBuff:
+                        stack[top++] = (Fixed64)BuffNumber(context.Request, instruction.Arg);
                         break;
                     case OpCall:
                         if (!FormulaElements.TryFunction((int)instruction.Id, out var function)) return false;
@@ -182,7 +196,13 @@ namespace RebornFrame.Spell
             bits = fallback;
             if (string.IsNullOrWhiteSpace(formula)) return true;
 
-            if (!TryEvaluate(formula, in context, out var value)) return false;
+            if (!TryCompile(formula, out var program, out _)) return false;
+
+            var mask = program._units;
+            if (!percent) mask |= 1;
+
+            context.PrepareFormula(mask, program._tags, out var units);
+            if (!program.Evaluate(in context, in units, out var value)) return false;
 
             if (percent)
             {
@@ -190,7 +210,8 @@ namespace RebornFrame.Spell
                 return true;
             }
 
-            if (context.TryReadAttribute(attribute, out var snapshot))
+            if (units.HasTarget
+                && context.TryReadUnitAttribute(units.Target, attribute, out var snapshot))
             {
                 if (snapshot.ValueKind == AttributeValueKind.Fixed64)
                 {
@@ -209,21 +230,74 @@ namespace RebornFrame.Spell
             return true;
         }
 
-        static Fixed64 ReadAttribute(in BuffEffectContext context, ulong id)
+        /// <summary>
+        ///     按已经解析的单位和取值读属性。高字节是单位，0 目标，1 来源。低字节是取值。
+        /// </summary>
+        static Fixed64 ReadAttribute(
+            in BuffEffectContext context,
+            in BuffEffectContext.FormulaUnits units,
+            int packed,
+            ulong id)
         {
-            if (!context.TryReadAttribute(new AttributeId(id), out var snapshot)) return Fixed64.Zero;
+            var source = (packed >> 8) == 1;
+            if (source ? !units.HasSource : !units.HasTarget) return Fixed64.Zero;
+
+            var entity = source ? units.Source : units.Target;
+            if (!context.TryReadUnitAttribute(entity, new AttributeId(id), out var snapshot)) return Fixed64.Zero;
+
+            var mode = packed & 0xFF;
+
+            long bits;
+            switch (mode)
+            {
+                case 1:
+                    bits = snapshot.BaseBits;
+                    break;
+                case 2:
+                    bits = snapshot.MaxBits;
+                    break;
+                default:
+                    bits = snapshot.CurrentBits;
+                    break;
+            }
 
             switch (snapshot.ValueKind)
             {
                 case AttributeValueKind.Int32:
                 case AttributeValueKind.Int64:
-                    return (Fixed64)snapshot.CurrentBits;
+                    return (Fixed64)bits;
                 case AttributeValueKind.Fixed64:
-                    return Fixed64.FromRaw(snapshot.CurrentBits);
+                    return Fixed64.FromRaw(bits);
                 case AttributeValueKind.Bool:
-                    return snapshot.CurrentBits == 0 ? Fixed64.Zero : Fixed64.One;
+                    return bits == 0 ? Fixed64.Zero : Fixed64.One;
                 default:
                     return Fixed64.Zero;
+            }
+        }
+
+        static Fixed64 ReadTag(
+            in BuffEffectContext context,
+            in BuffEffectContext.FormulaUnits units,
+            int unit,
+            ulong id)
+        {
+            if (!units.HasTags) return Fixed64.Zero;
+
+            var source = (unit >> 8) == 1;
+            if (source ? !units.HasSource : !units.HasTarget) return Fixed64.Zero;
+
+            var entity = source ? units.Source : units.Target;
+            return context.UnitHasTag(entity, new TagId(id), units.Tags) ? Fixed64.One : Fixed64.Zero;
+        }
+
+        static int BuffNumber(BuffEffectRequest request, int field)
+        {
+            switch (field)
+            {
+                case 1: return request.OldStackCount;
+                case 2: return request.Remain;
+                case 3: return request.OldRemain;
+                default: return request.StackCount;
             }
         }
 
@@ -243,6 +317,8 @@ namespace RebornFrame.Spell
             string _source;
             int _pos;
             int _stack;
+            byte _units;
+            bool _tags;
 
             public static bool TryCompile(string source, out FormulaProgram program, out string error)
             {
@@ -257,7 +333,9 @@ namespace RebornFrame.Spell
                 program = new FormulaProgram(
                     compiler._code.ToArray(),
                     compiler._constants.ToArray(),
-                    compiler._maxStack);
+                    compiler._maxStack,
+                    compiler._units,
+                    compiler._tags);
                 error = null;
                 return true;
             }
@@ -370,6 +448,12 @@ namespace RebornFrame.Spell
 
                 if (name == "tag" || name == "标签") return ParseId(OpTag);
 
+                if (TryBuff(name, out var field))
+                {
+                    Emit(OpBuff, field, 0);
+                    return true;
+                }
+
                 if (!FormulaElements.TryIndex(name, out var index)) return Fail("没有元素 " + name);
 
                 var argc = 0;
@@ -448,6 +532,15 @@ namespace RebornFrame.Spell
 
                 _pos++;
                 Skip();
+                if (!FormulaElements.IsNameStart(Peek())) return Fail("缺少单位");
+
+                if (!TryUnit(ReadName(), out var unit)) return Fail("单位要写目标或来源");
+
+                Skip();
+                if (Peek() != ',') return Fail("单位后面要有逗号");
+
+                _pos++;
+                Skip();
                 if (!TryUint(out var author)) return Fail("缺少模组编号");
 
                 Skip();
@@ -458,11 +551,96 @@ namespace RebornFrame.Spell
                 if (!TryUint(out var local)) return Fail("缺少本地编号");
 
                 Skip();
+                ushort mode = 0;
+                if (op == OpAttr && Peek() == ',')
+                {
+                    _pos++;
+                    Skip();
+                    if (!FormulaElements.IsNameStart(Peek())) return Fail("缺少取值");
+
+                    if (!TryAttrMode(ReadName(), out mode))
+                        return Fail("取值要写当前、基础、最终、基础最大或最终最大");
+
+                    Skip();
+                }
+
                 if (Peek() != ')') return Fail("缺少右括号");
 
                 _pos++;
-                Emit(op, 0, ((ulong)author << 32) | local);
+                _units |= (byte)(1 << unit);
+                if (op == OpTag) _tags = true;
+
+                Emit(op, (ushort)((unit << 8) | mode), ((ulong)author << 32) | local);
                 return true;
+            }
+
+            static bool TryUnit(string name, out ushort unit)
+            {
+                switch (name)
+                {
+                    case "目标":
+                    case "target":
+                        unit = 0;
+                        return true;
+                    case "来源":
+                    case "source":
+                        unit = 1;
+                        return true;
+                    default:
+                        unit = 0;
+                        return false;
+                }
+            }
+
+            static bool TryBuff(string name, out ushort field)
+            {
+                switch (name)
+                {
+                    case "层数":
+                    case "stacks":
+                        field = 0;
+                        return true;
+                    case "原层数":
+                    case "oldStacks":
+                        field = 1;
+                        return true;
+                    case "剩余":
+                    case "remain":
+                        field = 2;
+                        return true;
+                    case "原剩余":
+                    case "oldRemain":
+                        field = 3;
+                        return true;
+                    default:
+                        field = 0;
+                        return false;
+                }
+            }
+
+            static bool TryAttrMode(string name, out ushort mode)
+            {
+                switch (name)
+                {
+                    case "当前":
+                    case "current":
+                    case "最终":
+                    case "final":
+                        mode = 0;
+                        return true;
+                    case "基础":
+                    case "base":
+                    case "基础最大":
+                        mode = 1;
+                        return true;
+                    case "最终最大":
+                    case "max":
+                        mode = 2;
+                        return true;
+                    default:
+                        mode = 0;
+                        return false;
+                }
             }
 
             bool TryUint(out uint value)
@@ -566,7 +744,7 @@ namespace RebornFrame.Spell
                     Arg = arg,
                     Id = id
                 });
-                if (op == OpConst || op == OpAttr || op == OpTag)
+                if (op == OpConst || op == OpAttr || op == OpTag || op == OpBuff)
                 {
                     _stack++;
                     if (_stack > _maxStack) _maxStack = _stack;

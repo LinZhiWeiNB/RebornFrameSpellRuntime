@@ -36,6 +36,46 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
+        ///     属性可以写明取哪一份值。不认识的取值编译失败。
+        /// </summary>
+        [Test]
+        public void AttributeSelector_CompilesKnownModes()
+        {
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 当前)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 基础)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 最终)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 基础最大)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 最终最大)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(来源, 1:2, 当前)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("标签(目标, 1:2)", out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("属性(1:2)", out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("标签(1:2)", out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("属性(目标, 1:2, 没有)", out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("属性(别人, 1:2)", out _, out _));
+        }
+
+        /// <summary>
+        ///     层数和剩余步数直接读这次效果，不查单位。
+        /// </summary>
+        [Test]
+        public void BuffNumbers_ReadTheRequest()
+        {
+            var request = new BuffEffectRequest
+            {
+                StackCount = 3,
+                OldStackCount = 1,
+                Remain = 4,
+                OldRemain = 9
+            };
+            var context = new BuffEffectContext(default, request);
+            Assert.IsTrue(FormulaProgram.TryEvaluate("层数 * 10 + 剩余", in context, out var value));
+            Assert.AreEqual(new Fixed64(34), value);
+            Assert.IsTrue(FormulaProgram.TryEvaluate("原层数 + 原剩余", in context, out var previous));
+            Assert.AreEqual(new Fixed64(10), previous);
+        }
+
+        /// <summary>
         ///     验证项目元素按静态方法插入参数。
         /// </summary>
         [Test]

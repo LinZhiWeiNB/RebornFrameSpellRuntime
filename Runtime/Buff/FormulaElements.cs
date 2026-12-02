@@ -272,7 +272,19 @@ namespace RebornFrame.Spell
             return name == "attr"
                    || name == "tag"
                    || name == "属性"
-                   || name == "标签";
+                   || name == "标签"
+                   || name == "目标"
+                   || name == "来源"
+                   || name == "target"
+                   || name == "source"
+                   || name == "层数"
+                   || name == "原层数"
+                   || name == "剩余"
+                   || name == "原剩余"
+                   || name == "stacks"
+                   || name == "oldStacks"
+                   || name == "remain"
+                   || name == "oldRemain";
         }
 
         internal static bool IsNameStart(char value)
