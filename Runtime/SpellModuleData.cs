@@ -98,8 +98,8 @@ namespace RebornFrame.Spell {
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffEffectConfig), global::RebornFrame.Spell.BuffEffectConfig.Parser, new[]{ "EffectId", "Version", "Parameters" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffPeriodicTriggerConfig), global::RebornFrame.Spell.BuffPeriodicTriggerConfig.Parser, new[]{ "Scope", "IteratorId", "Interval", "Effects" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffSignalTriggerConfig), global::RebornFrame.Spell.BuffSignalTriggerConfig.Parser, new[]{ "SignalId", "Interval", "Query", "Tags", "Effects" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AddModifierBuffEffectConfig), global::RebornFrame.Spell.AddModifierBuffEffectConfig.Parser, new[]{ "Attribute", "Channel", "Operation", "Order", "ModifierLocalId", "ValueBits" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig), global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig.Parser, new[]{ "Attribute", "DeltaBits" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AddModifierBuffEffectConfig), global::RebornFrame.Spell.AddModifierBuffEffectConfig.Parser, new[]{ "Attribute", "Channel", "Operation", "Order", "ModifierLocalId", "ValueBits", "Formula" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig), global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig.Parser, new[]{ "Attribute", "DeltaBits", "Formula" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.GrantTagBuffEffectConfig), global::RebornFrame.Spell.GrantTagBuffEffectConfig.Parser, new[]{ "Tag" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RemoveTagBuffEffectConfig), global::RebornFrame.Spell.RemoveTagBuffEffectConfig.Parser, new[]{ "Tag" }, null, null, null, null)
           }));
@@ -4672,6 +4672,7 @@ namespace RebornFrame.Spell {
       order_ = other.order_;
       modifierLocalId_ = other.modifierLocalId_;
       valueBits_ = other.valueBits_;
+      formula_ = other.formula_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4753,6 +4754,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "formula" field.</summary>
+    public const int FormulaFieldNumber = 7;
+    private string formula_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Formula {
+      get { return formula_; }
+      set {
+        formula_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4774,6 +4787,7 @@ namespace RebornFrame.Spell {
       if (Order != other.Order) return false;
       if (ModifierLocalId != other.ModifierLocalId) return false;
       if (ValueBits != other.ValueBits) return false;
+      if (Formula != other.Formula) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4787,6 +4801,7 @@ namespace RebornFrame.Spell {
       if (Order != 0) hash ^= Order.GetHashCode();
       if (ModifierLocalId != 0) hash ^= ModifierLocalId.GetHashCode();
       if (ValueBits != 0L) hash ^= ValueBits.GetHashCode();
+      if (Formula.Length != 0) hash ^= Formula.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4829,6 +4844,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(48);
         output.WriteInt64(ValueBits);
       }
+      if (Formula.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(Formula);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4863,6 +4882,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(48);
         output.WriteInt64(ValueBits);
       }
+      if (Formula.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(Formula);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4890,6 +4913,9 @@ namespace RebornFrame.Spell {
       }
       if (ValueBits != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(ValueBits);
+      }
+      if (Formula.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Formula);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -4920,6 +4946,9 @@ namespace RebornFrame.Spell {
       }
       if (other.ValueBits != 0L) {
         ValueBits = other.ValueBits;
+      }
+      if (other.Formula.Length != 0) {
+        Formula = other.Formula;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -4960,6 +4989,10 @@ namespace RebornFrame.Spell {
             ValueBits = input.ReadInt64();
             break;
           }
+          case 58: {
+            Formula = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -4997,6 +5030,10 @@ namespace RebornFrame.Spell {
           }
           case 48: {
             ValueBits = input.ReadInt64();
+            break;
+          }
+          case 58: {
+            Formula = input.ReadString();
             break;
           }
         }
@@ -5045,6 +5082,7 @@ namespace RebornFrame.Spell {
     public RequestCurrentValueBuffEffectConfig(RequestCurrentValueBuffEffectConfig other) : this() {
       attribute_ = other.attribute_;
       deltaBits_ = other.deltaBits_;
+      formula_ = other.formula_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -5078,6 +5116,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "formula" field.</summary>
+    public const int FormulaFieldNumber = 3;
+    private string formula_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Formula {
+      get { return formula_; }
+      set {
+        formula_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -5095,6 +5145,7 @@ namespace RebornFrame.Spell {
       }
       if (Attribute != other.Attribute) return false;
       if (DeltaBits != other.DeltaBits) return false;
+      if (Formula != other.Formula) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -5104,6 +5155,7 @@ namespace RebornFrame.Spell {
       int hash = 1;
       if (Attribute != 0UL) hash ^= Attribute.GetHashCode();
       if (DeltaBits != 0L) hash ^= DeltaBits.GetHashCode();
+      if (Formula.Length != 0) hash ^= Formula.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -5130,6 +5182,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(16);
         output.WriteInt64(DeltaBits);
       }
+      if (Formula.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Formula);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -5148,6 +5204,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(16);
         output.WriteInt64(DeltaBits);
       }
+      if (Formula.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Formula);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -5163,6 +5223,9 @@ namespace RebornFrame.Spell {
       }
       if (DeltaBits != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(DeltaBits);
+      }
+      if (Formula.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Formula);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -5181,6 +5244,9 @@ namespace RebornFrame.Spell {
       }
       if (other.DeltaBits != 0L) {
         DeltaBits = other.DeltaBits;
+      }
+      if (other.Formula.Length != 0) {
+        Formula = other.Formula;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -5205,6 +5271,10 @@ namespace RebornFrame.Spell {
             DeltaBits = input.ReadInt64();
             break;
           }
+          case 26: {
+            Formula = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -5226,6 +5296,10 @@ namespace RebornFrame.Spell {
           }
           case 16: {
             DeltaBits = input.ReadInt64();
+            break;
+          }
+          case 26: {
+            Formula = input.ReadString();
             break;
           }
         }

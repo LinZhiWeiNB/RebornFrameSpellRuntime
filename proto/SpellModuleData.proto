@@ -155,12 +155,16 @@ message AddModifierBuffEffectConfig {
   int32 order = 4;
   int32 modifier_local_id = 5;
   int64 value_bits = 6;
+  // 公式源码。非空时运行时计算，结果写入修改器；空则沿用 value_bits。
+  string formula = 7;
 }
 
 // 提交资源当前值变化的参数。
 message RequestCurrentValueBuffEffectConfig {
   uint64 attribute = 1;
   int64 delta_bits = 2;
+  // 公式源码。非空时运行时计算，结果作为变化量；空则沿用 delta_bits。
+  string formula = 3;
 }
 
 // 授予 Tag 的参数。

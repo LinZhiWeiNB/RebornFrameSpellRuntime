@@ -160,6 +160,55 @@ namespace RebornFrame.Spell
             return TryCompile(source, out var program, out _) && program.Evaluate(in context, out value);
         }
 
+        /// <summary>
+        ///     把公式换成要写入属性的原始位。公式为空时沿用 <paramref name="fallback" />。
+        ///     百分比通道和定点属性保留定点原值，布尔收成 0 或 1，整数丢掉小数。
+        /// </summary>
+        /// <param name="formula">公式源码。</param>
+        /// <param name="fallback">没有公式时使用的原始位。</param>
+        /// <param name="context">正在执行的效果上下文。</param>
+        /// <param name="attribute">要写入的属性。</param>
+        /// <param name="percent">百分比通道。结果按 Q32.32 原值存放。</param>
+        /// <param name="bits">写入用的原始位。</param>
+        /// <returns>可以写入时为 true。公式写了但算不出来时为 false。</returns>
+        public static bool TryStoredBits(
+            string formula,
+            long fallback,
+            in BuffEffectContext context,
+            AttributeId attribute,
+            bool percent,
+            out long bits)
+        {
+            bits = fallback;
+            if (string.IsNullOrWhiteSpace(formula)) return true;
+
+            if (!TryEvaluate(formula, in context, out var value)) return false;
+
+            if (percent)
+            {
+                bits = value.m_rawValue;
+                return true;
+            }
+
+            if (context.TryReadAttribute(attribute, out var snapshot))
+            {
+                if (snapshot.ValueKind == AttributeValueKind.Fixed64)
+                {
+                    bits = value.m_rawValue;
+                    return true;
+                }
+
+                if (snapshot.ValueKind == AttributeValueKind.Bool)
+                {
+                    bits = value.m_rawValue == 0 ? 0L : 1L;
+                    return true;
+                }
+            }
+
+            bits = (long)value;
+            return true;
+        }
+
         static Fixed64 ReadAttribute(in BuffEffectContext context, ulong id)
         {
             if (!context.TryReadAttribute(new AttributeId(id), out var snapshot)) return Fixed64.Zero;

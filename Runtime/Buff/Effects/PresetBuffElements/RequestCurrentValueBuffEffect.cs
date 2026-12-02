@@ -6,6 +6,14 @@ namespace RebornFrame.Spell
     [BuffEffect(LibraryBuff.AuthorId, 2, displayKey: "buff.effect.requestCurrentValue")]
     public sealed class RequestCurrentValueBuffEffect : BuffEffectBase
     {
+        /// <summary>要改的属性。</summary>
+        [EditorTool(EditorToolType.Attribute)]
+        public AttributeId Attribute;
+
+        /// <summary>变化量。编辑器按公式控件填写，运行时再计算。</summary>
+        [EditorTool(EditorToolType.Formula)]
+        public Formula Value;
+
         /// <summary>
         ///     把参数当成 <see cref="RequestCurrentValueBuffEffectConfig" /> 并提交当前值变化。
         /// </summary>
@@ -14,7 +22,17 @@ namespace RebornFrame.Spell
         public override void Execute(in BuffEffectContext context, IMessage parameters)
         {
             var message = (RequestCurrentValueBuffEffectConfig)parameters;
-            context.TryRequestCurrentValue(new AttributeId(message.Attribute), message.DeltaBits);
+            var attribute = new AttributeId(message.Attribute);
+            if (!FormulaProgram.TryStoredBits(
+                    message.Formula,
+                    message.DeltaBits,
+                    in context,
+                    attribute,
+                    false,
+                    out var bits))
+                return;
+
+            context.TryRequestCurrentValue(attribute, bits);
         }
     }
 }
