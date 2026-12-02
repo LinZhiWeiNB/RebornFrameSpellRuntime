@@ -3,7 +3,7 @@ using Google.Protobuf;
 namespace RebornFrame.Spell
 {
     /// <summary>提交资源当前值变化。</summary>
-    [BuffEffect(LibraryBuff.AuthorId, 2, displayKey: "buff.effect.requestCurrentValue")]
+    [BuffEffect(LibraryBuff.AuthorId, 2, displayKey: "buff.effect.requestCurrentValue", name: "改当前值")]
     public sealed class RequestCurrentValueBuffEffect : BuffEffectBase
     {
         /// <summary>要改的属性。</summary>

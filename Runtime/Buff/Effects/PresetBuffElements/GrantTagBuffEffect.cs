@@ -3,7 +3,7 @@ using Google.Protobuf;
 namespace RebornFrame.Spell
 {
     /// <summary>给当前实例的目标授予一条 Tag。</summary>
-    [BuffEffect(LibraryBuff.AuthorId, 3, displayKey: "buff.effect.grantTag")]
+    [BuffEffect(LibraryBuff.AuthorId, 3, displayKey: "buff.effect.grantTag", name: "授予标签")]
     public sealed class GrantTagBuffEffect : BuffEffectBase
     {
         /// <summary>

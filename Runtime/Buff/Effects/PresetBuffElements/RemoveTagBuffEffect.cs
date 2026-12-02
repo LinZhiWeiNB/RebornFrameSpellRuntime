@@ -3,7 +3,7 @@ using Google.Protobuf;
 namespace RebornFrame.Spell
 {
     /// <summary>移除当前实例授予的一条 Tag。</summary>
-    [BuffEffect(LibraryBuff.AuthorId, 4, displayKey: "buff.effect.removeTag")]
+    [BuffEffect(LibraryBuff.AuthorId, 4, displayKey: "buff.effect.removeTag", name: "移除标签")]
     public sealed class RemoveTagBuffEffect : BuffEffectBase
     {
         /// <summary>

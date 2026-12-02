@@ -3,7 +3,7 @@ using Google.Protobuf;
 namespace RebornFrame.Spell
 {
     /// <summary>登记一条属性修改器。</summary>
-    [BuffEffect(LibraryBuff.AuthorId, 1, displayKey: "buff.effect.addModifier")]
+    [BuffEffect(LibraryBuff.AuthorId, 1, displayKey: "buff.effect.addModifier", name: "登记修改器")]
     public sealed class AddModifierBuffEffect : BuffEffectBase
     {
         /// <summary>要改的属性。</summary>
