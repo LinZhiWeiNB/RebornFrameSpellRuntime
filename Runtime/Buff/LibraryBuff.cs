@@ -77,13 +77,32 @@ namespace RebornFrame.Spell
         public BuffEffectAttribute(
             uint authorId,
             uint localId,
+            ushort version,
+            string displayKey)
+            : this(authorId, localId, version, displayKey, "")
+        {
+        }
+
+        /// <summary>
+        ///     创建效果声明，并指定编辑器里显示的名字。
+        /// </summary>
+        /// <param name="authorId">模组 ID。</param>
+        /// <param name="localId">模组内部编号。</param>
+        /// <param name="version">载荷版本。</param>
+        /// <param name="displayKey">本地化 Key。</param>
+        /// <param name="name">编辑器里显示的效果名。</param>
+        public BuffEffectAttribute(
+            uint authorId,
+            uint localId,
             ushort version = LibraryBuff.BuiltinPayloadVersion,
-            string displayKey = "")
+            string displayKey = "",
+            string name = "")
         {
             AuthorId = authorId;
             LocalId = localId;
             Version = version;
             DisplayKey = displayKey ?? string.Empty;
+            Name = name ?? string.Empty;
         }
 
         /// <summary>模组 ID。</summary>
@@ -97,6 +116,9 @@ namespace RebornFrame.Spell
 
         /// <summary>显示用本地化 Key。</summary>
         public string DisplayKey { get; }
+
+        /// <summary>编辑器里显示的效果名。</summary>
+        public string Name { get; }
     }
 
     /// <summary>

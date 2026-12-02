@@ -85,6 +85,7 @@ namespace RebornFrame.Spell.Editor
                 Id = ((ulong)attribute.AuthorId << 32) | attribute.LocalId,
                 Version = attribute.Version,
                 DisplayKey = attribute.DisplayKey,
+                Name = attribute.Name,
                 Fields = schemaFields
             };
         }
@@ -92,6 +93,39 @@ namespace RebornFrame.Spell.Editor
         private static string Options(FieldInfo field, EditorToolAttribute tool)
         {
             if (tool.Type == EditorToolType.Dropdown) return DropdownOptions(field, tool.Args);
+
+            if (tool.Type == EditorToolType.Attribute)
+            {
+                if (tool.Args.Length != 0)
+                    throw new InvalidOperationException($"{field.Name} 的属性选择不接受附加参数。");
+
+                if (field.FieldType != typeof(AttributeId))
+                    throw new InvalidOperationException($"{field.Name} 的属性选择必须是 AttributeId。");
+
+                return string.Empty;
+            }
+
+            if (tool.Type == EditorToolType.Tag)
+            {
+                if (tool.Args.Length != 0)
+                    throw new InvalidOperationException($"{field.Name} 的标签选择不接受附加参数。");
+
+                if (field.FieldType != typeof(TagId))
+                    throw new InvalidOperationException($"{field.Name} 的标签选择必须是 TagId。");
+
+                return string.Empty;
+            }
+
+            if (tool.Type == EditorToolType.Formula)
+            {
+                if (tool.Args.Length != 0)
+                    throw new InvalidOperationException($"{field.Name} 的公式不接受附加参数。");
+
+                if (field.FieldType != typeof(Formula))
+                    throw new InvalidOperationException($"{field.Name} 的公式必须是 Formula。");
+
+                return string.Empty;
+            }
 
             if (tool.Args.Length != 0) throw new InvalidOperationException($"{field.Name} 的 {tool.Type} 不接受附加参数。");
 
@@ -142,6 +176,8 @@ namespace RebornFrame.Spell.Editor
 
             if (type == typeof(TagId)) return "tag";
 
+            if (type == typeof(Formula)) return "formula";
+
             if (type == typeof(BuffId)) return "buff";
 
             if (type == typeof(BuffEffectId)) return "effect";
@@ -185,6 +221,7 @@ namespace RebornFrame.Spell.Editor
                 var effect = effects[effectIndex];
                 hash = Mix(hash, effect.Id);
                 hash = Mix(hash, effect.Version);
+                hash = Mix(hash, effect.Name);
                 for (var fieldIndex = 0; fieldIndex < effect.Fields.Count; fieldIndex++)
                 {
                     var field = effect.Fields[fieldIndex];
@@ -225,12 +262,14 @@ namespace RebornFrame.Spell.Editor
             public string DisplayKey;
             public List<FieldSchema> Fields;
             public ulong Id;
+            public string Name;
             public ushort Version;
 
             public void Write(StringBuilder builder)
             {
                 builder.Append("{\"id\":").Append(Id);
                 builder.Append(",\"version\":").Append(Version);
+                builder.Append(",\"name\":").Append(Json(Name));
                 builder.Append(",\"displayKey\":").Append(Json(DisplayKey));
                 builder.Append(",\"fields\":[");
                 for (var index = 0; index < Fields.Count; index++)

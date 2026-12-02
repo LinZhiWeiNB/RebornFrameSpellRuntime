@@ -14,11 +14,20 @@ namespace RebornFrame.Spell
         CheckBox = 2,
 
         /// <summary>下拉框。参数是枚举类型，或一组固定字符串。</summary>
-        Dropdown = 3
+        Dropdown = 3,
+
+        /// <summary>属性选择。字段必须是 AttributeId。编辑器列出项目里的属性。</summary>
+        Attribute = 4,
+
+        /// <summary>标签选择。字段必须是 TagId。编辑器列出项目里的标签。</summary>
+        Tag = 5,
+
+        /// <summary>公式。字段必须是 Formula。编辑器保存源码，运行时编译成定点指令。</summary>
+        Formula = 6
     }
 
     /// <summary>
-    ///     标记效果字段在编辑器里使用的控件。反射只在导出 schema 时使用。
+    ///     标记效果字段在编辑器里使用的控件。编辑器按这个标记决定输入框，不按字段类型猜测。
     /// </summary>
     [AttributeUsage(AttributeTargets.Field)]
     public sealed class EditorToolAttribute : Attribute
