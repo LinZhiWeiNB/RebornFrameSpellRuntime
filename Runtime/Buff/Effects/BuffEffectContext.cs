@@ -326,6 +326,218 @@ namespace RebornFrame.Spell
             return true;
         }
 
+        /// <summary>
+        ///     给一方施加另一条 Buff。创建留到下一次收集。
+        /// </summary>
+        /// <param name="buffId">要施加的 Buff。</param>
+        /// <param name="targetParty">新 Buff 的目标，<see cref="BuffEffectParty" />。</param>
+        /// <param name="sourceParty">新 Buff 的来源，<see cref="BuffEffectParty" />。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TryApplyBuff(BuffId buffId, int targetParty, int sourceParty)
+        {
+            if (buffId.Value == 0
+                || !TryParty(targetParty, out var target)
+                || !TryParty(sourceParty, out var source))
+                return false;
+
+            return TryEnqueueCreate(buffId, target, source);
+        }
+
+        /// <summary>
+        ///     按定义把一方身上的活实例排进销毁。结束原因是脚本。
+        /// </summary>
+        /// <param name="buffId">要移除的定义。</param>
+        /// <param name="subjectParty">在谁身上找，<see cref="BuffEffectParty" />。</param>
+        /// <param name="sourceFilter">来源过滤，<see cref="BuffSourceFilter" />。</param>
+        /// <returns>成功入队的实例数。</returns>
+        public int TryRemoveBuff(BuffId buffId, int subjectParty, int sourceFilter)
+        {
+            if (buffId.Value == 0 || !TryParty(subjectParty, out var subject)) return 0;
+
+            if (sourceFilter != (int)BuffSourceFilter.Any
+                && sourceFilter != (int)BuffSourceFilter.EffectSource
+                && sourceFilter != (int)BuffSourceFilter.EffectTarget)
+                return 0;
+
+            if (!TryFindUnit(subject, out var entity)
+                || !_entityManager.HasBuffer<BuffInstanceElement>(entity))
+                return 0;
+
+            var removed = 0;
+            var instances = _entityManager.GetBuffer<BuffInstanceElement>(entity);
+            for (var index = 0; index < instances.Length; index++)
+            {
+                var instance = instances[index];
+                if (instance.Alive == 0 || instance.DefinitionId != buffId) continue;
+
+                if (sourceFilter == (int)BuffSourceFilter.EffectSource
+                    && instance.SourceStableId != Request.SourceStableId)
+                    continue;
+
+                if (sourceFilter == (int)BuffSourceFilter.EffectTarget
+                    && instance.SourceStableId != Request.TargetStableId)
+                    continue;
+
+                if (TryEnqueueDestroy(instance.InstanceId, BuffRemoveReason.Script)) removed++;
+            }
+
+            return removed;
+        }
+
+        /// <summary>
+        ///     拆掉一方身上授予了指定 Tag 的活实例。结束原因是驱散。
+        /// </summary>
+        /// <param name="tag">查询 Tag。授予的 Tag 等于它或是它的子孙时命中。</param>
+        /// <param name="subjectParty">在谁身上找，<see cref="BuffEffectParty" />。</param>
+        /// <param name="limit">最多拆几条。小于 1 时用库上限。</param>
+        /// <returns>成功入队的实例数。</returns>
+        public int TryDispel(TagId tag, int subjectParty, int limit)
+        {
+            if (tag == LibraryTags.None || !TryParty(subjectParty, out var subject)) return 0;
+
+            var cap = limit < 1 ? LibraryBuff.MaxDispelCount : limit;
+            if (cap > LibraryBuff.MaxDispelCount) cap = LibraryBuff.MaxDispelCount;
+
+            if (!TryFindUnit(subject, out var entity)
+                || !_entityManager.HasBuffer<BuffInstanceElement>(entity))
+                return 0;
+
+            TryGetTagCatalog(out var catalog);
+            var removed = 0;
+            var instances = _entityManager.GetBuffer<BuffInstanceElement>(entity);
+            for (var index = 0; index < instances.Length && removed < cap; index++)
+            {
+                var instance = instances[index];
+                if (instance.Alive == 0 || !InstanceGrants(entity, instance.InstanceId, tag, catalog)) continue;
+
+                if (TryEnqueueDestroy(instance.InstanceId, BuffRemoveReason.Dispel)) removed++;
+            }
+
+            return removed;
+        }
+
+        /// <summary>
+        ///     提交层数变化。0 层变化直接跳过。buff 为 0 时改当前实例。
+        /// </summary>
+        /// <param name="buffId">要改的定义。0 表示当前实例。</param>
+        /// <param name="subjectParty">实例在谁身上，<see cref="BuffEffectParty" />。</param>
+        /// <param name="delta">正数加层，负数减层。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TryChangeStacks(BuffId buffId, int subjectParty, int delta)
+        {
+            if (delta == 0 || !TryParty(subjectParty, out var subject)) return false;
+
+            return BuffAccess.TryRequestStackChange(
+                _entityManager,
+                subject,
+                buffId,
+                Request.InstanceId,
+                delta,
+                Request.SourceStableId);
+        }
+
+        /// <summary>
+        ///     提交刷新。buff 为 0 时刷新当前实例。
+        /// </summary>
+        /// <param name="buffId">要刷新的定义。0 表示当前实例。</param>
+        /// <param name="subjectParty">实例在谁身上，<see cref="BuffEffectParty" />。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TryRefreshDuration(BuffId buffId, int subjectParty)
+        {
+            if (!TryParty(subjectParty, out var subject)) return false;
+
+            return BuffAccess.TryRequestRefresh(_entityManager, subject, buffId, Request.InstanceId);
+        }
+
+        /// <summary>
+        ///     提交召唤请求。个数小于 1 时跳过，超过库上限时截断。
+        /// </summary>
+        /// <param name="unitId">单位定义。</param>
+        /// <param name="ownerParty">召唤物归属，<see cref="BuffEffectParty" />。</param>
+        /// <param name="anchorParty">位置参照，<see cref="BuffEffectParty" />。</param>
+        /// <param name="count">个数。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TrySummon(ulong unitId, int ownerParty, int anchorParty, int count)
+        {
+            if (unitId == 0 || count < 1) return false;
+
+            if (count > LibraryBuff.MaxSummonCount) count = LibraryBuff.MaxSummonCount;
+
+            if (!TryParty(ownerParty, out var owner) || !TryParty(anchorParty, out var anchor)) return false;
+
+            return BuffAccess.TrySummon(_entityManager, unitId, owner, anchor, count);
+        }
+
+        /// <summary>
+        ///     让一方施放法术。指定了目标时先分配施法标记并挂上 Tag。
+        /// </summary>
+        /// <param name="spellId">法术定义。</param>
+        /// <param name="casterParty">施法者，<see cref="BuffEffectParty" />。</param>
+        /// <param name="aim">施法目标，<see cref="BuffCastAim" />。</param>
+        /// <param name="tag">挂到目标上的收集 Tag。</param>
+        /// <returns>施法请求成功入队时为 true。</returns>
+        public bool TryCastSpell(SpellId spellId, int casterParty, int aim, TagId tag)
+        {
+            if (spellId.Value == 0 || !TryParty(casterParty, out var caster)) return false;
+
+            var mark = 0L;
+            if (aim != (int)BuffCastAim.None)
+            {
+                if (tag == LibraryTags.None) return false;
+
+                ulong target;
+                if (aim == (int)BuffCastAim.Target) target = Request.TargetStableId;
+                else if (aim == (int)BuffCastAim.Source) target = Request.SourceStableId;
+                else return false;
+
+                if (target == 0
+                    || !SpellAccess.TryAllocateCastMark(_entityManager, out mark)
+                    || !SpellAccess.TryMarkTarget(_entityManager, mark, target, tag))
+                    return false;
+            }
+
+            return SpellAccess.TryBeginCast(_entityManager, spellId, caster, mark);
+        }
+
+        private bool TryParty(int party, out ulong stableId)
+        {
+            if (party == (int)BuffEffectParty.Source)
+            {
+                stableId = Request.SourceStableId;
+                return stableId != 0;
+            }
+
+            if (party == (int)BuffEffectParty.Target)
+            {
+                stableId = Request.TargetStableId;
+                return stableId != 0;
+            }
+
+            stableId = 0;
+            return false;
+        }
+
+        private bool InstanceGrants(
+            Entity entity,
+            long instanceId,
+            TagId query,
+            BlobAssetReference<TagCatalogBlob> catalog)
+        {
+            if (!_entityManager.HasBuffer<GameplayTagContribution>(entity)) return false;
+
+            var tags = _entityManager.GetBuffer<GameplayTagContribution>(entity);
+            for (var index = 0; index < tags.Length; index++)
+            {
+                var contribution = tags[index];
+                if (contribution.SourceKind == GameplayTagSourceKind.Buff
+                    && contribution.SourceId == instanceId
+                    && TagCatalog.Covers(catalog, contribution.Tag, query))
+                    return true;
+            }
+
+            return false;
+        }
+
         private bool TryFindTarget(out Entity target)
         {
             return BuffEffectSystems.TryFindStableId(_entityManager, Request.TargetStableId, out target);

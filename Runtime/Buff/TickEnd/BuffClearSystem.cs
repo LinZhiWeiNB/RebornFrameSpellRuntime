@@ -19,28 +19,34 @@ namespace RebornFrame.Spell
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            foreach (var (creates, destroys, iterates, signals) in SystemAPI.Query<
+            foreach (var (creates, destroys, iterates, signals, stacks, refreshes) in SystemAPI.Query<
                          DynamicBuffer<BuffCreateRequest>,
                          DynamicBuffer<BuffDestroyRequest>,
                          DynamicBuffer<BuffIterateRequest>,
-                         DynamicBuffer<BuffSignalRequest>>())
+                         DynamicBuffer<BuffSignalRequest>,
+                         DynamicBuffer<PendingBuffStackRequest>,
+                         DynamicBuffer<PendingBuffRefreshRequest>>())
             {
                 creates.Clear();
                 destroys.Clear();
                 iterates.Clear();
                 signals.Clear();
+                stacks.Clear();
+                refreshes.Clear();
             }
 
-            foreach (var (signalBytes, effects, tombstones, worldEvents) in SystemAPI.Query<
+            foreach (var (signalBytes, effects, tombstones, worldEvents, summons) in SystemAPI.Query<
                          DynamicBuffer<BuffSignalByte>,
                          DynamicBuffer<BuffEffectRequest>,
                          DynamicBuffer<BuffTombstone>,
-                         DynamicBuffer<BuffResolvedEvent>>())
+                         DynamicBuffer<BuffResolvedEvent>,
+                         DynamicBuffer<BuffSummonRequest>>())
             {
                 signalBytes.Clear();
                 effects.Clear();
                 tombstones.Clear();
                 worldEvents.Clear();
+                summons.Clear();
             }
 
             foreach (var events in SystemAPI.Query<DynamicBuffer<BuffResolvedEvent>>()) events.Clear();

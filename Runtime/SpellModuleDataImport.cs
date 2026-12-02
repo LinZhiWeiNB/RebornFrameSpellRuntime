@@ -264,6 +264,21 @@ namespace RebornFrame.Spell
 
             if (effectId == LibraryBuff.RemoveTagEffect) return RemoveTagBuffEffectConfig.Parser.ParseFrom(payload);
 
+            if (effectId == LibraryBuff.ApplyBuffEffect) return ApplyBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.RemoveBuffEffect) return RemoveBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.DispelByTagEffect) return DispelByTagBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.ChangeStacksEffect) return ChangeStacksBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.RefreshDurationEffect)
+                return RefreshDurationBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.SummonUnitEffect) return SummonUnitBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.CastSpellEffect) return CastSpellBuffEffectConfig.Parser.ParseFrom(payload);
+
             if (payload.Length == 0) return null;
 
             return new RawEffectMessage(payload);

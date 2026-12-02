@@ -50,6 +50,9 @@ namespace RebornFrame.Spell
             entityManager.AddBuffer<BuffEffectRequest>(entity);
             entityManager.AddBuffer<BuffTombstone>(entity);
             entityManager.AddBuffer<BuffResolvedEvent>(entity);
+            entityManager.AddBuffer<PendingBuffStackRequest>(entity);
+            entityManager.AddBuffer<PendingBuffRefreshRequest>(entity);
+            entityManager.AddBuffer<BuffSummonRequest>(entity);
             return entity;
         }
 
@@ -300,6 +303,108 @@ namespace RebornFrame.Spell
                     PayloadOffset = offset,
                     PayloadLength = length
                 }
+            });
+            return true;
+        }
+
+        /// <summary>
+        ///     提交一次层数变化。分发结束后由生命周期系统改实例。
+        /// </summary>
+        /// <param name="entityManager">目标 World 的实体管理器。</param>
+        /// <param name="subjectStableId">实例所在单位。</param>
+        /// <param name="buffId">要改的定义。0 表示当前实例。</param>
+        /// <param name="selfInstanceId">当前效果的实例。</param>
+        /// <param name="delta">正数加层，负数减层。</param>
+        /// <param name="layerSourceStableId">新层的来源。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public static bool TryRequestStackChange(
+            EntityManager entityManager,
+            ulong subjectStableId,
+            BuffId buffId,
+            long selfInstanceId,
+            int delta,
+            ulong layerSourceStableId)
+        {
+            if (subjectStableId == 0
+                || delta == 0
+                || (buffId.Value == 0 && selfInstanceId <= 0)
+                || !TryGetSingleton(entityManager, out var singleton))
+                return false;
+
+            var requestId = AllocateRequestId(entityManager, singleton);
+            entityManager.GetBuffer<PendingBuffStackRequest>(singleton).Add(new PendingBuffStackRequest
+            {
+                RequestId = requestId,
+                SubjectStableId = subjectStableId,
+                BuffId = buffId,
+                SelfInstanceId = selfInstanceId,
+                Delta = delta,
+                LayerSourceStableId = layerSourceStableId
+            });
+            return true;
+        }
+
+        /// <summary>
+        ///     提交一次刷新。分发结束后把剩余步数写回定义时长。
+        /// </summary>
+        /// <param name="entityManager">目标 World 的实体管理器。</param>
+        /// <param name="subjectStableId">实例所在单位。</param>
+        /// <param name="buffId">要刷新的定义。0 表示当前实例。</param>
+        /// <param name="selfInstanceId">当前效果的实例。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public static bool TryRequestRefresh(
+            EntityManager entityManager,
+            ulong subjectStableId,
+            BuffId buffId,
+            long selfInstanceId)
+        {
+            if (subjectStableId == 0
+                || (buffId.Value == 0 && selfInstanceId <= 0)
+                || !TryGetSingleton(entityManager, out var singleton))
+                return false;
+
+            var requestId = AllocateRequestId(entityManager, singleton);
+            entityManager.GetBuffer<PendingBuffRefreshRequest>(singleton).Add(new PendingBuffRefreshRequest
+            {
+                RequestId = requestId,
+                SubjectStableId = subjectStableId,
+                BuffId = buffId,
+                SelfInstanceId = selfInstanceId
+            });
+            return true;
+        }
+
+        /// <summary>
+        ///     提交一次召唤。请求留在目录实体上，直到本 tick 清空。
+        /// </summary>
+        /// <param name="entityManager">目标 World 的实体管理器。</param>
+        /// <param name="unitId">单位定义。</param>
+        /// <param name="ownerStableId">召唤物归属。</param>
+        /// <param name="anchorStableId">位置参照。</param>
+        /// <param name="count">个数，必须为正数。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public static bool TrySummon(
+            EntityManager entityManager,
+            ulong unitId,
+            ulong ownerStableId,
+            ulong anchorStableId,
+            int count)
+        {
+            if (unitId == 0
+                || ownerStableId == 0
+                || anchorStableId == 0
+                || count < 1
+                || !TryGetSingleton(entityManager, out var singleton))
+                return false;
+
+            var requestId = AllocateRequestId(entityManager, singleton);
+            entityManager.GetBuffer<BuffSummonRequest>(singleton).Add(new BuffSummonRequest
+            {
+                RequestId = requestId,
+                UnitId = unitId,
+                OwnerStableId = ownerStableId,
+                AnchorStableId = anchorStableId,
+                Count = count
             });
             return true;
         }

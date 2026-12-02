@@ -176,6 +176,42 @@ namespace RebornFrame.Spell
         Trigger = 4
     }
 
+    /// <summary>效果参数里选择这次请求的哪一方。</summary>
+    public enum BuffEffectParty : byte
+    {
+        /// <summary>这次效果的目标。</summary>
+        Target = 0,
+
+        /// <summary>这次效果的来源。</summary>
+        Source = 1
+    }
+
+    /// <summary>按定义移除时如何过滤实例来源。</summary>
+    public enum BuffSourceFilter : byte
+    {
+        /// <summary>不看来源。</summary>
+        Any = 0,
+
+        /// <summary>只移除来源是这次效果来源的实例。</summary>
+        EffectSource = 1,
+
+        /// <summary>只移除来源是这次效果目标的实例。</summary>
+        EffectTarget = 2
+    }
+
+    /// <summary>使用技能时把谁标成施法目标。</summary>
+    public enum BuffCastAim : byte
+    {
+        /// <summary>不挂目标标记。</summary>
+        None = 0,
+
+        /// <summary>把这次效果的目标标成施法目标。</summary>
+        Target = 1,
+
+        /// <summary>把这次效果的来源标成施法目标。</summary>
+        Source = 2
+    }
+
     /// <summary>一次 Buff 批次发布的结果种类。</summary>
     public enum BuffResolvedEventKind : byte
     {

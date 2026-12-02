@@ -180,6 +180,8 @@ namespace RebornFrame.Spell.Editor
 
             if (type == typeof(BuffId)) return "buff";
 
+            if (type == typeof(SpellId)) return "spell";
+
             if (type == typeof(BuffEffectId)) return "effect";
 
             if (type == typeof(BuffSignalId)) return "signal";

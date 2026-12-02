@@ -558,7 +558,100 @@ namespace RebornFrame.Spell
 
                 if (instant && effect.EffectId == LibraryBuff.GrantTagEffect)
                     throw new ArgumentException($"瞬时 Buff {owner} 不能登记 Tag。");
+
+                ValidateBuiltinPayload(owner, effect);
             }
+        }
+
+        private static void ValidateBuiltinPayload(BuffId owner, BuffEffectAuthoring effect)
+        {
+            if (effect.EffectId == LibraryBuff.ApplyBuffEffect)
+            {
+                var apply = effect.Payload as ApplyBuffEffectConfig;
+                if (apply == null
+                    || apply.BuffId == 0
+                    || !IsParty(apply.TargetParty)
+                    || !IsParty(apply.SourceParty))
+                    throw new ArgumentException($"Buff {owner} 的施加 Buff 参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.RemoveBuffEffect)
+            {
+                var remove = effect.Payload as RemoveBuffEffectConfig;
+                if (remove == null
+                    || remove.BuffId == 0
+                    || !IsParty(remove.SubjectParty)
+                    || remove.SourceFilter < (int)BuffSourceFilter.Any
+                    || remove.SourceFilter > (int)BuffSourceFilter.EffectTarget)
+                    throw new ArgumentException($"Buff {owner} 的按定义移除参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.DispelByTagEffect)
+            {
+                var dispel = effect.Payload as DispelByTagBuffEffectConfig;
+                if (dispel == null
+                    || dispel.Tag == 0
+                    || !IsParty(dispel.SubjectParty)
+                    || dispel.Limit < 0)
+                    throw new ArgumentException($"Buff {owner} 的按标签驱散参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.ChangeStacksEffect)
+            {
+                var stacks = effect.Payload as ChangeStacksBuffEffectConfig;
+                if (stacks == null
+                    || !IsParty(stacks.SubjectParty)
+                    || (string.IsNullOrWhiteSpace(stacks.Formula) && stacks.Delta == 0))
+                    throw new ArgumentException($"Buff {owner} 的改层数参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.RefreshDurationEffect)
+            {
+                var refresh = effect.Payload as RefreshDurationBuffEffectConfig;
+                if (refresh == null || !IsParty(refresh.SubjectParty))
+                    throw new ArgumentException($"Buff {owner} 的刷新持续参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.SummonUnitEffect)
+            {
+                var summon = effect.Payload as SummonUnitBuffEffectConfig;
+                if (summon == null
+                    || summon.UnitId == 0
+                    || !IsParty(summon.OwnerParty)
+                    || !IsParty(summon.AnchorParty)
+                    || (string.IsNullOrWhiteSpace(summon.Formula)
+                        && (summon.Count < 1 || summon.Count > LibraryBuff.MaxSummonCount)))
+                    throw new ArgumentException($"Buff {owner} 的召唤单位参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.CastSpellEffect)
+            {
+                var cast = effect.Payload as CastSpellBuffEffectConfig;
+                if (cast == null
+                    || cast.SpellId == 0
+                    || !IsParty(cast.CasterParty)
+                    || cast.TargetParty < (int)BuffCastAim.None
+                    || cast.TargetParty > (int)BuffCastAim.Source
+                    || (cast.TargetParty != (int)BuffCastAim.None && cast.TargetTag == 0))
+                    throw new ArgumentException($"Buff {owner} 的使用技能参数无效。");
+            }
+        }
+
+        private static bool IsParty(int party)
+        {
+            return party == (int)BuffEffectParty.Target || party == (int)BuffEffectParty.Source;
         }
 
         private static bool IsBuiltinEffect(BuffEffectId effect)
@@ -566,7 +659,14 @@ namespace RebornFrame.Spell
             return effect == LibraryBuff.AddModifierEffect
                    || effect == LibraryBuff.RequestCurrentValueEffect
                    || effect == LibraryBuff.GrantTagEffect
-                   || effect == LibraryBuff.RemoveTagEffect;
+                   || effect == LibraryBuff.RemoveTagEffect
+                   || effect == LibraryBuff.ApplyBuffEffect
+                   || effect == LibraryBuff.RemoveBuffEffect
+                   || effect == LibraryBuff.DispelByTagEffect
+                   || effect == LibraryBuff.ChangeStacksEffect
+                   || effect == LibraryBuff.RefreshDurationEffect
+                   || effect == LibraryBuff.SummonUnitEffect
+                   || effect == LibraryBuff.CastSpellEffect;
         }
 
         private static void ValidatePeriodic(BuffDefinitionData definition)

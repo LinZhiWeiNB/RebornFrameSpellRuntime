@@ -14,6 +14,13 @@ namespace RebornFrame.Spell
         private static readonly RequestCurrentValueBuffEffect RequestCurrentValue = new();
         private static readonly GrantTagBuffEffect GrantTag = new();
         private static readonly RemoveTagBuffEffect RemoveTag = new();
+        private static readonly ApplyBuffEffect ApplyBuff = new();
+        private static readonly RemoveBuffEffect RemoveBuff = new();
+        private static readonly DispelByTagBuffEffect DispelByTag = new();
+        private static readonly ChangeStacksBuffEffect ChangeStacks = new();
+        private static readonly RefreshDurationBuffEffect RefreshDuration = new();
+        private static readonly SummonUnitBuffEffect SummonUnit = new();
+        private static readonly CastSpellBuffEffect CastSpell = new();
 
         /// <summary>
         ///     用本次请求和对应的参数消息执行效果。
@@ -36,6 +43,20 @@ namespace RebornFrame.Spell
             if (effectId == LibraryBuff.GrantTagEffect) return GrantTag;
 
             if (effectId == LibraryBuff.RemoveTagEffect) return RemoveTag;
+
+            if (effectId == LibraryBuff.ApplyBuffEffect) return ApplyBuff;
+
+            if (effectId == LibraryBuff.RemoveBuffEffect) return RemoveBuff;
+
+            if (effectId == LibraryBuff.DispelByTagEffect) return DispelByTag;
+
+            if (effectId == LibraryBuff.ChangeStacksEffect) return ChangeStacks;
+
+            if (effectId == LibraryBuff.RefreshDurationEffect) return RefreshDuration;
+
+            if (effectId == LibraryBuff.SummonUnitEffect) return SummonUnit;
+
+            if (effectId == LibraryBuff.CastSpellEffect) return CastSpell;
 
             return null;
         }

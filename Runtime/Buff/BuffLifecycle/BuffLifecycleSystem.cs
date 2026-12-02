@@ -156,14 +156,21 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     分发当前已经入队、尚未处理的效果。
+        ///     分发当前已经入队、尚未处理的效果。分发期间提交的改层和刷新在这一拍里落地，
+        ///     它们排出的效果再分发一轮。连续改层最多再接四次。
         /// </summary>
         /// <param name="state">生命周期系统状态。</param>
-        private static void DispatchEffects(ref SystemState state)
+        private void DispatchEffects(ref SystemState state)
         {
             var group =
                 state.World.GetExistingSystemManaged<BuffEffectDispatchSystemGroup>();
             if (group == null) return;
+
+            for (var pass = 0; pass < 4; pass++)
+            {
+                group.RunStaged();
+                if (!DrainAdjustments(state.EntityManager)) return;
+            }
 
             group.RunStaged();
         }

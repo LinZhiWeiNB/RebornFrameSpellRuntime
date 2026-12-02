@@ -436,6 +436,291 @@ namespace RebornFrame.Spell.Tests
             return fingerprint;
         }
 
+        [Test]
+        public void ApplyBuff_LandsOnTheNextTick()
+        {
+            var carrier = Instant(InstantHit);
+            carrier.CreateEffects.Add(Command(
+                LibraryBuff.ApplyBuffEffect,
+                new ApplyBuffEffectConfig
+                {
+                    BuffId = Burn.Value,
+                    TargetParty = (int)BuffEffectParty.Target,
+                    SourceParty = (int)BuffEffectParty.Source
+                }));
+            UseCatalog(carrier, Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, InstantHit, 1, 2);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Stack(Unit(1), Burn));
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(1, Stack(Unit(1), Burn));
+            Assert.AreEqual(2UL, SourceOf(Unit(1), Burn));
+        }
+
+        [Test]
+        public void RemoveBuff_DestroysMatchingDefinition()
+        {
+            var carrier = Instant(InstantHit);
+            carrier.CreateEffects.Add(Command(
+                LibraryBuff.RemoveBuffEffect,
+                new RemoveBuffEffectConfig
+                {
+                    BuffId = Shield.Value,
+                    SubjectParty = (int)BuffEffectParty.Target,
+                    SourceFilter = (int)BuffSourceFilter.Any
+                }));
+            UseCatalog(carrier, Duration(Shield, 5, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
+            _buffs.UpdateOnce(0);
+            BuffAccess.TryCreate(_entityManager, InstantHit, 1, 1);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(0, Stack(unit, Shield));
+            Assert.AreEqual(1, Count(BuffResolvedEventKind.RemoveApplied));
+        }
+
+        [Test]
+        public void DispelByTag_StopsAtTheLimit()
+        {
+            var shield = Duration(Shield, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            shield.GrantedTags.Add(SharedTag);
+            var guard = Duration(Guard, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            guard.GrantedTags.Add(SharedTag);
+            var carrier = Instant(InstantHit);
+            carrier.CreateEffects.Add(Command(
+                LibraryBuff.DispelByTagEffect,
+                new DispelByTagBuffEffectConfig
+                {
+                    Tag = SharedTag.Value,
+                    SubjectParty = (int)BuffEffectParty.Target,
+                    Limit = 1
+                }));
+            UseCatalog(shield, guard, carrier);
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
+            BuffAccess.TryCreate(_entityManager, Guard, 1, 1);
+            _buffs.UpdateOnce(0);
+            BuffAccess.TryCreate(_entityManager, InstantHit, 1, 1);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(0, Stack(unit, Shield));
+            Assert.AreEqual(1, Stack(unit, Guard));
+        }
+
+        [Test]
+        public void ChangeStacks_AddsThenRemovesTheInstanceAtZero()
+        {
+            var burn = Duration(Burn, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            burn.MaxStacks = 5;
+            burn.CreateEffects.Add(Command(
+                LibraryBuff.ChangeStacksEffect,
+                new ChangeStacksBuffEffectConfig
+                {
+                    SubjectParty = (int)BuffEffectParty.Target,
+                    Delta = 2
+                }));
+            UseCatalog(burn);
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(3, Stack(unit, Burn));
+            Assert.AreEqual(3, Layers(unit, Burn));
+            Assert.IsTrue(HasUpdate(BuffUpdateReason.StackAdded));
+
+            DisposeWorld();
+            burn = Duration(Burn, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            burn.CreateEffects.Add(Command(
+                LibraryBuff.ChangeStacksEffect,
+                new ChangeStacksBuffEffectConfig
+                {
+                    SubjectParty = (int)BuffEffectParty.Target,
+                    Delta = -1
+                }));
+            UseCatalog(burn);
+            unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Stack(unit, Burn));
+            Assert.AreEqual(1, Count(BuffResolvedEventKind.RemoveApplied));
+        }
+
+        [Test]
+        public void RefreshDuration_RestoresRemain()
+        {
+            var refresher = Instant(InstantHit);
+            refresher.CreateEffects.Add(Command(
+                LibraryBuff.RefreshDurationEffect,
+                new RefreshDurationBuffEffectConfig
+                {
+                    BuffId = Burn.Value,
+                    SubjectParty = (int)BuffEffectParty.Target
+                }));
+            UseCatalog(Duration(Burn, 5, BuffClockScope.Global, LibraryBuff.FrameIterator), refresher);
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            _buffs.UpdateOnce(0);
+            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 2);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(3, Remain(unit, Burn));
+            BuffAccess.TryCreate(_entityManager, InstantHit, 1, 1);
+            _buffs.UpdateOnce(2);
+            Assert.AreEqual(5, Remain(unit, Burn));
+            Assert.IsTrue(HasUpdate(BuffUpdateReason.Refreshed));
+        }
+
+        [Test]
+        public void SummonUnit_PublishesUntilTheBatchClears()
+        {
+            var carrier = Instant(InstantHit);
+            carrier.CreateEffects.Add(Command(
+                LibraryBuff.SummonUnitEffect,
+                new SummonUnitBuffEffectConfig
+                {
+                    UnitId = 42,
+                    OwnerParty = (int)BuffEffectParty.Target,
+                    AnchorParty = (int)BuffEffectParty.Source,
+                    Count = 2
+                }));
+            UseCatalog(carrier);
+            AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, InstantHit, 1, 9);
+            _buffs.BeginUpdate(0);
+            try
+            {
+                var summon = Summon();
+                Assert.AreEqual(42UL, summon.UnitId);
+                Assert.AreEqual(1UL, summon.OwnerStableId);
+                Assert.AreEqual(9UL, summon.AnchorStableId);
+                Assert.AreEqual(2, summon.Count);
+            }
+            finally
+            {
+                _buffs.CompleteAfterAttributes();
+            }
+
+            Assert.AreEqual(0, SummonCount());
+        }
+
+        [Test]
+        public void CastSpell_MarksTheAimAndQueuesTheCast()
+        {
+            var spellId = SpellId.Combine(1, 7);
+            var carrier = Instant(InstantHit);
+            carrier.CreateEffects.Add(Command(
+                LibraryBuff.CastSpellEffect,
+                new CastSpellBuffEffectConfig
+                {
+                    SpellId = spellId.Value,
+                    CasterParty = (int)BuffEffectParty.Target,
+                    TargetParty = (int)BuffCastAim.Source,
+                    TargetTag = SharedTag.Value
+                }));
+            UseCatalog(carrier);
+            var unit = AddUnit(1);
+            var spells = SpellCatalog.Build(
+                new[]
+                {
+                    new SpellDefinitionData
+                    {
+                        Id = spellId,
+                        Activation = SpellActivation.Active
+                    }
+                },
+                new BuffId[0],
+                Allocator.Persistent);
+            SpellAccess.CreateCatalogSingleton(_entityManager, spells);
+            try
+            {
+                SpellAccess.InitializeUnit(_entityManager, unit);
+                BuffAccess.TryCreate(_entityManager, InstantHit, 1, 1);
+                _buffs.UpdateOnce(0);
+                using var query =
+                    _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellCatalogReference>());
+                var casts = _entityManager.GetBuffer<PendingSpellCastRequest>(query.GetSingletonEntity());
+                Assert.AreEqual(1, casts.Length);
+                Assert.AreEqual(spellId, casts[0].SpellId);
+                Assert.AreEqual(1UL, casts[0].OwnerStableId);
+                Assert.Greater(casts[0].CastMark, 0);
+                Assert.IsTrue(BuffAccess.MatchesCastTag(
+                    _entityManager,
+                    unit,
+                    SharedTag,
+                    TagMatch.Exact,
+                    casts[0].CastMark,
+                    _tags));
+            }
+            finally
+            {
+                spells.Dispose();
+            }
+        }
+
+        [Test]
+        public void CommandEffect_RejectsAnEmptyPayload()
+        {
+            var carrier = Instant(InstantHit);
+            carrier.CreateEffects.Add(Command(LibraryBuff.ApplyBuffEffect, new ApplyBuffEffectConfig()));
+            Assert.Throws<ArgumentException>(() =>
+                BuffCatalog.Build(new[] { carrier }, Allocator.Temp, out _));
+        }
+
+        private static BuffDefinitionData Instant(BuffId id)
+        {
+            var definition = Duration(id, 0, BuffClockScope.Global, LibraryBuff.NoneIterator);
+            definition.DurationPolicy = BuffDurationPolicy.Instant;
+            definition.MaxStacks = 0;
+            return definition;
+        }
+
+        private static BuffEffectAuthoring Command(BuffEffectId effect, Google.Protobuf.IMessage payload)
+        {
+            return new BuffEffectAuthoring
+            {
+                EffectId = effect,
+                Version = LibraryBuff.BuiltinPayloadVersion,
+                Payload = payload
+            };
+        }
+
+        private ulong SourceOf(Entity unit, BuffId buff)
+        {
+            var instances = _entityManager.GetBuffer<BuffInstanceElement>(unit);
+            for (var index = 0; index < instances.Length; index++)
+                if (instances[index].DefinitionId == buff && instances[index].Alive != 0)
+                    return instances[index].SourceStableId;
+
+            return 0;
+        }
+
+        private int Layers(Entity unit, BuffId buff)
+        {
+            var instanceId = InstanceId(unit, buff);
+            var layers = _entityManager.GetBuffer<BuffLayerStateElement>(unit);
+            var count = 0;
+            for (var index = 0; index < layers.Length; index++)
+                if (layers[index].InstanceId == instanceId)
+                    count++;
+
+            return count;
+        }
+
+        private BuffSummonRequest Summon()
+        {
+            using var query =
+                _entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuffSummonRequest>());
+            var summons = _entityManager.GetBuffer<BuffSummonRequest>(query.GetSingletonEntity());
+            return summons.Length == 0 ? default : summons[0];
+        }
+
+        private int SummonCount()
+        {
+            using var query =
+                _entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuffSummonRequest>());
+            if (query.CalculateEntityCount() != 1) return 0;
+
+            return _entityManager.GetBuffer<BuffSummonRequest>(query.GetSingletonEntity()).Length;
+        }
+
         private void DisposeWorld()
         {
             _buffs?.Dispose();

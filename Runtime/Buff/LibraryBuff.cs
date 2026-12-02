@@ -49,6 +49,36 @@ namespace RebornFrame.Spell
         /// <summary>移除本实例授予的 Gameplay Tag。</summary>
         public static BuffEffectId RemoveTagEffect => BuffEffectId.Combine(AuthorId, 4);
 
+        /// <summary>给一方施加另一条 Buff。</summary>
+        public static BuffEffectId ApplyBuffEffect => BuffEffectId.Combine(AuthorId, 5);
+
+        /// <summary>按定义移除实例。</summary>
+        public static BuffEffectId RemoveBuffEffect => BuffEffectId.Combine(AuthorId, 6);
+
+        /// <summary>按授予的 Tag 驱散实例。</summary>
+        public static BuffEffectId DispelByTagEffect => BuffEffectId.Combine(AuthorId, 7);
+
+        /// <summary>增加或减少层数。</summary>
+        public static BuffEffectId ChangeStacksEffect => BuffEffectId.Combine(AuthorId, 8);
+
+        /// <summary>把剩余步数写回定义时长。</summary>
+        public static BuffEffectId RefreshDurationEffect => BuffEffectId.Combine(AuthorId, 9);
+
+        /// <summary>请求召唤单位。</summary>
+        public static BuffEffectId SummonUnitEffect => BuffEffectId.Combine(AuthorId, 10);
+
+        /// <summary>让一方施放一条法术。</summary>
+        public static BuffEffectId CastSpellEffect => BuffEffectId.Combine(AuthorId, 11);
+
+        /// <summary>一次改层数效果允许的最大变化量。</summary>
+        public const int MaxStackDelta = 256;
+
+        /// <summary>一次驱散效果最多结束的实例数。参数里的上限为 0 时用这个数。</summary>
+        public const int MaxDispelCount = 64;
+
+        /// <summary>一次召唤效果最多请求的单位数。</summary>
+        public const int MaxSummonCount = 16;
+
         /// <summary>
         ///     判断标识是否落在模组 ID 0 的保留编号内。
         /// </summary>
