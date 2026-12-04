@@ -175,6 +175,39 @@ namespace RebornFrame.Spell.Tests
         }
 
         [Test]
+        public void Requirement_AllRejectsUntilEveryTagMatches()
+        {
+            var definition = Duration(Shield, 5, BuffClockScope.Target, LibraryBuff.RoundIterator);
+            definition.RequirementMode = BuffGateMode.All;
+            definition.RequirementTags.Add(SharedTag);
+            definition.RequirementTags.Add(Exclusive);
+            UseCatalog(definition);
+            var unit = AddUnit(1);
+            BuffAccess.TryAddIntrinsicTag(_entityManager, unit, SharedTag);
+            BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Stack(unit, Shield));
+
+            BuffAccess.TryAddIntrinsicTag(_entityManager, unit, Exclusive);
+            BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(1, Stack(unit, Shield));
+        }
+
+        [Test]
+        public void Immunity_CustomFormulaRejects()
+        {
+            var definition = Duration(Shield, 5, BuffClockScope.Target, LibraryBuff.RoundIterator);
+            definition.ImmunityMode = BuffGateMode.Custom;
+            definition.ImmunityCondition = "1";
+            UseCatalog(definition);
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Stack(unit, Shield));
+        }
+
+        [Test]
         public void UpdateWithoutIterate_KeepsRemain()
         {
             UseCatalog(Duration(Shield, 5, BuffClockScope.Target, LibraryBuff.RoundIterator));
@@ -282,6 +315,53 @@ namespace RebornFrame.Spell.Tests
 
             _buffs.UpdateOnce(1);
             Assert.IsFalse(HasDeadRow(unit, Burn));
+        }
+
+        [Test]
+        public void Periodic_TriggerOnCreate_FiresOnceAndKeepsInterval()
+        {
+            var definition = Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
+            {
+                Scope = BuffClockScope.Global,
+                IteratorId = LibraryBuff.FrameIterator,
+                Interval = 3,
+                TriggerOnCreate = true,
+                Effects = new List<BuffEffectAuthoring> { ModifierEffect(1) }
+            });
+            UseCatalog(definition);
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            ClearCapture();
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(1, Count(BuffResolvedEventKind.Triggered));
+            Assert.AreEqual(4, TriggerRemain(unit));
+
+            ClearCapture();
+            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
+            Assert.AreEqual(3, TriggerRemain(unit));
+        }
+
+        [Test]
+        public void Periodic_WithoutTriggerOnCreate_WaitsForClock()
+        {
+            var definition = Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
+            {
+                Scope = BuffClockScope.Global,
+                IteratorId = LibraryBuff.FrameIterator,
+                Interval = 3,
+                Effects = new List<BuffEffectAuthoring> { ModifierEffect(1) }
+            });
+            UseCatalog(definition);
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            ClearCapture();
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
+            Assert.AreEqual(4, TriggerRemain(unit));
         }
 
         [Test]
@@ -817,6 +897,16 @@ namespace RebornFrame.Spell.Tests
                     return entities[index];
 
             return Entity.Null;
+        }
+
+        private int TriggerRemain(Entity unit)
+        {
+            var triggers = _entityManager.GetBuffer<BuffTriggerStateElement>(unit);
+            for (var index = 0; index < triggers.Length; index++)
+                if (triggers[index].Kind == 1)
+                    return triggers[index].Remain;
+
+            return -1;
         }
 
         private int Remain(Entity unit, BuffId buff)

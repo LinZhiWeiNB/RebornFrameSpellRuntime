@@ -440,7 +440,7 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
-        ///     标签命中后再做条件。来源自己即使带标签也不会留下。
+        ///     公式写成目标和来源不同时，施法者自己不会留下。运行时不会默认做这个比较。
         /// </summary>
         [Test]
         public void TagPick_IsNotSourceDropsCaster()
@@ -501,10 +501,11 @@ namespace RebornFrame.Spell.Tests
         public void Condition_SkipsBuffs()
         {
             var evt = OnOwner(SpellEventTrigger.OnStart, 0, Shield);
-            evt.OwnerCondition = "标签(目标, 1:1)";
+            evt.TargetCondition = "0";
             UseStartup(new[] { Infinite(Shield) }, Active(Fireball, 0, evt), Marked);
             var caster = Unit(1);
-            SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1);
+            var mark = Prepare((1UL, Marked));
+            SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1, mark);
 
             _startup.Tick(0);
             Assert.IsFalse(HasBuff(caster, Shield));
@@ -599,7 +600,7 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
-        ///     模块数据里的匹配方式和收集条件会进入运行时。
+        ///     模块数据里的匹配方式和扫描公式会进入运行时。
         /// </summary>
         [Test]
         public void ModuleData_TagPickCondition_SkipsWhenNever()

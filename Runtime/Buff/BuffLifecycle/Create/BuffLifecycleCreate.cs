@@ -47,13 +47,8 @@ namespace RebornFrame.Spell
                 }
 
                 ref var definition = ref catalog.Value.Definitions[definitionIndex];
-                if (IsImmune(entityManager, entity, tags, catalog, in definition)
-                    || !FormulaProgram.Passes(
-                        Conditions(entityManager, singleton),
-                        definition.RequirementCondition,
-                        entityManager,
-                        request.TargetStableId,
-                        request.SourceStableId))
+                if (!AllowsRequirement(entityManager, entity, singleton, tags, catalog, in definition, request)
+                    || IsImmune(entityManager, entity, singleton, tags, catalog, in definition, request))
                 {
                     AddEvent(entityManager, entity, Rejected(request));
                     continue;
@@ -369,6 +364,7 @@ namespace RebornFrame.Spell
                 in definition,
                 request.TargetStableId,
                 request.SourceStableId);
+            FireCreatePeriodics(entityManager, singleton, catalog, entity, instance, request.RequestId, in definition);
             GrantDefinedTags(entityManager, catalog, entity, instanceId, in definition);
             QueueEffects(
                 entityManager,
@@ -397,6 +393,48 @@ namespace RebornFrame.Spell
             finally
             {
                 SpellDebug.StructureCreateBody += ExcludingEnqueue(bodyStart, enqueueStart);
+            }
+        }
+
+        /// <summary>配置了创建时触发的周期，在实例写好后立刻执行一次。倒计时仍从间隔加一开始。</summary>
+        private void FireCreatePeriodics(
+            EntityManager entityManager,
+            Entity singleton,
+            BlobAssetReference<BuffCatalogBlob> catalog,
+            Entity entity,
+            BuffInstanceElement instance,
+            ulong requestId,
+            in BuffDefinition definition)
+        {
+            for (var index = 0; index < definition.PeriodicCount; index++)
+            {
+                ref var periodic = ref catalog.Value.PeriodicTriggers[definition.PeriodicStart + index];
+                if (!periodic.TriggerOnCreate) continue;
+
+                AddEvent(entityManager, entity, new BuffResolvedEvent
+                {
+                    RequestId = requestId,
+                    Kind = BuffResolvedEventKind.Triggered,
+                    InstanceId = instance.InstanceId,
+                    DefinitionId = instance.DefinitionId,
+                    TargetStableId = instance.TargetStableId,
+                    SourceStableId = instance.SourceStableId,
+                    OldStack = instance.StackCount,
+                    NewStack = instance.StackCount
+                });
+                QueueEffects(
+                    entityManager,
+                    singleton,
+                    catalog,
+                    periodic.EffectStart,
+                    periodic.EffectCount,
+                    new BuffEffectQueue
+                    {
+                        CauseRequestId = requestId,
+                        Phase = BuffEffectPhase.Trigger,
+                        Instance = instance,
+                        TriggerOrdinal = index
+                    });
             }
         }
 
@@ -545,22 +583,98 @@ namespace RebornFrame.Spell
             return false;
         }
 
-        /// <summary>定义的任一免疫 Tag 已存在时，创建请求应被拒绝。</summary>
-        /// <returns>命中免疫时为 true。</returns>
+        /// <summary>施加判断通过时才允许创建。没有标签时通过。自定义公式大于 0 才通过。</summary>
+        private static bool AllowsRequirement(
+            EntityManager entityManager,
+            Entity entity,
+            Entity singleton,
+            BlobAssetReference<TagCatalogBlob> tags,
+            BlobAssetReference<BuffCatalogBlob> catalog,
+            in BuffDefinition definition,
+            BuffCreateRequest request)
+        {
+            if (definition.RequirementMode == BuffGateMode.Custom)
+            {
+                return FormulaProgram.Passes(
+                    Conditions(entityManager, singleton),
+                    definition.RequirementCondition,
+                    entityManager,
+                    request.TargetStableId,
+                    request.SourceStableId);
+            }
+
+            return TagsMatch(
+                entityManager,
+                entity,
+                tags,
+                catalog,
+                definition.RequirementTagStart,
+                definition.RequirementTagCount,
+                definition.RequirementMode == BuffGateMode.All,
+                true);
+        }
+
+        /// <summary>命中免疫时拒绝创建。没有标签时不拒绝。自定义公式大于 0 就拒绝。</summary>
         private static bool IsImmune(
+            EntityManager entityManager,
+            Entity entity,
+            Entity singleton,
+            BlobAssetReference<TagCatalogBlob> tags,
+            BlobAssetReference<BuffCatalogBlob> catalog,
+            in BuffDefinition definition,
+            BuffCreateRequest request)
+        {
+            if (definition.ImmunityMode == BuffGateMode.Custom)
+            {
+                if (definition.ImmunityCondition < 0) return false;
+
+                return FormulaProgram.Passes(
+                    Conditions(entityManager, singleton),
+                    definition.ImmunityCondition,
+                    entityManager,
+                    request.TargetStableId,
+                    request.SourceStableId);
+            }
+
+            return TagsMatch(
+                entityManager,
+                entity,
+                tags,
+                catalog,
+                definition.ImmunityTagStart,
+                definition.ImmunityTagCount,
+                definition.ImmunityMode == BuffGateMode.All,
+                false);
+        }
+
+        /// <summary>按全部或任意比较单位身上的标签。没有标签时返回空列表的结果。</summary>
+        private static bool TagsMatch(
             EntityManager entityManager,
             Entity entity,
             BlobAssetReference<TagCatalogBlob> tags,
             BlobAssetReference<BuffCatalogBlob> catalog,
-            in BuffDefinition definition)
+            int start,
+            int count,
+            bool all,
+            bool emptyResult)
         {
-            for (var index = 0; index < definition.ImmunityTagCount; index++)
+            if (count <= 0) return emptyResult;
+
+            for (var index = 0; index < count; index++)
             {
-                var immunity = catalog.Value.Tags[definition.ImmunityTagStart + index];
-                if (BuffAccess.HasTag(entityManager, entity, immunity, tags)) return true;
+                var tag = catalog.Value.Tags[start + index];
+                var hit = BuffAccess.HasTag(entityManager, entity, tag, tags);
+                if (all)
+                {
+                    if (!hit) return false;
+                }
+                else if (hit)
+                {
+                    return true;
+                }
             }
 
-            return false;
+            return all;
         }
 
         /// <summary>组装一条创建被拒绝的事件。</summary>

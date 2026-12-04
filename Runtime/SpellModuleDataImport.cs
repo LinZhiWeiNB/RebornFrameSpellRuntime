@@ -136,7 +136,6 @@ namespace RebornFrame.Spell
                 Frame = source.Frame,
                 SignalId = new BuffSignalId(source.SignalId),
                 CooldownFrames = source.CooldownFrames,
-                OwnerCondition = source.OwnerCondition ?? string.Empty,
                 Tags = TagIds(source.Tags),
                 Match = (TagMatch)source.Match,
                 IgnoreCastMask = source.IgnoreCastMask,
@@ -192,6 +191,10 @@ namespace RebornFrame.Spell
                 DurationIterator = new BuffIteratorId(source.DurationIterator),
                 DurationSteps = source.DurationSteps,
                 RequirementCondition = source.RequirementCondition ?? string.Empty,
+                RequirementMode = (BuffGateMode)source.RequirementMode,
+                RequirementTags = TagIds(source.RequirementTags),
+                ImmunityCondition = source.ImmunityCondition ?? string.Empty,
+                ImmunityMode = (BuffGateMode)source.ImmunityMode,
                 ImmunityTags = TagIds(source.ImmunityTags),
                 GrantedTags = TagIds(source.GrantedTags),
                 CreateEffects = Effects(source.CreateEffects),
@@ -274,6 +277,7 @@ namespace RebornFrame.Spell
                     Scope = (BuffClockScope)trigger.Scope,
                     IteratorId = new BuffIteratorId(trigger.IteratorId),
                     Interval = trigger.Interval,
+                    TriggerOnCreate = trigger.TriggerOnCreate,
                     Effects = Effects(trigger.Effects)
                 });
             }

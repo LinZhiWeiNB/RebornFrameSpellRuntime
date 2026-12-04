@@ -20,13 +20,10 @@ namespace RebornFrame.Spell
         /// <summary>成功触发后的冷却帧数。</summary>
         public int CooldownFrames;
 
-        /// <summary>持有者公式在程序表中的下标。-1 表示不筛选。</summary>
-        public int OwnerCondition;
-
         /// <summary>收集 Tag 的起点。</summary>
         public int TagStart;
 
-        /// <summary>收集 Tag 的数量。单位命中其中任一 Tag 即进入条件检查。</summary>
+        /// <summary>收集 Tag 的数量。单位命中其中任一 Tag 后，再用公式决定是否收入。</summary>
         public int TagCount;
 
         /// <summary>收集时的层级匹配。未设置时按向下匹配。</summary>
@@ -35,7 +32,7 @@ namespace RebornFrame.Spell
         /// <summary>收集时是否跳过施法标记核对。0 核对，1 不核对。</summary>
         public byte IgnoreCastMask;
 
-        /// <summary>收集条件公式在程序表中的下标。-1 表示不筛选。</summary>
+        /// <summary>扫描公式在程序表中的下标。-1 表示命中标签后直接收入。</summary>
         public int TargetCondition;
 
         /// <summary>Buff 起点。</summary>
@@ -328,7 +325,6 @@ namespace RebornFrame.Spell
                 ValidateTrigger(definition, evt);
             }
 
-            ValidateFormula(definition.Id, evt.OwnerCondition, "持有者条件");
             ValidateCollection(definition.Id, evt);
             if (evt.Buffs == null) throw new ArgumentException($"法术 {definition.Id} 的 Buff 列表不能为 null。");
 
@@ -389,7 +385,7 @@ namespace RebornFrame.Spell
                 if (evt.Tags[index] == LibraryTags.None)
                     throw new ArgumentException($"法术 {spell} 的收集 Tag 无效。");
 
-            ValidateFormula(spell, evt.TargetCondition, "收集条件");
+            ValidateFormula(spell, evt.TargetCondition, "条件");
         }
 
         private static void ValidateFormula(SpellId spell, string source, string name)
@@ -467,7 +463,6 @@ namespace RebornFrame.Spell
                 Frame = source.Frame,
                 SignalId = source.SignalId,
                 CooldownFrames = source.CooldownFrames,
-                OwnerCondition = CompileCondition(source.OwnerCondition, conditions),
                 TagStart = tags.Count,
                 TagCount = AddTags(tags, source.Tags),
                 Match = NormalizeMatch(source),
@@ -542,7 +537,6 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (uint)evt.Frame);
             hash = Mix(hash, evt.SignalId.Value);
             hash = Mix(hash, (uint)evt.CooldownFrames);
-            hash = HashText(hash, evt.OwnerCondition);
             hash = HashTags(hash, evt.Tags);
             hash = Mix(hash, (byte)NormalizeMatch(evt));
             hash = Mix(hash, (byte)evt.IgnoreCastMask);

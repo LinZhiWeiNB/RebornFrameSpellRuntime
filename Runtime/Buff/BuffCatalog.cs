@@ -34,6 +34,9 @@ namespace RebornFrame.Spell
         /// <summary>触发间隔。</summary>
         public int Interval;
 
+        /// <summary>创建这条 Buff 时立刻执行一次。</summary>
+        public bool TriggerOnCreate;
+
         /// <summary>效果在目录效果数组中的起点。</summary>
         public int EffectStart;
 
@@ -102,8 +105,23 @@ namespace RebornFrame.Spell
         /// <summary>持续步数。</summary>
         public int DurationSteps;
 
-        /// <summary>施加公式在程序表中的下标。-1 表示不筛选。</summary>
+        /// <summary>施加方式。</summary>
+        public BuffGateMode RequirementMode;
+
+        /// <summary>自定义施加公式在程序表中的下标。-1 表示不使用公式。</summary>
         public int RequirementCondition;
+
+        /// <summary>施加 Tag 起点。</summary>
+        public int RequirementTagStart;
+
+        /// <summary>施加 Tag 数量。</summary>
+        public int RequirementTagCount;
+
+        /// <summary>免疫方式。</summary>
+        public BuffGateMode ImmunityMode;
+
+        /// <summary>自定义免疫公式在程序表中的下标。-1 表示不使用公式。</summary>
+        public int ImmunityCondition;
 
         /// <summary>免疫 Tag 起点。</summary>
         public int ImmunityTagStart;
@@ -348,9 +366,21 @@ namespace RebornFrame.Spell
                 ExclusivePriority = source.ExclusivePriority,
                 DurationScope = source.DurationScope,
                 DurationIterator = source.DurationIterator,
-                DurationSteps = source.DurationSteps,
-                RequirementCondition = CompileCondition(source.RequirementCondition, conditions)
+                DurationSteps = source.DurationSteps
             };
+            var requirementMode = BuffGate.Requirement(source.RequirementMode, source.RequirementCondition);
+            var immunityMode = BuffGate.Immunity(source.ImmunityMode);
+            definition.RequirementMode = requirementMode;
+            definition.RequirementCondition = requirementMode == BuffGateMode.Custom
+                ? CompileCondition(source.RequirementCondition, conditions)
+                : -1;
+            definition.ImmunityMode = immunityMode;
+            definition.ImmunityCondition = immunityMode == BuffGateMode.Custom
+                ? CompileCondition(source.ImmunityCondition, conditions)
+                : -1;
+            definition.RequirementTagStart = tags.Count;
+            AddTags(tags, source.RequirementTags);
+            definition.RequirementTagCount = tags.Count - definition.RequirementTagStart;
             definition.ImmunityTagStart = tags.Count;
             AddTags(tags, source.ImmunityTags);
             definition.ImmunityTagCount = tags.Count - definition.ImmunityTagStart;
@@ -425,6 +455,7 @@ namespace RebornFrame.Spell
                     Scope = trigger.Scope,
                     IteratorId = trigger.IteratorId,
                     Interval = trigger.Interval,
+                    TriggerOnCreate = trigger.TriggerOnCreate,
                     EffectStart = start,
                     EffectCount = effects.Count - start
                 });
@@ -492,6 +523,7 @@ namespace RebornFrame.Spell
             }
 
             ValidateFormula(definition.Id, definition.RequirementCondition, "施加条件");
+            ValidateFormula(definition.Id, definition.ImmunityCondition, "免疫条件");
             if (definition.DurationPolicy == BuffDurationPolicy.Duration)
             {
                 if (definition.DurationSteps < 1
@@ -712,7 +744,11 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (byte)definition.DurationScope);
             hash = Mix(hash, definition.DurationIterator.Value);
             hash = Mix(hash, (uint)definition.DurationSteps);
+            hash = Mix(hash, (byte)BuffGate.Requirement(definition.RequirementMode, definition.RequirementCondition));
             hash = HashText(hash, definition.RequirementCondition);
+            hash = HashTags(hash, definition.RequirementTags);
+            hash = Mix(hash, (byte)BuffGate.Immunity(definition.ImmunityMode));
+            hash = HashText(hash, definition.ImmunityCondition);
             hash = HashTags(hash, definition.ImmunityTags);
             hash = HashTags(hash, definition.GrantedTags);
             hash = HashEffects(hash, definition.CreateEffects);
@@ -725,6 +761,7 @@ namespace RebornFrame.Spell
                     hash = Mix(hash, (byte)trigger.Scope);
                     hash = Mix(hash, trigger.IteratorId.Value);
                     hash = Mix(hash, (uint)trigger.Interval);
+                    hash = Mix(hash, trigger.TriggerOnCreate ? (byte)1 : (byte)0);
                     hash = HashEffects(hash, trigger.Effects);
                 }
 

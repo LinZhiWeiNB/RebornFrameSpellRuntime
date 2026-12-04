@@ -45,17 +45,18 @@ message SpellPresentationTrack {
   float duration_seconds = 6;
 }
 
-// 时间轴上的一条事件。触发后先看持有者公式，再按标签收集单位，收集公式通过后提交 Buff。
+// 时间轴上的一条事件。扫描命中标签的单位时，用公式决定是否收入目标队列，然后提交 Buff。
 message SpellEventConfig {
   // SpellEventTrigger：1 OnStart，2 Frame，3 EveryFrames，4 Signal，5 OnEnd。
   int32 trigger = 1;
   int32 frame = 2;
   uint64 signal_id = 3;
   int32 cooldown_frames = 4;
-  reserved 5, 6, 7, 9;
+  reserved 5, 6, 7, 9, 14;
   reserved "condition", "condition_tags";
   reserved "target_filter", "target_filter_tags", "pick", "pick_match", "pick_conditions";
-  // 要收集的 Tag。单位命中其中任一 Tag 即进入条件检查。
+  reserved "owner_condition";
+  // 扫描时先看这些 Tag。单位命中其中任一 Tag，再用公式决定是否收入目标队列。
   repeated uint64 tags = 8;
   repeated uint64 buff_ids = 10;
   // TagMatch：0 未设置，视为向下匹配；1 Exact，2 Upward，3 Downward，4 Any。
@@ -63,11 +64,9 @@ message SpellEventConfig {
   // 0 核对这次施法标记，1 不核对。
   int32 ignore_cast_mask = 13;
   reserved "cast_mask";
-  // 收集后的公式条件。空表示不筛选。结果大于 0 才保留目标。公式无法运行时视为假。
+  // 扫描到单位时立刻计算。目标是这个单位，来源是施法者。空表示直接收入。结果大于 0 才收入。公式无法运行时视为假。
   string target_condition = 12;
   reserved "target_conditions";
-  // 持有者公式。空表示不筛选。结果大于 0 才开始收集。目标和来源都是施法者。
-  string owner_condition = 14;
 }
 
 // 自定义属性。单位拥有哪些属性写在 attribute_layout，数值由调用方另行写入。
@@ -118,8 +117,14 @@ message BuffDefinitionConfig {
   repeated BuffEffectConfig remove_effects = 20;
   repeated BuffPeriodicTriggerConfig periodic_triggers = 21;
   repeated BuffSignalTriggerConfig signal_triggers = 22;
-  // 施加公式。空表示不筛选。结果大于 0 才创建。目标是被施加的单位，来源是给出效果的单位。
+  // 自定义施加公式。只在 requirement_mode 为自定义时使用。结果大于 0 才创建。目标是被施加的单位，来源是给出效果的单位。
   string requirement_condition = 23;
+  // BuffGateMode：0 未设置；1 命中任意；2 命中全部；3 自定义。未设置时，施加公式不是空也不是 1 则视为自定义，否则视为命中任意。
+  int32 requirement_mode = 24;
+  repeated uint64 requirement_tags = 25;
+  // BuffGateMode。未设置视为命中任意。自定义时 immunity_condition 大于 0 表示免疫。
+  int32 immunity_mode = 26;
+  string immunity_condition = 27;
 }
 
 // Buff 上的一条效果。parameters 是该 effect_id 自己的 message 字节。
@@ -135,6 +140,8 @@ message BuffPeriodicTriggerConfig {
   uint64 iterator_id = 2;
   int32 interval = 3;
   repeated BuffEffectConfig effects = 4;
+  // 创建这条 Buff 时立刻执行一次。倒计时仍从间隔加一开始，不靠把剩余写成 0。
+  bool trigger_on_create = 5;
 }
 
 // 外部信号触发器。

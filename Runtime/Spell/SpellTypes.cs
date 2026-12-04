@@ -131,21 +131,17 @@ namespace RebornFrame.Spell
         /// </summary>
         public int IgnoreCastMask;
 
-        /// <summary>
-        ///     持有者公式。空公式不筛选。结果大于 0 才开始收集。目标和来源都是施法者。
-        /// </summary>
-        public string OwnerCondition = string.Empty;
-
         /// <summary>信号触发监听的信号。其余触发必须为 0。</summary>
         public BuffSignalId SignalId;
 
         /// <summary>
-        ///     收集命中后的公式条件。空公式不筛选。结果大于 0 才保留目标，公式无法运行时视为假。
+        ///     扫描到单位时立刻计算的公式。目标是这个单位，来源是施法者。空公式直接收入。
+        ///     结果大于 0 才收入目标队列，公式无法运行时视为假。
         /// </summary>
         public string TargetCondition = string.Empty;
 
         /// <summary>
-        ///     这次事件要收集的 Tag。单位命中其中任一 Tag 即进入条件检查。
+        ///     扫描时先看的 Tag。单位命中其中任一 Tag，再用公式决定是否收入目标队列。
         /// </summary>
         public List<TagId> Tags = new();
 

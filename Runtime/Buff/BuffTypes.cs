@@ -113,6 +113,22 @@ namespace RebornFrame.Spell
         NotAny = 3
     }
 
+    /// <summary>施加或免疫的判断方式。</summary>
+    public enum BuffGateMode : byte
+    {
+        /// <summary>未设置。施加和免疫在建目录时各自归一。</summary>
+        None = 0,
+
+        /// <summary>命中任意一个标签。没有标签时，施加通过，免疫不拒绝。</summary>
+        Any = 1,
+
+        /// <summary>必须命中全部标签。没有标签时，施加通过，免疫不拒绝。</summary>
+        All = 2,
+
+        /// <summary>使用公式。施加大于 0 才创建，免疫大于 0 就拒绝。</summary>
+        Custom = 3
+    }
+
     /// <summary>实例更新事件和更新效果的原因。</summary>
     public enum BuffUpdateReason : byte
     {
@@ -274,6 +290,9 @@ namespace RebornFrame.Spell
         /// <summary>每隔多少步触发一次。必须为正数。</summary>
         public int Interval;
 
+        /// <summary>创建这条 Buff 时立刻执行一次。倒计时仍从完整间隔开始。</summary>
+        public bool TriggerOnCreate;
+
         /// <summary>这条触发器自己的效果。</summary>
         public List<BuffEffectAuthoring> Effects;
     }
@@ -334,7 +353,13 @@ namespace RebornFrame.Spell
         /// <summary>叠层身份。</summary>
         public BuffStackIdentity Identity;
 
-        /// <summary>免疫 Tag。命中任意一个则拒绝创建。</summary>
+        /// <summary>免疫公式。只在免疫方式为自定义时使用。大于 0 就拒绝创建。</summary>
+        public string ImmunityCondition = string.Empty;
+
+        /// <summary>免疫方式。未设置视为命中任意。</summary>
+        public BuffGateMode ImmunityMode;
+
+        /// <summary>免疫 Tag。按免疫方式组合。</summary>
         public List<TagId> ImmunityTags = new();
 
         /// <summary>叠层上限。瞬时 Buff 必须为 0。</summary>
@@ -356,14 +381,40 @@ namespace RebornFrame.Spell
         public List<BuffEffectAuthoring> RemoveEffects = new();
 
         /// <summary>
-        ///     施加公式。空公式不筛选。结果大于 0 才创建。目标是被施加的单位。
+        ///     自定义施加公式。只在施加方式为自定义时使用。结果大于 0 才创建。目标是被施加的单位。
         /// </summary>
         public string RequirementCondition = string.Empty;
+
+        /// <summary>施加方式。未设置时，公式不是空也不是 1 则视为自定义，否则视为命中任意。</summary>
+        public BuffGateMode RequirementMode;
+
+        /// <summary>施加 Tag。按施加方式组合。</summary>
+        public List<TagId> RequirementTags = new();
 
         /// <summary>外部信号触发器。</summary>
         public List<BuffSignalTriggerAuthoring> SignalTriggers = new();
 
         /// <summary>更新效果。</summary>
         public List<BuffEffectAuthoring> UpdateEffects = new();
+    }
+
+    /// <summary>把未设置的施加、免疫方式收成运行时使用的三种。</summary>
+    public static class BuffGate
+    {
+        /// <summary>施加方式。未设置且公式不是空也不是 1 时用自定义，否则用命中任意。</summary>
+        public static BuffGateMode Requirement(BuffGateMode mode, string formula)
+        {
+            if (mode == BuffGateMode.Any || mode == BuffGateMode.All || mode == BuffGateMode.Custom)
+                return mode;
+
+            var text = formula == null ? "" : formula.Trim();
+            return text.Length > 0 && text != "1" ? BuffGateMode.Custom : BuffGateMode.Any;
+        }
+
+        /// <summary>免疫方式。未设置时用命中任意。</summary>
+        public static BuffGateMode Immunity(BuffGateMode mode)
+        {
+            return mode == BuffGateMode.All || mode == BuffGateMode.Custom ? mode : BuffGateMode.Any;
+        }
     }
 }

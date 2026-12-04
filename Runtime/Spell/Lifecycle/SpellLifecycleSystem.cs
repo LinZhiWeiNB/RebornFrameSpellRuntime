@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -692,31 +693,24 @@ namespace RebornFrame.Spell
             int eventIndex,
             ulong requestId)
         {
-            if (!FormulaProgram.Passes(
-                    Programs(entityManager, singleton),
-                    evt.OwnerCondition,
-                    entityManager,
-                    instance.OwnerStableId,
-                    instance.OwnerStableId))
-            {
-                PublishSkipped(
-                    entityManager,
-                    entity,
-                    instance,
-                    eventIndex,
-                    requestId,
-                    SpellDebugReason.OwnerConditionFailed);
-                return false;
-            }
-
             _targets.Clear();
-            CollectTags(entityManager, tags, catalog, evt, instance.CastMark);
 #if DEBUG
-            var picked = new ulong[_targets.Length];
-            for (var pick = 0; pick < picked.Length; pick++)
-                picked[pick] = _targets[pick];
+            var tagHits = new List<ulong>();
+#else
+            List<ulong> tagHits = null;
 #endif
-            ConfirmConditions(entityManager, entity, singleton, evt);
+            CollectTags(
+                entityManager,
+                tags,
+                catalog,
+                evt,
+                instance.CastMark,
+                Programs(entityManager, singleton),
+                instance.OwnerStableId,
+                tagHits);
+#if DEBUG
+            var picked = tagHits.ToArray();
+#endif
             if (_targets.Length == 0)
             {
                 var reason = SpellDebugReason.NoTagHit;
@@ -798,7 +792,10 @@ namespace RebornFrame.Spell
             BlobAssetReference<TagCatalogBlob> tags,
             BlobAssetReference<SpellCatalogBlob> catalog,
             SpellEventDefinition evt,
-            long castMark)
+            long castMark,
+            FormulaProgram[] programs,
+            ulong ownerId,
+            List<ulong> tagHits)
         {
             if (evt.TagCount == 0) return;
 
@@ -818,7 +815,12 @@ namespace RebornFrame.Spell
                         checkMask ? castMark : 0))
                     continue;
 
-                _targets.Add(_units[unitIndex].StableId);
+                var target = _units[unitIndex].StableId;
+                if (tagHits != null) tagHits.Add(target);
+                if (!FormulaProgram.Passes(programs, evt.TargetCondition, entityManager, target, ownerId))
+                    continue;
+
+                _targets.Add(target);
             }
         }
 
@@ -841,52 +843,6 @@ namespace RebornFrame.Spell
             }
 
             return false;
-        }
-
-        /// <summary>
-        ///     用事件上的公式筛选收集到的单位。没有公式时全部保留。结果大于 0 才留下。
-        /// </summary>
-        private void ConfirmConditions(
-            EntityManager entityManager,
-            Entity source,
-            Entity singleton,
-            SpellEventDefinition evt)
-        {
-            if (evt.TargetCondition < 0 || _targets.Length == 0) return;
-
-            if (!entityManager.HasComponent<SpellConditionPrograms>(singleton))
-            {
-                _targets.Clear();
-                return;
-            }
-
-            var programs = entityManager.GetComponentData<SpellConditionPrograms>(singleton).Items;
-            if (programs == null || (uint)evt.TargetCondition >= (uint)programs.Length)
-            {
-                _targets.Clear();
-                return;
-            }
-
-            var program = programs[evt.TargetCondition];
-            var sourceId = entityManager.HasComponent<SpellStableId>(source)
-                ? entityManager.GetComponentData<SpellStableId>(source).Value
-                : 0UL;
-            var write = 0;
-            for (var index = 0; index < _targets.Length; index++)
-            {
-                var target = _targets[index];
-                var request = new BuffEffectRequest
-                {
-                    TargetStableId = target,
-                    SourceStableId = sourceId
-                };
-                if (!program.TryPass(new BuffEffectContext(entityManager, request))) continue;
-
-                _targets[write] = target;
-                write++;
-            }
-
-            _targets.Resize(write, NativeArrayOptions.UninitializedMemory);
         }
 
         private void End(
