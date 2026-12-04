@@ -152,19 +152,22 @@ namespace RebornFrame.Spell
             Note(_destroys.Capacity, ref _destroyCapacity);
         }
 
-        /// <summary>追加一条步进请求。</summary>
+        /// <summary>追加一条 Tag 步进。只作用于调用方已经选好的那个单位。</summary>
         public static void AppendIterate(
             EntityManager entityManager,
             ulong requestId,
-            BuffClockKey clock,
-            int steps)
+            TagId clockTag,
+            int steps,
+            ulong unitStableId)
         {
             Prepare(entityManager);
             ref var slot = ref RequestSlots.Reserve(ref _iterates);
             slot.Value = new BuffIterateRequest
             {
                 RequestId = requestId,
-                Clock = clock,
+                Kind = 1,
+                ClockTag = clockTag,
+                UnitStableId = unitStableId,
                 Steps = steps
             };
             Note(_iterates.Capacity, ref _iterateCapacity);

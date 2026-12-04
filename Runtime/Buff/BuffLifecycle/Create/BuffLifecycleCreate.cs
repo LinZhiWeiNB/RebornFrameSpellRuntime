@@ -186,13 +186,11 @@ namespace RebornFrame.Spell
 
             instances = entityManager.GetBuffer<BuffInstanceElement>(entity);
             instances[instanceIndex] = instance;
-            var clock = instance.DurationClock;
             entityManager.GetBuffer<BuffLayerStateElement>(entity).Add(new BuffLayerStateElement
             {
                 InstanceId = instance.InstanceId,
                 LayerId = instance.NextLayerId,
                 SourceStableId = request.SourceStableId,
-                Clock = clock,
                 Remain = definition.DurationSteps,
                 CreatedTick = logicTick
             });
@@ -314,18 +312,6 @@ namespace RebornFrame.Spell
             try
             {
             ref var definition = ref catalog.Value.Definitions[definitionIndex];
-            if (!TryResolveClock(
-                    definition.DurationScope,
-                    definition.DurationIterator,
-                    request.TargetStableId,
-                    request.SourceStableId,
-                    out var clock))
-            {
-                // 目标或来源时钟解析不出稳定 ID 时，不建实例。
-                AddEvent(entityManager, entity, Rejected(request));
-                return;
-            }
-
             var instanceId = AllocateInstance(entityManager, singleton);
             var instance = new BuffInstanceElement
             {
@@ -342,7 +328,8 @@ namespace RebornFrame.Spell
                 Alive = 1,
                 DurationPolicy = definition.DurationPolicy,
                 DurationMode = definition.DurationMode,
-                DurationClock = clock,
+                DurationClockTag = definition.DurationClockTag,
+                DurationMatch = definition.DurationMatch,
                 ExclusiveGroup = definition.ExclusiveGroup,
                 ExclusivePriority = definition.ExclusivePriority
             };
@@ -352,18 +339,10 @@ namespace RebornFrame.Spell
                 InstanceId = instanceId,
                 LayerId = 1,
                 SourceStableId = request.SourceStableId,
-                Clock = clock,
                 Remain = definition.DurationSteps,
                 CreatedTick = logicTick
             });
-            AddTriggerStates(
-                entityManager,
-                catalog,
-                entity,
-                instanceId,
-                in definition,
-                request.TargetStableId,
-                request.SourceStableId);
+            AddTriggerStates(entityManager, catalog, entity, instanceId, in definition);
             FireCreatePeriodics(entityManager, singleton, catalog, entity, instance, request.RequestId, in definition);
             GrantDefinedTags(entityManager, catalog, entity, instanceId, in definition);
             QueueEffects(
@@ -444,9 +423,7 @@ namespace RebornFrame.Spell
             BlobAssetReference<BuffCatalogBlob> catalog,
             Entity entity,
             long instanceId,
-            in BuffDefinition definition,
-            ulong target,
-            ulong source)
+            in BuffDefinition definition)
         {
             var triggers =
                 entityManager.GetBuffer<BuffTriggerStateElement>(entity);
@@ -454,15 +431,14 @@ namespace RebornFrame.Spell
             {
                 ref var periodic =
                     ref catalog.Value.PeriodicTriggers[definition.PeriodicStart + index];
-                if (!TryResolveClock(periodic.Scope, periodic.IteratorId, target, source, out var clock)) continue;
-
                 triggers.Add(new BuffTriggerStateElement
                 {
                     InstanceId = instanceId,
                     TriggerOrdinal = index,
                     // Kind 1 是周期触发。多出来的 1 留给创建当拍的步进。
                     Kind = 1,
-                    Clock = clock,
+                    ClockTag = periodic.ClockTag,
+                    Match = periodic.Match,
                     Interval = periodic.Interval,
                     Remain = periodic.Interval + 1
                 });
@@ -515,32 +491,6 @@ namespace RebornFrame.Spell
                     Reason = (byte)GameplayTagSourceKind.Buff
                 });
             }
-        }
-
-        /// <summary>把全局、目标或来源范围解析成精确时钟。范围要求的稳定 ID 为 0 时失败。</summary>
-        /// <returns>解析成功时为 true。</returns>
-        private static bool TryResolveClock(
-            BuffClockScope scope,
-            BuffIteratorId iterator,
-            ulong target,
-            ulong source,
-            out BuffClockKey clock)
-        {
-            ulong scopeId = 0;
-            // 全局时钟的作用域固定为 0。目标和来源各自使用对应单位的稳定 ID。
-            if (scope == BuffClockScope.Target)
-                scopeId = target;
-            else if (scope == BuffClockScope.Source) scopeId = source;
-
-            if (scope != BuffClockScope.Global && scopeId == 0)
-            {
-                // 作用域 0 只属于全局时钟，不能当成通配。
-                clock = default;
-                return false;
-            }
-
-            clock = new BuffClockKey(iterator, scopeId);
-            return true;
         }
 
         /// <summary>发放正的实例 ID。耗尽时失败，不回绕。</summary>

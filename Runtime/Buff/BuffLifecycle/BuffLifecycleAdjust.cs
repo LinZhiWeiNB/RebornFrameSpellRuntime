@@ -160,7 +160,6 @@ namespace RebornFrame.Spell
                         InstanceId = instance.InstanceId,
                         LayerId = instance.NextLayerId,
                         SourceStableId = source,
-                        Clock = instance.DurationClock,
                         Remain = definition.DurationSteps,
                         CreatedTick = logicTick
                     });

@@ -90,8 +90,11 @@ namespace RebornFrame.Spell
         /// <summary>剩余步数记录方式。</summary>
         public BuffDurationMode DurationMode;
 
-        /// <summary>解析后的持续时间时钟。</summary>
-        public BuffClockKey DurationClock;
+        /// <summary>创建时记下的时长时钟 Tag。</summary>
+        public TagId DurationClockTag;
+
+        /// <summary>步进 Tag 与时长时钟 Tag 的匹配方式。</summary>
+        public TagMatch DurationMatch;
 
         /// <summary>互斥组。</summary>
         public TagId ExclusiveGroup;
@@ -139,7 +142,13 @@ namespace RebornFrame.Spell
         /// <summary>信号触发器监听的信号。周期触发器为 0。</summary>
         public BuffSignalId SignalId;
 
-        /// <summary>周期时钟。</summary>
+        /// <summary>周期监听的时钟 Tag。</summary>
+        public TagId ClockTag;
+
+        /// <summary>步进 Tag 与时钟 Tag 的匹配方式。</summary>
+        public TagMatch Match;
+
+        /// <summary>时长层使用的时钟。周期触发不使用。</summary>
         public BuffClockKey Clock;
 
         /// <summary>间隔。</summary>

@@ -274,16 +274,17 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     提交一次精确时钟步进。步数必须在 1 和单批上限之间。
-        ///     请求进入 Pending，由下一次尚未执行的步进收集处理。
+        ///     提交一次时钟步进。调用方已经筛好单位。这个单位上，时长和周期各自用自己的 Tag 和匹配方式决定要不要前进。
         /// </summary>
         /// <param name="entityManager">目标 World 的实体管理器。</param>
-        /// <param name="clock">精确时钟。作用域 0 只表示全局时钟。</param>
+        /// <param name="clockTag">这次走动的时钟 Tag。</param>
         /// <param name="steps">前进步数。</param>
+        /// <param name="unitStableId">参加步进的单位。</param>
         /// <returns>请求成功入队时为 true。</returns>
-        public static bool TryIterate(EntityManager entityManager, BuffClockKey clock, int steps)
+        public static bool TryIterate(EntityManager entityManager, TagId clockTag, int steps, ulong unitStableId)
         {
-            if (clock.IteratorId == LibraryBuff.NoneIterator
+            if (clockTag == LibraryTags.None
+                || unitStableId == 0
                 || steps < 1
                 || steps > LibraryBuff.MaxStepsPerRequest
                 || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
@@ -292,7 +293,7 @@ namespace RebornFrame.Spell
             var writeStart = SpellDebug.Clock();
             if (BuffCommandBatch.IsActive(entityManager))
             {
-                BuffCommandBatch.AppendIterate(entityManager, requestId, clock, steps);
+                BuffCommandBatch.AppendIterate(entityManager, requestId, clockTag, steps, unitStableId);
                 SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
                 return true;
             }
@@ -302,7 +303,9 @@ namespace RebornFrame.Spell
                 Value = new BuffIterateRequest
                 {
                     RequestId = requestId,
-                    Clock = clock,
+                    Kind = 1,
+                    ClockTag = clockTag,
+                    UnitStableId = unitStableId,
                     Steps = steps
                 }
             });

@@ -187,8 +187,8 @@ namespace RebornFrame.Spell
                 PeriodReset = (BuffPeriodResetPolicy)source.PeriodReset,
                 ExclusiveGroup = new TagId(source.ExclusiveGroup),
                 ExclusivePriority = source.ExclusivePriority,
-                DurationScope = (BuffClockScope)source.DurationScope,
-                DurationIterator = new BuffIteratorId(source.DurationIterator),
+                DurationClockTag = new TagId(source.DurationClockTag),
+                DurationMatch = (TagMatch)source.DurationMatch,
                 DurationSteps = source.DurationSteps,
                 RequirementCondition = source.RequirementCondition ?? string.Empty,
                 RequirementMode = (BuffGateMode)source.RequirementMode,
@@ -274,8 +274,8 @@ namespace RebornFrame.Spell
                 var trigger = source[index];
                 triggers.Add(new BuffPeriodicTriggerAuthoring
                 {
-                    Scope = (BuffClockScope)trigger.Scope,
-                    IteratorId = new BuffIteratorId(trigger.IteratorId),
+                    ClockTag = new TagId(trigger.ClockTag),
+                    Match = (TagMatch)trigger.Match,
                     Interval = trigger.Interval,
                     TriggerOnCreate = trigger.TriggerOnCreate,
                     Effects = Effects(trigger.Effects)

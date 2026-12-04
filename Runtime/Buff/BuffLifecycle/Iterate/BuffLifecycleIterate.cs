@@ -21,24 +21,24 @@ namespace RebornFrame.Spell
         private void ProcessIterates(
             EntityManager entityManager,
             Entity singleton,
-            BlobAssetReference<BuffCatalogBlob> catalog)
+            BlobAssetReference<BuffCatalogBlob> catalog,
+            BlobAssetReference<TagCatalogBlob> tags)
         {
             for (var requestIndex = 0; requestIndex < _iterates.Length; requestIndex++)
             {
                 var request = _iterates[requestIndex];
-                for (var unitIndex = 0; unitIndex < _units.Length; unitIndex++)
+                if (request.Kind == 1)
                 {
+                    var unitIndex = IndexOf(request.UnitStableId);
+                    if (unitIndex < 0) continue;
+
                     var entity = _units[unitIndex].Entity;
-                    // 入队和到期都不增删实例行，这一拍的周期和扣时长共用这两份缓冲。
-                    var instances =
-                        entityManager.GetBuffer<BuffInstanceElement>(entity);
-                    var triggers =
-                        entityManager.GetBuffer<BuffTriggerStateElement>(entity);
+                    var instances = entityManager.GetBuffer<BuffInstanceElement>(entity);
+                    var triggers = entityManager.GetBuffer<BuffTriggerStateElement>(entity);
                     for (var instanceIndex = 0; instanceIndex < instances.Length; instanceIndex++)
                     {
                         if (instances[instanceIndex].Alive == 0) continue;
 
-                        // 本 tick 新建的实例也在这份表里，会参加本次步进。
                         for (var step = 0; step < request.Steps; step++)
                         {
                             if ((uint)instanceIndex >= (uint)instances.Length) break;
@@ -46,53 +46,68 @@ namespace RebornFrame.Spell
                             var instance = instances[instanceIndex];
                             if (instance.Alive == 0) break;
 
-                            Step(
+                            FirePeriodics(
                                 entityManager,
                                 singleton,
                                 catalog,
+                                tags,
                                 entity,
-                                instances,
                                 triggers,
-                                instanceIndex,
                                 instance,
                                 request);
+                            instances = entityManager.GetBuffer<BuffInstanceElement>(entity);
+                            if ((uint)instanceIndex >= (uint)instances.Length) break;
+
+                            instance = instances[instanceIndex];
+                            if (instance.Alive == 0) break;
+
+                            if (ClockMatches(tags, request.ClockTag, instance.DurationClockTag, instance.DurationMatch))
+                            {
+                                Step(
+                                    entityManager,
+                                    singleton,
+                                    catalog,
+                                    entity,
+                                    instances,
+                                    instanceIndex,
+                                    instance,
+                                    request);
+                            }
                         }
                     }
                 }
             }
         }
 
-        /// <summary>执行一次虚拟步：先周期触发，再扣持续时间。时钟不匹配或已经结束则不动。</summary>
+        /// <summary>未设置的匹配方式按向下。步进 Tag 是现场携带的 Tag，配置 Tag 是查询。</summary>
+        private static bool ClockMatches(
+            BlobAssetReference<TagCatalogBlob> tags,
+            TagId stepped,
+            TagId configured,
+            TagMatch mode)
+        {
+            if (mode == TagMatch.None) mode = TagMatch.Downward;
+            return TagCatalog.Matches(tags, stepped, configured, mode);
+        }
+
+        /// <summary>扣一次持续时间。调用前已经对上时长时钟 Tag。</summary>
         private void Step(
             EntityManager entityManager,
             Entity singleton,
             BlobAssetReference<BuffCatalogBlob> catalog,
             Entity entity,
             DynamicBuffer<BuffInstanceElement> instances,
-            DynamicBuffer<BuffTriggerStateElement> triggers,
             int instanceIndex,
             BuffInstanceElement instance,
             BuffIterateRequest request)
         {
-            var periodicStart = SpellDebug.Clock();
-            var enqueueStart = SpellDebug.StructureEnqueue;
-            FirePeriodics(
-                entityManager,
-                singleton,
-                catalog,
-                entity,
-                triggers,
-                instance,
-                request);
-            SpellDebug.StructurePeriodic += ExcludingEnqueue(periodicStart, enqueueStart);
             var durationStart = SpellDebug.Clock();
-            enqueueStart = SpellDebug.StructureEnqueue;
+            var enqueueStart = SpellDebug.StructureEnqueue;
             try
             {
             instance = instances[instanceIndex];
             if (instance.Alive == 0
-                || instance.DurationPolicy != BuffDurationPolicy.Duration
-                || instance.DurationClock != request.Clock)
+                || instance.DurationPolicy != BuffDurationPolicy.Duration)
                 return;
 
             if (instance.DurationMode == BuffDurationMode.Shared)
@@ -163,7 +178,7 @@ namespace RebornFrame.Spell
             for (var index = 0; index < layers.Length; index++)
             {
                 var layer = layers[index];
-                if (layer.InstanceId == instance.InstanceId && layer.Clock == request.Clock)
+                if (layer.InstanceId == instance.InstanceId)
                     _layerIds.Add(layer.LayerId);
             }
 
@@ -248,6 +263,7 @@ namespace RebornFrame.Spell
             EntityManager entityManager,
             Entity singleton,
             BlobAssetReference<BuffCatalogBlob> catalog,
+            BlobAssetReference<TagCatalogBlob> tags,
             Entity entity,
             DynamicBuffer<BuffTriggerStateElement> triggers,
             BuffInstanceElement instance,
@@ -261,7 +277,7 @@ namespace RebornFrame.Spell
                 var trigger = triggers[index];
                 if (trigger.InstanceId != instance.InstanceId
                     || trigger.Kind != 1
-                    || trigger.Clock != request.Clock)
+                    || !ClockMatches(tags, request.ClockTag, trigger.ClockTag, trigger.Match))
                     continue;
 
                 trigger.Remain--;

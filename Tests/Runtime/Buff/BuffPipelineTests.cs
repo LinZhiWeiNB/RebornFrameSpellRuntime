@@ -21,6 +21,17 @@ namespace RebornFrame.Spell.Tests
         public BuffEffectRequest Value;
     }
 
+    /// <summary>测试用时钟。每拍把 1 号单位的共享标签钟推进一步。</summary>
+    [DisableAutoCreation]
+    [UpdateInGroup(typeof(BuffClockSystemGroup))]
+    internal partial struct TestClockSystem : ISystem
+    {
+        public void OnUpdate(ref SystemState state)
+        {
+            BuffAccess.TryIterate(state.EntityManager, TagId.Combine(1, 20), 1, 1);
+        }
+    }
+
     /// <summary>
     ///     在事件消费窗口复制本 tick 的结果和效果顺序。
     /// </summary>
@@ -145,8 +156,8 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void SchemaHash_IgnoresDefinitionOrder()
         {
-            var first = Duration(Shield, 3, BuffClockScope.Global, LibraryBuff.FrameIterator);
-            var second = Duration(Burn, 2, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var first = Duration(Shield, 3);
+            var second = Duration(Burn, 2);
             using var left = Build(new[] { first, second });
             using var right = Build(new[] { second, first });
             Assert.AreEqual(left.Value.SchemaHash, right.Value.SchemaHash);
@@ -158,7 +169,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void Instant_WithModifier_IsAcceptedAtBuild()
         {
-            var definition = Duration(InstantHit, 0, BuffClockScope.Global, LibraryBuff.NoneIterator);
+            var definition = Duration(InstantHit, 0);
             definition.DurationPolicy = BuffDurationPolicy.Instant;
             definition.MaxStacks = 0;
             definition.CreateEffects.Add(ModifierEffect(7));
@@ -177,7 +188,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void Requirement_AllRejectsUntilEveryTagMatches()
         {
-            var definition = Duration(Shield, 5, BuffClockScope.Target, LibraryBuff.RoundIterator);
+            var definition = Duration(Shield, 5);
             definition.RequirementMode = BuffGateMode.All;
             definition.RequirementTags.Add(SharedTag);
             definition.RequirementTags.Add(Exclusive);
@@ -197,7 +208,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void Immunity_CustomFormulaRejects()
         {
-            var definition = Duration(Shield, 5, BuffClockScope.Target, LibraryBuff.RoundIterator);
+            var definition = Duration(Shield, 5);
             definition.ImmunityMode = BuffGateMode.Custom;
             definition.ImmunityCondition = "1";
             UseCatalog(definition);
@@ -210,7 +221,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void UpdateWithoutIterate_KeepsRemain()
         {
-            UseCatalog(Duration(Shield, 5, BuffClockScope.Target, LibraryBuff.RoundIterator));
+            UseCatalog(Duration(Shield, 5));
             var unit = AddUnit(1);
             Assert.IsTrue(BuffAccess.TryCreate(_entityManager, Shield, 1, 1));
             _buffs.UpdateOnce(0);
@@ -221,16 +232,13 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void TargetClock_DoesNotAdvanceOtherUnit()
         {
-            UseCatalog(Duration(Shield, 3, BuffClockScope.Target, LibraryBuff.RoundIterator));
+            UseCatalog(Duration(Shield, 3));
             var first = AddUnit(1);
             var second = AddUnit(2);
             BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
             BuffAccess.TryCreate(_entityManager, Shield, 2, 2);
             _buffs.UpdateOnce(0);
-            BuffAccess.TryIterate(
-                _entityManager,
-                new BuffClockKey(LibraryBuff.RoundIterator, 1),
-                1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(1);
             Assert.AreEqual(2, Remain(first, Shield));
             Assert.AreEqual(3, Remain(second, Shield));
@@ -239,11 +247,11 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void StepsTwo_MatchesTwoSingleSteps()
         {
-            var definition = Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Burn, 4);
             definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
             {
-                Scope = BuffClockScope.Global,
-                IteratorId = LibraryBuff.FrameIterator,
+                ClockTag = SharedTag,
+                Match = TagMatch.Downward,
                 Interval = 1,
                 Effects = new List<BuffEffectAuthoring>()
             });
@@ -252,7 +260,7 @@ namespace RebornFrame.Spell.Tests
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
             _buffs.UpdateOnce(0);
             ClearCapture();
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 2);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 2, 1);
             _buffs.UpdateOnce(1);
             var batchedRemain = Remain(Unit(1), Burn);
             var batchedTriggers = Count(BuffResolvedEventKind.Triggered);
@@ -262,9 +270,9 @@ namespace RebornFrame.Spell.Tests
             AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
             _buffs.UpdateOnce(0);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(1);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(2);
             Assert.AreEqual(batchedRemain, Remain(Unit(1), Burn));
             Assert.AreEqual(batchedTriggers, Count(BuffResolvedEventKind.Triggered));
@@ -275,29 +283,29 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void CreateTickStep_DefersFirstPeriodicByInterval()
         {
-            var definition = Duration(Burn, 6, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Burn, 6);
             definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
             {
-                Scope = BuffClockScope.Global,
-                IteratorId = LibraryBuff.FrameIterator,
+                ClockTag = SharedTag,
+                Match = TagMatch.Downward,
                 Interval = 2,
                 Effects = new List<BuffEffectAuthoring>()
             });
             UseCatalog(definition);
             AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             ClearCapture();
             _buffs.UpdateOnce(0);
             Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
 
             ClearCapture();
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(1);
             Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
 
             ClearCapture();
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(2);
             Assert.AreEqual(1, Count(BuffResolvedEventKind.Triggered));
         }
@@ -305,10 +313,10 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void ExpiredRow_StaysUntilNextBatch()
         {
-            UseCatalog(Duration(Burn, 1, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            UseCatalog(Duration(Burn, 1));
             var unit = AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(0);
             Assert.AreEqual(0, Stack(unit, Burn));
             Assert.IsTrue(HasDeadRow(unit, Burn));
@@ -320,11 +328,11 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void Periodic_TriggerOnCreate_FiresOnceAndKeepsInterval()
         {
-            var definition = Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Burn, 4);
             definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
             {
-                Scope = BuffClockScope.Global,
-                IteratorId = LibraryBuff.FrameIterator,
+                ClockTag = SharedTag,
+                Match = TagMatch.Downward,
                 Interval = 3,
                 TriggerOnCreate = true,
                 Effects = new List<BuffEffectAuthoring> { ModifierEffect(1) }
@@ -338,20 +346,41 @@ namespace RebornFrame.Spell.Tests
             Assert.AreEqual(4, TriggerRemain(unit));
 
             ClearCapture();
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(1);
             Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
             Assert.AreEqual(3, TriggerRemain(unit));
         }
 
         [Test]
-        public void Periodic_WithoutTriggerOnCreate_WaitsForClock()
+        public void ClockGroup_StepsPeriodicBeforeLifecycle()
         {
-            var definition = Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Burn, 4);
             definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
             {
-                Scope = BuffClockScope.Global,
-                IteratorId = LibraryBuff.FrameIterator,
+                ClockTag = SharedTag,
+                Match = TagMatch.Downward,
+                Interval = 3,
+                Effects = new List<BuffEffectAuthoring>()
+            });
+            UseCatalog(definition);
+            var clocks = _world.GetExistingSystemManaged<BuffClockSystemGroup>();
+            clocks.AddSystemToUpdateList(_world.GetOrCreateSystem<TestClockSystem>());
+            clocks.SortSystems();
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(3, TriggerRemain(unit));
+        }
+
+        [Test]
+        public void Periodic_WithoutTriggerOnCreate_WaitsForClock()
+        {
+            var definition = Duration(Burn, 4);
+            definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
+            {
+                ClockTag = SharedTag,
+                Match = TagMatch.Downward,
                 Interval = 3,
                 Effects = new List<BuffEffectAuthoring> { ModifierEffect(1) }
             });
@@ -367,7 +396,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void NewInstance_AppliesSameTickStepAndSignal()
         {
-            var definition = Duration(Burn, 3, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Burn, 3);
             definition.SignalTriggers.Add(new BuffSignalTriggerAuthoring
             {
                 SignalId = OnHit,
@@ -377,7 +406,7 @@ namespace RebornFrame.Spell.Tests
             UseCatalog(definition);
             AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             BuffAccess.TrySignal(_entityManager, OnHit, 1, 1, null);
             ClearCapture();
             _buffs.UpdateOnce(0);
@@ -395,7 +424,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void CreateEffect_EnqueuedSignal_FiresOnce()
         {
-            var definition = Duration(Burn, 3, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Burn, 3);
             definition.CreateEffects.Add(new BuffEffectAuthoring
             {
                 EffectId = CustomEffect,
@@ -422,20 +451,20 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void PerLayer_LastLayerEmitsOneEnd()
         {
-            var definition = Duration(Shield, 2, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Shield, 2);
             definition.DurationMode = BuffDurationMode.PerLayer;
             definition.MaxStacks = 3;
             UseCatalog(definition);
             var unit = AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
             _buffs.UpdateOnce(0);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
             _buffs.UpdateOnce(1);
             Assert.AreEqual(2, Stack(unit, Shield));
 
             ClearCapture();
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
             _buffs.UpdateOnce(2);
             Assert.IsTrue(HasUpdate(BuffUpdateReason.StackRemoved));
             Assert.AreEqual(1, Count(BuffResolvedEventKind.RemoveApplied));
@@ -445,9 +474,9 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void RemovingOneGrant_KeepsTheOtherContribution()
         {
-            var first = Duration(Shield, 2, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var first = Duration(Shield, 2);
             first.GrantedTags.Add(SharedTag);
-            var second = Duration(Guard, 2, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var second = Duration(Guard, 2);
             second.GrantedTags.Add(SharedTag);
             UseCatalog(first, second);
             var unit = AddUnit(1);
@@ -465,12 +494,12 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void SameTickReplacement_OrdersEffectsAndRemovesOldModifier()
         {
-            var first = Duration(Shield, 2, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var first = Duration(Shield, 2);
             first.ExclusiveGroup = Exclusive;
             first.ExclusivePriority = 1;
             first.CreateEffects.Add(ModifierEffect(7));
             first.RemoveEffects.Add(ModifierEffect(1));
-            var second = Duration(Spike, 2, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var second = Duration(Spike, 2);
             second.ExclusiveGroup = Exclusive;
             second.ExclusivePriority = 2;
             second.CreateEffects.Add(ModifierEffect(5));
@@ -503,7 +532,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void UnknownEffect_DoesNotFailTheBatch()
         {
-            var definition = Duration(Shield, 1, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var definition = Duration(Shield, 1);
             definition.CreateEffects.Add(new BuffEffectAuthoring
             {
                 EffectId = CustomEffect,
@@ -519,7 +548,7 @@ namespace RebornFrame.Spell.Tests
 
         private string Fingerprint(bool reverse)
         {
-            UseCatalog(Duration(Shield, 3, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            UseCatalog(Duration(Shield, 3));
             if (reverse)
             {
                 AddUnit(2);
@@ -534,7 +563,8 @@ namespace RebornFrame.Spell.Tests
             BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
             BuffAccess.TryCreate(_entityManager, Shield, 2, 2);
             _buffs.UpdateOnce(0);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 1, 2);
             _buffs.UpdateOnce(1);
             var parts = new List<string>();
             for (ulong stableId = 1; stableId <= 2; stableId++)
@@ -569,7 +599,7 @@ namespace RebornFrame.Spell.Tests
                     TargetParty = (int)BuffEffectParty.Target,
                     SourceParty = (int)BuffEffectParty.Source
                 }));
-            UseCatalog(carrier, Duration(Burn, 4, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            UseCatalog(carrier, Duration(Burn, 4));
             AddUnit(1);
             BuffAccess.TryCreate(_entityManager, InstantHit, 1, 2);
             _buffs.UpdateOnce(0);
@@ -591,7 +621,7 @@ namespace RebornFrame.Spell.Tests
                     SubjectParty = (int)BuffEffectParty.Target,
                     SourceFilter = (int)BuffSourceFilter.Any
                 }));
-            UseCatalog(carrier, Duration(Shield, 5, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            UseCatalog(carrier, Duration(Shield, 5));
             var unit = AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Shield, 1, 1);
             _buffs.UpdateOnce(0);
@@ -604,9 +634,9 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void DispelByTag_StopsAtTheLimit()
         {
-            var shield = Duration(Shield, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var shield = Duration(Shield, 5);
             shield.GrantedTags.Add(SharedTag);
-            var guard = Duration(Guard, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var guard = Duration(Guard, 5);
             guard.GrantedTags.Add(SharedTag);
             var carrier = Instant(InstantHit);
             carrier.CreateEffects.Add(Command(
@@ -631,7 +661,7 @@ namespace RebornFrame.Spell.Tests
         [Test]
         public void ChangeStacks_AddsThenRemovesTheInstanceAtZero()
         {
-            var burn = Duration(Burn, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            var burn = Duration(Burn, 5);
             burn.MaxStacks = 5;
             burn.CreateEffects.Add(Command(
                 LibraryBuff.ChangeStacksEffect,
@@ -649,7 +679,7 @@ namespace RebornFrame.Spell.Tests
             Assert.IsTrue(HasUpdate(BuffUpdateReason.StackAdded));
 
             DisposeWorld();
-            burn = Duration(Burn, 5, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            burn = Duration(Burn, 5);
             burn.CreateEffects.Add(Command(
                 LibraryBuff.ChangeStacksEffect,
                 new ChangeStacksBuffEffectConfig
@@ -676,11 +706,11 @@ namespace RebornFrame.Spell.Tests
                     BuffId = Burn.Value,
                     SubjectParty = (int)BuffEffectParty.Target
                 }));
-            UseCatalog(Duration(Burn, 5, BuffClockScope.Global, LibraryBuff.FrameIterator), refresher);
+            UseCatalog(Duration(Burn, 5), refresher);
             var unit = AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
             _buffs.UpdateOnce(0);
-            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 2);
+            BuffAccess.TryIterate(_entityManager, SharedTag, 2, 1);
             _buffs.UpdateOnce(1);
             Assert.AreEqual(3, Remain(unit, Burn));
             BuffAccess.TryCreate(_entityManager, InstantHit, 1, 1);
@@ -788,7 +818,7 @@ namespace RebornFrame.Spell.Tests
 
         private static BuffDefinitionData Instant(BuffId id)
         {
-            var definition = Duration(id, 0, BuffClockScope.Global, LibraryBuff.NoneIterator);
+            var definition = Duration(id, 0);
             definition.DurationPolicy = BuffDurationPolicy.Instant;
             definition.MaxStacks = 0;
             return definition;
@@ -994,11 +1024,7 @@ namespace RebornFrame.Spell.Tests
             return last;
         }
 
-        private static BuffDefinitionData Duration(
-            BuffId id,
-            int steps,
-            BuffClockScope scope,
-            BuffIteratorId iterator)
+        private static BuffDefinitionData Duration(BuffId id, int steps)
         {
             return new BuffDefinitionData
             {
@@ -1010,8 +1036,8 @@ namespace RebornFrame.Spell.Tests
                 DurationMode = BuffDurationMode.Shared,
                 RefreshPolicy = BuffRefreshPolicy.KeepRemain,
                 PeriodReset = BuffPeriodResetPolicy.Keep,
-                DurationScope = scope,
-                DurationIterator = iterator,
+                DurationClockTag = SharedTag,
+                DurationMatch = TagMatch.Downward,
                 DurationSteps = steps
             };
         }

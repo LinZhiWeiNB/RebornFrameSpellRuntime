@@ -25,11 +25,11 @@ namespace RebornFrame.Spell
     /// <summary>目录中的一条周期触发器。</summary>
     public struct BuffPeriodicTriggerDefinition
     {
-        /// <summary>时钟作用域。</summary>
-        public BuffClockScope Scope;
+        /// <summary>时钟 Tag。</summary>
+        public TagId ClockTag;
 
-        /// <summary>时钟种类。</summary>
-        public BuffIteratorId IteratorId;
+        /// <summary>步进 Tag 与时钟 Tag 的匹配方式。</summary>
+        public TagMatch Match;
 
         /// <summary>触发间隔。</summary>
         public int Interval;
@@ -96,11 +96,11 @@ namespace RebornFrame.Spell
         /// <summary>互斥优先级。</summary>
         public int ExclusivePriority;
 
-        /// <summary>持续时间时钟作用域。</summary>
-        public BuffClockScope DurationScope;
+        /// <summary>时长时钟 Tag。</summary>
+        public TagId DurationClockTag;
 
-        /// <summary>持续时间时钟种类。</summary>
-        public BuffIteratorId DurationIterator;
+        /// <summary>步进 Tag 与时长时钟 Tag 的匹配方式。</summary>
+        public TagMatch DurationMatch;
 
         /// <summary>持续步数。</summary>
         public int DurationSteps;
@@ -364,8 +364,8 @@ namespace RebornFrame.Spell
                 PeriodReset = source.PeriodReset,
                 ExclusiveGroup = source.ExclusiveGroup,
                 ExclusivePriority = source.ExclusivePriority,
-                DurationScope = source.DurationScope,
-                DurationIterator = source.DurationIterator,
+                DurationClockTag = source.DurationClockTag,
+                DurationMatch = source.DurationMatch,
                 DurationSteps = source.DurationSteps
             };
             var requirementMode = BuffGate.Requirement(source.RequirementMode, source.RequirementCondition);
@@ -452,8 +452,8 @@ namespace RebornFrame.Spell
                 AddEffects(effects, runtimeEffects, payloads, trigger.Effects);
                 periodic.Add(new BuffPeriodicTriggerDefinition
                 {
-                    Scope = trigger.Scope,
-                    IteratorId = trigger.IteratorId,
+                    ClockTag = trigger.ClockTag,
+                    Match = trigger.Match,
                     Interval = trigger.Interval,
                     TriggerOnCreate = trigger.TriggerOnCreate,
                     EffectStart = start,
@@ -528,10 +528,8 @@ namespace RebornFrame.Spell
             {
                 if (definition.DurationSteps < 1
                     || definition.DurationSteps > LibraryBuff.MaxDurationSteps
-                    || definition.DurationIterator == LibraryBuff.NoneIterator)
+                    || definition.DurationClockTag == LibraryTags.None)
                     throw new ArgumentException($"Buff {definition.Id} 的持续时钟非法。");
-
-                ValidateIterator(definition.DurationIterator);
             }
 
             ValidateEffects(definition.Id, definition.CreateEffects,
@@ -706,7 +704,6 @@ namespace RebornFrame.Spell
                 var trigger = definition.PeriodicTriggers[index];
                 if (trigger.Interval < 1) throw new ArgumentException($"Buff {definition.Id} 的周期间隔必须为正数。");
 
-                ValidateIterator(trigger.IteratorId);
                 ValidateEffects(definition.Id, trigger.Effects, false);
             }
         }
@@ -741,8 +738,8 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (byte)definition.PeriodReset);
             hash = Mix(hash, definition.ExclusiveGroup.Value);
             hash = Mix(hash, (uint)definition.ExclusivePriority);
-            hash = Mix(hash, (byte)definition.DurationScope);
-            hash = Mix(hash, definition.DurationIterator.Value);
+            hash = Mix(hash, definition.DurationClockTag.Value);
+            hash = Mix(hash, (byte)definition.DurationMatch);
             hash = Mix(hash, (uint)definition.DurationSteps);
             hash = Mix(hash, (byte)BuffGate.Requirement(definition.RequirementMode, definition.RequirementCondition));
             hash = HashText(hash, definition.RequirementCondition);
@@ -758,8 +755,8 @@ namespace RebornFrame.Spell
                 for (var index = 0; index < definition.PeriodicTriggers.Count; index++)
                 {
                     var trigger = definition.PeriodicTriggers[index];
-                    hash = Mix(hash, (byte)trigger.Scope);
-                    hash = Mix(hash, trigger.IteratorId.Value);
+                    hash = Mix(hash, trigger.ClockTag.Value);
+                    hash = Mix(hash, (byte)trigger.Match);
                     hash = Mix(hash, (uint)trigger.Interval);
                     hash = Mix(hash, trigger.TriggerOnCreate ? (byte)1 : (byte)0);
                     hash = HashEffects(hash, trigger.Effects);

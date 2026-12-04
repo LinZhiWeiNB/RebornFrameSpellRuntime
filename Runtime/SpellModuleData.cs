@@ -53,41 +53,43 @@ namespace RebornFrame.Spell {
             "Eh4KFnNjYWxlX2N1cnJlbnRfd2l0aF9tYXgYBSABKAgiUwoaVW5pdEF0dHJp",
             "YnV0ZURlZmF1bHRDb25maWcSFAoMYXR0cmlidXRlX2lkGAEgASgEEhIKCnZh",
             "bHVlX2tpbmQYAiABKAUSCwoDcmF3GAMgASgDIjQKE1RhZ0RlZmluaXRpb25D",
-            "b25maWcSCgoCaWQYASABKAQSEQoJcGFyZW50X2lkGAIgASgEIv4FChRCdWZm",
+            "b25maWcSCgoCaWQYASABKAQSEQoJcGFyZW50X2lkGAIgASgEIq4GChRCdWZm",
             "RGVmaW5pdGlvbkNvbmZpZxIKCgJpZBgBIAEoBBIXCg9kdXJhdGlvbl9wb2xp",
             "Y3kYAiABKAUSEAoIaWRlbnRpdHkYAyABKAUSEgoKbWF4X3N0YWNrcxgEIAEo",
             "BRIQCghvdmVyZmxvdxgFIAEoBRIVCg1kdXJhdGlvbl9tb2RlGAYgASgFEhYK",
             "DnJlZnJlc2hfcG9saWN5GAcgASgFEhQKDHBlcmlvZF9yZXNldBgIIAEoBRIX",
             "Cg9leGNsdXNpdmVfZ3JvdXAYCSABKAQSGgoSZXhjbHVzaXZlX3ByaW9yaXR5",
-            "GAogASgFEhYKDmR1cmF0aW9uX3Njb3BlGAsgASgFEhkKEWR1cmF0aW9uX2l0",
-            "ZXJhdG9yGAwgASgEEhYKDmR1cmF0aW9uX3N0ZXBzGA0gASgFEhUKDWltbXVu",
-            "aXR5X3RhZ3MYECADKAQSFAoMZ3JhbnRlZF90YWdzGBEgAygEEikKDmNyZWF0",
-            "ZV9lZmZlY3RzGBIgAygLMhEuQnVmZkVmZmVjdENvbmZpZxIpCg51cGRhdGVf",
-            "ZWZmZWN0cxgTIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcSKQoOcmVtb3ZlX2Vm",
-            "ZmVjdHMYFCADKAsyES5CdWZmRWZmZWN0Q29uZmlnEjUKEXBlcmlvZGljX3Ry",
-            "aWdnZXJzGBUgAygLMhouQnVmZlBlcmlvZGljVHJpZ2dlckNvbmZpZxIxCg9z",
-            "aWduYWxfdHJpZ2dlcnMYFiADKAsyGC5CdWZmU2lnbmFsVHJpZ2dlckNvbmZp",
-            "ZxIdChVyZXF1aXJlbWVudF9jb25kaXRpb24YFyABKAkSGAoQcmVxdWlyZW1l",
-            "bnRfbW9kZRgYIAEoBRIYChByZXF1aXJlbWVudF90YWdzGBkgAygEEhUKDWlt",
-            "bXVuaXR5X21vZGUYGiABKAUSGgoSaW1tdW5pdHlfY29uZGl0aW9uGBsgASgJ",
-            "SgQIDhAPSgQIDxAQUgtyZXF1aXJlbWVudFINcmVxdWlyZWRfdGFncyJKChBC",
-            "dWZmRWZmZWN0Q29uZmlnEhEKCWVmZmVjdF9pZBgBIAEoBBIPCgd2ZXJzaW9u",
-            "GAIgASgNEhIKCnBhcmFtZXRlcnMYAyABKAwikAEKGUJ1ZmZQZXJpb2RpY1Ry",
-            "aWdnZXJDb25maWcSDQoFc2NvcGUYASABKAUSEwoLaXRlcmF0b3JfaWQYAiAB",
-            "KAQSEAoIaW50ZXJ2YWwYAyABKAUSIgoHZWZmZWN0cxgEIAMoCzIRLkJ1ZmZF",
-            "ZmZlY3RDb25maWcSGQoRdHJpZ2dlcl9vbl9jcmVhdGUYBSABKAgijgEKF0J1",
-            "ZmZTaWduYWxUcmlnZ2VyQ29uZmlnEhEKCXNpZ25hbF9pZBgBIAEoBBIQCghp",
-            "bnRlcnZhbBgCIAEoBRIiCgdlZmZlY3RzGAUgAygLMhEuQnVmZkVmZmVjdENv",
-            "bmZpZxIRCgljb25kaXRpb24YBiABKAlKBAgDEARKBAgEEAVSBXF1ZXJ5UgR0",
-            "YWdzIqMBChtBZGRNb2RpZmllckJ1ZmZFZmZlY3RDb25maWcSEQoJYXR0cmli",
-            "dXRlGAEgASgEEg8KB2NoYW5uZWwYAiABKAUSEQoJb3BlcmF0aW9uGAMgASgF",
-            "Eg0KBW9yZGVyGAQgASgFEhkKEW1vZGlmaWVyX2xvY2FsX2lkGAUgASgFEhIK",
-            "CnZhbHVlX2JpdHMYBiABKAMSDwoHZm9ybXVsYRgHIAEoCSJdCiNSZXF1ZXN0",
-            "Q3VycmVudFZhbHVlQnVmZkVmZmVjdENvbmZpZxIRCglhdHRyaWJ1dGUYASAB",
-            "KAQSEgoKZGVsdGFfYml0cxgCIAEoAxIPCgdmb3JtdWxhGAMgASgJIicKGEdy",
-            "YW50VGFnQnVmZkVmZmVjdENvbmZpZxILCgN0YWcYASABKAQiKAoZUmVtb3Zl",
-            "VGFnQnVmZkVmZmVjdENvbmZpZxILCgN0YWcYASABKARCFKoCEVJlYm9ybkZy",
-            "YW1lLlNwZWxsYgZwcm90bzM="));
+            "GAogASgFEhYKDmR1cmF0aW9uX3N0ZXBzGA0gASgFEhUKDWltbXVuaXR5X3Rh",
+            "Z3MYECADKAQSFAoMZ3JhbnRlZF90YWdzGBEgAygEEikKDmNyZWF0ZV9lZmZl",
+            "Y3RzGBIgAygLMhEuQnVmZkVmZmVjdENvbmZpZxIpCg51cGRhdGVfZWZmZWN0",
+            "cxgTIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcSKQoOcmVtb3ZlX2VmZmVjdHMY",
+            "FCADKAsyES5CdWZmRWZmZWN0Q29uZmlnEjUKEXBlcmlvZGljX3RyaWdnZXJz",
+            "GBUgAygLMhouQnVmZlBlcmlvZGljVHJpZ2dlckNvbmZpZxIxCg9zaWduYWxf",
+            "dHJpZ2dlcnMYFiADKAsyGC5CdWZmU2lnbmFsVHJpZ2dlckNvbmZpZxIdChVy",
+            "ZXF1aXJlbWVudF9jb25kaXRpb24YFyABKAkSGAoQcmVxdWlyZW1lbnRfbW9k",
+            "ZRgYIAEoBRIYChByZXF1aXJlbWVudF90YWdzGBkgAygEEhUKDWltbXVuaXR5",
+            "X21vZGUYGiABKAUSGgoSaW1tdW5pdHlfY29uZGl0aW9uGBsgASgJEhoKEmR1",
+            "cmF0aW9uX2Nsb2NrX3RhZxgcIAEoBBIWCg5kdXJhdGlvbl9tYXRjaBgdIAEo",
+            "BUoECAsQDEoECAwQDUoECA4QD0oECA8QEFIOZHVyYXRpb25fc2NvcGVSEWR1",
+            "cmF0aW9uX2l0ZXJhdG9yUgtyZXF1aXJlbWVudFINcmVxdWlyZWRfdGFncyJK",
+            "ChBCdWZmRWZmZWN0Q29uZmlnEhEKCWVmZmVjdF9pZBgBIAEoBBIPCgd2ZXJz",
+            "aW9uGAIgASgNEhIKCnBhcmFtZXRlcnMYAyABKAwirgEKGUJ1ZmZQZXJpb2Rp",
+            "Y1RyaWdnZXJDb25maWcSEAoIaW50ZXJ2YWwYAyABKAUSIgoHZWZmZWN0cxgE",
+            "IAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcSGQoRdHJpZ2dlcl9vbl9jcmVhdGUY",
+            "BSABKAgSEQoJY2xvY2tfdGFnGAYgASgEEg0KBW1hdGNoGAcgASgFSgQIARAC",
+            "SgQIAhADUgVzY29wZVILaXRlcmF0b3JfaWQijgEKF0J1ZmZTaWduYWxUcmln",
+            "Z2VyQ29uZmlnEhEKCXNpZ25hbF9pZBgBIAEoBBIQCghpbnRlcnZhbBgCIAEo",
+            "BRIiCgdlZmZlY3RzGAUgAygLMhEuQnVmZkVmZmVjdENvbmZpZxIRCgljb25k",
+            "aXRpb24YBiABKAlKBAgDEARKBAgEEAVSBXF1ZXJ5UgR0YWdzIqMBChtBZGRN",
+            "b2RpZmllckJ1ZmZFZmZlY3RDb25maWcSEQoJYXR0cmlidXRlGAEgASgEEg8K",
+            "B2NoYW5uZWwYAiABKAUSEQoJb3BlcmF0aW9uGAMgASgFEg0KBW9yZGVyGAQg",
+            "ASgFEhkKEW1vZGlmaWVyX2xvY2FsX2lkGAUgASgFEhIKCnZhbHVlX2JpdHMY",
+            "BiABKAMSDwoHZm9ybXVsYRgHIAEoCSJdCiNSZXF1ZXN0Q3VycmVudFZhbHVl",
+            "QnVmZkVmZmVjdENvbmZpZxIRCglhdHRyaWJ1dGUYASABKAQSEgoKZGVsdGFf",
+            "Yml0cxgCIAEoAxIPCgdmb3JtdWxhGAMgASgJIicKGEdyYW50VGFnQnVmZkVm",
+            "ZmVjdENvbmZpZxILCgN0YWcYASABKAQiKAoZUmVtb3ZlVGFnQnVmZkVmZmVj",
+            "dENvbmZpZxILCgN0YWcYASABKARCFKoCEVJlYm9ybkZyYW1lLlNwZWxsYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -98,9 +100,9 @@ namespace RebornFrame.Spell {
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AttributeDefinitionConfig), global::RebornFrame.Spell.AttributeDefinitionConfig.Parser, new[]{ "Id", "ValueKind", "Behavior", "NonNegative", "ScaleCurrentWithMax" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.UnitAttributeDefaultConfig), global::RebornFrame.Spell.UnitAttributeDefaultConfig.Parser, new[]{ "AttributeId", "ValueKind", "Raw" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.TagDefinitionConfig), global::RebornFrame.Spell.TagDefinitionConfig.Parser, new[]{ "Id", "ParentId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffDefinitionConfig), global::RebornFrame.Spell.BuffDefinitionConfig.Parser, new[]{ "Id", "DurationPolicy", "Identity", "MaxStacks", "Overflow", "DurationMode", "RefreshPolicy", "PeriodReset", "ExclusiveGroup", "ExclusivePriority", "DurationScope", "DurationIterator", "DurationSteps", "ImmunityTags", "GrantedTags", "CreateEffects", "UpdateEffects", "RemoveEffects", "PeriodicTriggers", "SignalTriggers", "RequirementCondition", "RequirementMode", "RequirementTags", "ImmunityMode", "ImmunityCondition" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffDefinitionConfig), global::RebornFrame.Spell.BuffDefinitionConfig.Parser, new[]{ "Id", "DurationPolicy", "Identity", "MaxStacks", "Overflow", "DurationMode", "RefreshPolicy", "PeriodReset", "ExclusiveGroup", "ExclusivePriority", "DurationSteps", "ImmunityTags", "GrantedTags", "CreateEffects", "UpdateEffects", "RemoveEffects", "PeriodicTriggers", "SignalTriggers", "RequirementCondition", "RequirementMode", "RequirementTags", "ImmunityMode", "ImmunityCondition", "DurationClockTag", "DurationMatch" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffEffectConfig), global::RebornFrame.Spell.BuffEffectConfig.Parser, new[]{ "EffectId", "Version", "Parameters" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffPeriodicTriggerConfig), global::RebornFrame.Spell.BuffPeriodicTriggerConfig.Parser, new[]{ "Scope", "IteratorId", "Interval", "Effects", "TriggerOnCreate" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffPeriodicTriggerConfig), global::RebornFrame.Spell.BuffPeriodicTriggerConfig.Parser, new[]{ "Interval", "Effects", "TriggerOnCreate", "ClockTag", "Match" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffSignalTriggerConfig), global::RebornFrame.Spell.BuffSignalTriggerConfig.Parser, new[]{ "SignalId", "Interval", "Effects", "Condition" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AddModifierBuffEffectConfig), global::RebornFrame.Spell.AddModifierBuffEffectConfig.Parser, new[]{ "Attribute", "Channel", "Operation", "Order", "ModifierLocalId", "ValueBits", "Formula" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig), global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig.Parser, new[]{ "Attribute", "DeltaBits", "Formula" }, null, null, null, null),
@@ -2613,8 +2615,6 @@ namespace RebornFrame.Spell {
       periodReset_ = other.periodReset_;
       exclusiveGroup_ = other.exclusiveGroup_;
       exclusivePriority_ = other.exclusivePriority_;
-      durationScope_ = other.durationScope_;
-      durationIterator_ = other.durationIterator_;
       durationSteps_ = other.durationSteps_;
       immunityTags_ = other.immunityTags_.Clone();
       grantedTags_ = other.grantedTags_.Clone();
@@ -2628,6 +2628,8 @@ namespace RebornFrame.Spell {
       requirementTags_ = other.requirementTags_.Clone();
       immunityMode_ = other.immunityMode_;
       immunityCondition_ = other.immunityCondition_;
+      durationClockTag_ = other.durationClockTag_;
+      durationMatch_ = other.durationMatch_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2754,30 +2756,6 @@ namespace RebornFrame.Spell {
       get { return exclusivePriority_; }
       set {
         exclusivePriority_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "duration_scope" field.</summary>
-    public const int DurationScopeFieldNumber = 11;
-    private int durationScope_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int DurationScope {
-      get { return durationScope_; }
-      set {
-        durationScope_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "duration_iterator" field.</summary>
-    public const int DurationIteratorFieldNumber = 12;
-    private ulong durationIterator_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public ulong DurationIterator {
-      get { return durationIterator_; }
-      set {
-        durationIterator_ = value;
       }
     }
 
@@ -2938,6 +2916,36 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "duration_clock_tag" field.</summary>
+    public const int DurationClockTagFieldNumber = 28;
+    private ulong durationClockTag_;
+    /// <summary>
+    /// 时长时钟 Tag。步进传入的 Tag 按 duration_match 与它比较，对上才减少剩余步数。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong DurationClockTag {
+      get { return durationClockTag_; }
+      set {
+        durationClockTag_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "duration_match" field.</summary>
+    public const int DurationMatchFieldNumber = 29;
+    private int durationMatch_;
+    /// <summary>
+    /// TagMatch：0 未设置，视为向下；1 精确，2 向上，3 向下，4 任意。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int DurationMatch {
+      get { return durationMatch_; }
+      set {
+        durationMatch_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2963,8 +2971,6 @@ namespace RebornFrame.Spell {
       if (PeriodReset != other.PeriodReset) return false;
       if (ExclusiveGroup != other.ExclusiveGroup) return false;
       if (ExclusivePriority != other.ExclusivePriority) return false;
-      if (DurationScope != other.DurationScope) return false;
-      if (DurationIterator != other.DurationIterator) return false;
       if (DurationSteps != other.DurationSteps) return false;
       if(!immunityTags_.Equals(other.immunityTags_)) return false;
       if(!grantedTags_.Equals(other.grantedTags_)) return false;
@@ -2978,6 +2984,8 @@ namespace RebornFrame.Spell {
       if(!requirementTags_.Equals(other.requirementTags_)) return false;
       if (ImmunityMode != other.ImmunityMode) return false;
       if (ImmunityCondition != other.ImmunityCondition) return false;
+      if (DurationClockTag != other.DurationClockTag) return false;
+      if (DurationMatch != other.DurationMatch) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2995,8 +3003,6 @@ namespace RebornFrame.Spell {
       if (PeriodReset != 0) hash ^= PeriodReset.GetHashCode();
       if (ExclusiveGroup != 0UL) hash ^= ExclusiveGroup.GetHashCode();
       if (ExclusivePriority != 0) hash ^= ExclusivePriority.GetHashCode();
-      if (DurationScope != 0) hash ^= DurationScope.GetHashCode();
-      if (DurationIterator != 0UL) hash ^= DurationIterator.GetHashCode();
       if (DurationSteps != 0) hash ^= DurationSteps.GetHashCode();
       hash ^= immunityTags_.GetHashCode();
       hash ^= grantedTags_.GetHashCode();
@@ -3010,6 +3016,8 @@ namespace RebornFrame.Spell {
       hash ^= requirementTags_.GetHashCode();
       if (ImmunityMode != 0) hash ^= ImmunityMode.GetHashCode();
       if (ImmunityCondition.Length != 0) hash ^= ImmunityCondition.GetHashCode();
+      if (DurationClockTag != 0UL) hash ^= DurationClockTag.GetHashCode();
+      if (DurationMatch != 0) hash ^= DurationMatch.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3068,14 +3076,6 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(80);
         output.WriteInt32(ExclusivePriority);
       }
-      if (DurationScope != 0) {
-        output.WriteRawTag(88);
-        output.WriteInt32(DurationScope);
-      }
-      if (DurationIterator != 0UL) {
-        output.WriteRawTag(96);
-        output.WriteUInt64(DurationIterator);
-      }
       if (DurationSteps != 0) {
         output.WriteRawTag(104);
         output.WriteInt32(DurationSteps);
@@ -3103,6 +3103,14 @@ namespace RebornFrame.Spell {
       if (ImmunityCondition.Length != 0) {
         output.WriteRawTag(218, 1);
         output.WriteString(ImmunityCondition);
+      }
+      if (DurationClockTag != 0UL) {
+        output.WriteRawTag(224, 1);
+        output.WriteUInt64(DurationClockTag);
+      }
+      if (DurationMatch != 0) {
+        output.WriteRawTag(232, 1);
+        output.WriteInt32(DurationMatch);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -3154,14 +3162,6 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(80);
         output.WriteInt32(ExclusivePriority);
       }
-      if (DurationScope != 0) {
-        output.WriteRawTag(88);
-        output.WriteInt32(DurationScope);
-      }
-      if (DurationIterator != 0UL) {
-        output.WriteRawTag(96);
-        output.WriteUInt64(DurationIterator);
-      }
       if (DurationSteps != 0) {
         output.WriteRawTag(104);
         output.WriteInt32(DurationSteps);
@@ -3189,6 +3189,14 @@ namespace RebornFrame.Spell {
       if (ImmunityCondition.Length != 0) {
         output.WriteRawTag(218, 1);
         output.WriteString(ImmunityCondition);
+      }
+      if (DurationClockTag != 0UL) {
+        output.WriteRawTag(224, 1);
+        output.WriteUInt64(DurationClockTag);
+      }
+      if (DurationMatch != 0) {
+        output.WriteRawTag(232, 1);
+        output.WriteInt32(DurationMatch);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -3230,12 +3238,6 @@ namespace RebornFrame.Spell {
       if (ExclusivePriority != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(ExclusivePriority);
       }
-      if (DurationScope != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(DurationScope);
-      }
-      if (DurationIterator != 0UL) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(DurationIterator);
-      }
       if (DurationSteps != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(DurationSteps);
       }
@@ -3258,6 +3260,12 @@ namespace RebornFrame.Spell {
       }
       if (ImmunityCondition.Length != 0) {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(ImmunityCondition);
+      }
+      if (DurationClockTag != 0UL) {
+        size += 2 + pb::CodedOutputStream.ComputeUInt64Size(DurationClockTag);
+      }
+      if (DurationMatch != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(DurationMatch);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3301,12 +3309,6 @@ namespace RebornFrame.Spell {
       if (other.ExclusivePriority != 0) {
         ExclusivePriority = other.ExclusivePriority;
       }
-      if (other.DurationScope != 0) {
-        DurationScope = other.DurationScope;
-      }
-      if (other.DurationIterator != 0UL) {
-        DurationIterator = other.DurationIterator;
-      }
       if (other.DurationSteps != 0) {
         DurationSteps = other.DurationSteps;
       }
@@ -3329,6 +3331,12 @@ namespace RebornFrame.Spell {
       }
       if (other.ImmunityCondition.Length != 0) {
         ImmunityCondition = other.ImmunityCondition;
+      }
+      if (other.DurationClockTag != 0UL) {
+        DurationClockTag = other.DurationClockTag;
+      }
+      if (other.DurationMatch != 0) {
+        DurationMatch = other.DurationMatch;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3383,14 +3391,6 @@ namespace RebornFrame.Spell {
           }
           case 80: {
             ExclusivePriority = input.ReadInt32();
-            break;
-          }
-          case 88: {
-            DurationScope = input.ReadInt32();
-            break;
-          }
-          case 96: {
-            DurationIterator = input.ReadUInt64();
             break;
           }
           case 104: {
@@ -3448,6 +3448,14 @@ namespace RebornFrame.Spell {
             ImmunityCondition = input.ReadString();
             break;
           }
+          case 224: {
+            DurationClockTag = input.ReadUInt64();
+            break;
+          }
+          case 232: {
+            DurationMatch = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -3503,14 +3511,6 @@ namespace RebornFrame.Spell {
             ExclusivePriority = input.ReadInt32();
             break;
           }
-          case 88: {
-            DurationScope = input.ReadInt32();
-            break;
-          }
-          case 96: {
-            DurationIterator = input.ReadUInt64();
-            break;
-          }
           case 104: {
             DurationSteps = input.ReadInt32();
             break;
@@ -3564,6 +3564,14 @@ namespace RebornFrame.Spell {
           }
           case 218: {
             ImmunityCondition = input.ReadString();
+            break;
+          }
+          case 224: {
+            DurationClockTag = input.ReadUInt64();
+            break;
+          }
+          case 232: {
+            DurationMatch = input.ReadInt32();
             break;
           }
         }
@@ -3840,7 +3848,7 @@ namespace RebornFrame.Spell {
   }
 
   /// <summary>
-  /// 周期触发器。
+  /// 周期触发器。时钟由项目的时钟系统按 Tag 步进，并自己决定哪些单位参加。
   /// </summary>
   public sealed partial class BuffPeriodicTriggerConfig : pb::IMessage<BuffPeriodicTriggerConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3876,11 +3884,11 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public BuffPeriodicTriggerConfig(BuffPeriodicTriggerConfig other) : this() {
-      scope_ = other.scope_;
-      iteratorId_ = other.iteratorId_;
       interval_ = other.interval_;
       effects_ = other.effects_.Clone();
       triggerOnCreate_ = other.triggerOnCreate_;
+      clockTag_ = other.clockTag_;
+      match_ = other.match_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3888,30 +3896,6 @@ namespace RebornFrame.Spell {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public BuffPeriodicTriggerConfig Clone() {
       return new BuffPeriodicTriggerConfig(this);
-    }
-
-    /// <summary>Field number for the "scope" field.</summary>
-    public const int ScopeFieldNumber = 1;
-    private int scope_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Scope {
-      get { return scope_; }
-      set {
-        scope_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "iterator_id" field.</summary>
-    public const int IteratorIdFieldNumber = 2;
-    private ulong iteratorId_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public ulong IteratorId {
-      get { return iteratorId_; }
-      set {
-        iteratorId_ = value;
-      }
     }
 
     /// <summary>Field number for the "interval" field.</summary>
@@ -3952,6 +3936,36 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "clock_tag" field.</summary>
+    public const int ClockTagFieldNumber = 6;
+    private ulong clockTag_;
+    /// <summary>
+    /// 时钟 Tag。步进传入的 Tag 按 match 与它比较。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong ClockTag {
+      get { return clockTag_; }
+      set {
+        clockTag_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "match" field.</summary>
+    public const int MatchFieldNumber = 7;
+    private int match_;
+    /// <summary>
+    /// TagMatch：0 未设置，视为向下；1 精确，2 向上，3 向下，4 任意。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Match {
+      get { return match_; }
+      set {
+        match_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3967,11 +3981,11 @@ namespace RebornFrame.Spell {
       if (ReferenceEquals(other, this)) {
         return true;
       }
-      if (Scope != other.Scope) return false;
-      if (IteratorId != other.IteratorId) return false;
       if (Interval != other.Interval) return false;
       if(!effects_.Equals(other.effects_)) return false;
       if (TriggerOnCreate != other.TriggerOnCreate) return false;
+      if (ClockTag != other.ClockTag) return false;
+      if (Match != other.Match) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3979,11 +3993,11 @@ namespace RebornFrame.Spell {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override int GetHashCode() {
       int hash = 1;
-      if (Scope != 0) hash ^= Scope.GetHashCode();
-      if (IteratorId != 0UL) hash ^= IteratorId.GetHashCode();
       if (Interval != 0) hash ^= Interval.GetHashCode();
       hash ^= effects_.GetHashCode();
       if (TriggerOnCreate != false) hash ^= TriggerOnCreate.GetHashCode();
+      if (ClockTag != 0UL) hash ^= ClockTag.GetHashCode();
+      if (Match != 0) hash ^= Match.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4002,14 +4016,6 @@ namespace RebornFrame.Spell {
     #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       output.WriteRawMessage(this);
     #else
-      if (Scope != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(Scope);
-      }
-      if (IteratorId != 0UL) {
-        output.WriteRawTag(16);
-        output.WriteUInt64(IteratorId);
-      }
       if (Interval != 0) {
         output.WriteRawTag(24);
         output.WriteInt32(Interval);
@@ -4018,6 +4024,14 @@ namespace RebornFrame.Spell {
       if (TriggerOnCreate != false) {
         output.WriteRawTag(40);
         output.WriteBool(TriggerOnCreate);
+      }
+      if (ClockTag != 0UL) {
+        output.WriteRawTag(48);
+        output.WriteUInt64(ClockTag);
+      }
+      if (Match != 0) {
+        output.WriteRawTag(56);
+        output.WriteInt32(Match);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -4029,14 +4043,6 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (Scope != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(Scope);
-      }
-      if (IteratorId != 0UL) {
-        output.WriteRawTag(16);
-        output.WriteUInt64(IteratorId);
-      }
       if (Interval != 0) {
         output.WriteRawTag(24);
         output.WriteInt32(Interval);
@@ -4045,6 +4051,14 @@ namespace RebornFrame.Spell {
       if (TriggerOnCreate != false) {
         output.WriteRawTag(40);
         output.WriteBool(TriggerOnCreate);
+      }
+      if (ClockTag != 0UL) {
+        output.WriteRawTag(48);
+        output.WriteUInt64(ClockTag);
+      }
+      if (Match != 0) {
+        output.WriteRawTag(56);
+        output.WriteInt32(Match);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -4056,18 +4070,18 @@ namespace RebornFrame.Spell {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CalculateSize() {
       int size = 0;
-      if (Scope != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Scope);
-      }
-      if (IteratorId != 0UL) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(IteratorId);
-      }
       if (Interval != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Interval);
       }
       size += effects_.CalculateSize(_repeated_effects_codec);
       if (TriggerOnCreate != false) {
         size += 1 + 1;
+      }
+      if (ClockTag != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ClockTag);
+      }
+      if (Match != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Match);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -4081,18 +4095,18 @@ namespace RebornFrame.Spell {
       if (other == null) {
         return;
       }
-      if (other.Scope != 0) {
-        Scope = other.Scope;
-      }
-      if (other.IteratorId != 0UL) {
-        IteratorId = other.IteratorId;
-      }
       if (other.Interval != 0) {
         Interval = other.Interval;
       }
       effects_.Add(other.effects_);
       if (other.TriggerOnCreate != false) {
         TriggerOnCreate = other.TriggerOnCreate;
+      }
+      if (other.ClockTag != 0UL) {
+        ClockTag = other.ClockTag;
+      }
+      if (other.Match != 0) {
+        Match = other.Match;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -4109,14 +4123,6 @@ namespace RebornFrame.Spell {
           default:
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
             break;
-          case 8: {
-            Scope = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            IteratorId = input.ReadUInt64();
-            break;
-          }
           case 24: {
             Interval = input.ReadInt32();
             break;
@@ -4127,6 +4133,14 @@ namespace RebornFrame.Spell {
           }
           case 40: {
             TriggerOnCreate = input.ReadBool();
+            break;
+          }
+          case 48: {
+            ClockTag = input.ReadUInt64();
+            break;
+          }
+          case 56: {
+            Match = input.ReadInt32();
             break;
           }
         }
@@ -4144,14 +4158,6 @@ namespace RebornFrame.Spell {
           default:
             _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
             break;
-          case 8: {
-            Scope = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            IteratorId = input.ReadUInt64();
-            break;
-          }
           case 24: {
             Interval = input.ReadInt32();
             break;
@@ -4162,6 +4168,14 @@ namespace RebornFrame.Spell {
           }
           case 40: {
             TriggerOnCreate = input.ReadBool();
+            break;
+          }
+          case 48: {
+            ClockTag = input.ReadUInt64();
+            break;
+          }
+          case 56: {
+            Match = input.ReadInt32();
             break;
           }
         }

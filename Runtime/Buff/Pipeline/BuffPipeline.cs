@@ -16,6 +16,7 @@ namespace RebornFrame.Spell
         private readonly SystemHandle _builtinEffectSystem;
         private readonly SystemHandle _cleanupSystem;
         private readonly SystemHandle _clearSystem;
+        private readonly BuffClockSystemGroup _clockGroup;
         private readonly BuffEffectDispatchSystemGroup _dispatchGroup;
         private readonly BuffEventConsumerSystemGroup _eventGroup;
         private readonly SystemHandle _lifecycleSystem;
@@ -30,6 +31,7 @@ namespace RebornFrame.Spell
             _world = world;
             world.GetOrCreateSystem<SpellStableIdIndexSystem>();
             _pipelineGroup = world.GetOrCreateSystemManaged<BuffPipelineSystemGroup>();
+            _clockGroup = world.GetOrCreateSystemManaged<BuffClockSystemGroup>();
             _dispatchGroup = world.GetOrCreateSystemManaged<BuffEffectDispatchSystemGroup>();
             _eventGroup = world.GetOrCreateSystemManaged<BuffEventConsumerSystemGroup>();
             _indexSync = world.GetOrCreateSystem<SpellStableIdIndexSyncSystem>();
@@ -45,6 +47,7 @@ namespace RebornFrame.Spell
             _dispatchGroup.AddSystemToUpdateList(_unhandledEffectSystem);
             _dispatchGroup.SortSystems();
 
+            _pipelineGroup.AddSystemToUpdateList(_clockGroup);
             _pipelineGroup.AddSystemToUpdateList(_lifecycleSystem);
             _pipelineGroup.AddSystemToUpdateList(_dispatchGroup);
             _pipelineGroup.AddSystemToUpdateList(_cleanupSystem);
@@ -67,6 +70,7 @@ namespace RebornFrame.Spell
             if (_indexSync != SystemHandle.Null) _world.DestroySystem(_indexSync);
 
             _world.DestroySystemManaged(_pipelineGroup);
+            _world.DestroySystemManaged(_clockGroup);
             _world.DestroySystemManaged(_eventGroup);
             _world.DestroySystemManaged(_dispatchGroup);
             _world.DestroySystem(_clearSystem);
@@ -111,7 +115,7 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     开始一次 Buff 批次。先移出上一拍留在列表里的实例行，再处理创建、信号和步进。
+        ///     开始一次 Buff 批次。先移出上一拍留在列表里的实例行，再跑时钟组，然后处理创建、信号和步进。
         ///     销毁、清理和清空留到属性结算之后。
         /// </summary>
         /// <param name="logicTick">当前逻辑 tick，必须大于等于 0。</param>
@@ -136,6 +140,8 @@ namespace RebornFrame.Spell
             entityManager.SetComponentData(singleton, state);
             try
             {
+                _clockGroup.SortSystems();
+                _clockGroup.Update();
                 Run<BuffLifecycleSystem>(_lifecycleSystem);
             }
             catch
@@ -210,6 +216,7 @@ namespace RebornFrame.Spell
         private static bool HasPipelineSystems(World world)
         {
             return world.GetExistingSystemManaged<BuffPipelineSystemGroup>() != null
+                   || world.GetExistingSystemManaged<BuffClockSystemGroup>() != null
                    || world.GetExistingSystemManaged<BuffEffectDispatchSystemGroup>() != null
                    || world.GetExistingSystemManaged<BuffEventConsumerSystemGroup>() != null
                    || world.GetExistingSystem<BuffLifecycleSystem>() != default

@@ -105,8 +105,8 @@ message BuffDefinitionConfig {
   int32 period_reset = 8;
   uint64 exclusive_group = 9;
   int32 exclusive_priority = 10;
-  int32 duration_scope = 11;
-  uint64 duration_iterator = 12;
+  reserved 11, 12;
+  reserved "duration_scope", "duration_iterator";
   int32 duration_steps = 13;
   reserved 14, 15;
   reserved "requirement", "required_tags";
@@ -125,6 +125,10 @@ message BuffDefinitionConfig {
   // BuffGateMode。未设置视为命中任意。自定义时 immunity_condition 大于 0 表示免疫。
   int32 immunity_mode = 26;
   string immunity_condition = 27;
+  // 时长时钟 Tag。步进传入的 Tag 按 duration_match 与它比较，对上才减少剩余步数。
+  uint64 duration_clock_tag = 28;
+  // TagMatch：0 未设置，视为向下；1 精确，2 向上，3 向下，4 任意。
+  int32 duration_match = 29;
 }
 
 // Buff 上的一条效果。parameters 是该 effect_id 自己的 message 字节。
@@ -134,14 +138,18 @@ message BuffEffectConfig {
   bytes parameters = 3;
 }
 
-// 周期触发器。
+// 周期触发器。时钟由项目的时钟系统按 Tag 步进，并自己决定哪些单位参加。
 message BuffPeriodicTriggerConfig {
-  int32 scope = 1;
-  uint64 iterator_id = 2;
+  reserved 1, 2;
+  reserved "scope", "iterator_id";
   int32 interval = 3;
   repeated BuffEffectConfig effects = 4;
   // 创建这条 Buff 时立刻执行一次。倒计时仍从间隔加一开始，不靠把剩余写成 0。
   bool trigger_on_create = 5;
+  // 时钟 Tag。步进传入的 Tag 按 match 与它比较。
+  uint64 clock_tag = 6;
+  // TagMatch：0 未设置，视为向下；1 精确，2 向上，3 向下，4 任意。
+  int32 match = 7;
 }
 
 // 外部信号触发器。

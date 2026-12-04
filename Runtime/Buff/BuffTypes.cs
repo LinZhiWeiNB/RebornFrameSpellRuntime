@@ -281,16 +281,16 @@ namespace RebornFrame.Spell
     /// <summary>构建目录时使用的一条周期触发器。</summary>
     public struct BuffPeriodicTriggerAuthoring
     {
-        /// <summary>时钟作用域。</summary>
-        public BuffClockScope Scope;
+        /// <summary>时钟 Tag。</summary>
+        public TagId ClockTag;
 
-        /// <summary>时钟种类。</summary>
-        public BuffIteratorId IteratorId;
+        /// <summary>步进 Tag 与时钟 Tag 的匹配方式。未设置视为向下。</summary>
+        public TagMatch Match;
 
         /// <summary>每隔多少步触发一次。必须为正数。</summary>
         public int Interval;
 
-        /// <summary>创建这条 Buff 时立刻执行一次。倒计时仍从完整间隔开始。</summary>
+        /// <summary>创建这条 Buff 时立刻执行一次。倒计时仍从间隔加一开始。</summary>
         public bool TriggerOnCreate;
 
         /// <summary>这条触发器自己的效果。</summary>
@@ -323,17 +323,17 @@ namespace RebornFrame.Spell
         /// <summary>创建效果。</summary>
         public List<BuffEffectAuthoring> CreateEffects = new();
 
-        /// <summary>持续时间时钟种类。</summary>
-        public BuffIteratorId DurationIterator;
+        /// <summary>时长时钟 Tag。步进 Tag 按 DurationMatch 与它比较。</summary>
+        public TagId DurationClockTag;
+
+        /// <summary>步进 Tag 与时长时钟 Tag 的匹配方式。未设置视为向下。</summary>
+        public TagMatch DurationMatch;
 
         /// <summary>剩余步数是共用还是按层记录。</summary>
         public BuffDurationMode DurationMode;
 
         /// <summary>时长策略。</summary>
         public BuffDurationPolicy DurationPolicy;
-
-        /// <summary>持续时间时钟的作用域。</summary>
-        public BuffClockScope DurationScope;
 
         /// <summary>持续步数。</summary>
         public int DurationSteps;

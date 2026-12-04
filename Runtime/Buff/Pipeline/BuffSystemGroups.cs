@@ -12,6 +12,17 @@ namespace RebornFrame.Spell
     }
 
     /// <summary>
+    ///     项目时钟的接入窗口。一次 Buff 批次开始时先执行本组，再处理创建、信号和步进。
+    ///     组内系统筛好单位后调用 <see cref="BuffAccess.TryIterate(EntityManager, TagId, int, ulong)"/>。时长和周期都按这次的 Tag 判断。
+    /// </summary>
+    [DisableAutoCreation]
+    [UpdateInGroup(typeof(BuffPipelineSystemGroup), OrderFirst = true)]
+    [UpdateBefore(typeof(BuffLifecycleSystem))]
+    public partial class BuffClockSystemGroup : ComponentSystemGroup
+    {
+    }
+
+    /// <summary>
     ///     效果请求的分发窗口。内置效果先执行，项目分发器加在这个组里。
     /// </summary>
     [DisableAutoCreation]

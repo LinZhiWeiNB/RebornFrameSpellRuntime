@@ -125,7 +125,7 @@ namespace RebornFrame.Spell
             try
             {
                 DrainIterates(entityManager, singleton);
-                ProcessIterates(entityManager, singleton, catalog);
+                ProcessIterates(entityManager, singleton, catalog, tags);
             }
             finally
             {
