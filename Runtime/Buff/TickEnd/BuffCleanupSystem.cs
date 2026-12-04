@@ -3,7 +3,7 @@ using Unity.Entities;
 namespace RebornFrame.Spell
 {
     /// <summary>
-    ///     在效果分发之后清理墓碑实例的修改器、Tag 和子状态。
+    ///     在效果分发之后清理墓碑实例的修改器、Tag 和子状态。实例行留到下一拍开头。
     /// </summary>
     [DisableAutoCreation]
     [UpdateInGroup(typeof(BuffPipelineSystemGroup))]
@@ -12,7 +12,33 @@ namespace RebornFrame.Spell
     public partial struct BuffCleanupSystem : ISystem
     {
         /// <summary>
-        ///     按墓碑入队顺序清理实例所有权。
+        ///     按上一拍的墓碑把实例行移出列表，然后清空名单。缓冲已经卸掉的单位只跳过。
+        /// </summary>
+        /// <param name="entityManager">当前 World 的实体管理器。</param>
+        /// <param name="singleton">挂着墓碑名单的目录实体。</param>
+        public static void ReleaseRows(EntityManager entityManager, Entity singleton)
+        {
+            if (!entityManager.HasBuffer<BuffTombstone>(singleton)) return;
+
+            var tombstones = entityManager.GetBuffer<BuffTombstone>(singleton);
+            for (var index = 0; index < tombstones.Length; index++)
+            {
+                var tombstone = tombstones[index];
+                if (!entityManager.Exists(tombstone.Target)
+                    || !entityManager.HasBuffer<BuffInstanceElement>(tombstone.Target))
+                    continue;
+
+                var instances = entityManager.GetBuffer<BuffInstanceElement>(tombstone.Target);
+                for (var instanceIndex = instances.Length - 1; instanceIndex >= 0; instanceIndex--)
+                    if (instances[instanceIndex].InstanceId == tombstone.InstanceId)
+                        instances.RemoveAtSwapBack(instanceIndex);
+            }
+
+            entityManager.GetBuffer<BuffTombstone>(singleton).Clear();
+        }
+
+        /// <summary>
+        ///     按墓碑入队顺序清理实例所有权。实例行留在列表里。
         /// </summary>
         /// <param name="state">系统状态。</param>
         public void OnUpdate(ref SystemState state)
@@ -44,12 +70,6 @@ namespace RebornFrame.Spell
                 for (var layerIndex = layers.Length - 1; layerIndex >= 0; layerIndex--)
                     if (layers[layerIndex].InstanceId == tombstone.InstanceId)
                         layers.RemoveAtSwapBack(layerIndex);
-
-                var instances =
-                    entityManager.GetBuffer<BuffInstanceElement>(tombstone.Target);
-                for (var instanceIndex = instances.Length - 1; instanceIndex >= 0; instanceIndex--)
-                    if (instances[instanceIndex].InstanceId == tombstone.InstanceId)
-                        instances.RemoveAtSwapBack(instanceIndex);
             }
         }
 

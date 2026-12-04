@@ -236,7 +236,52 @@ namespace RebornFrame.Spell.Tests
             Assert.AreEqual(batchedRemain, Remain(Unit(1), Burn));
             Assert.AreEqual(batchedTriggers, Count(BuffResolvedEventKind.Triggered));
             Assert.AreEqual(2, batchedRemain);
-            Assert.AreEqual(2, batchedTriggers);
+            Assert.AreEqual(1, batchedTriggers);
+        }
+
+        [Test]
+        public void CreateTickStep_DefersFirstPeriodicByInterval()
+        {
+            var definition = Duration(Burn, 6, BuffClockScope.Global, LibraryBuff.FrameIterator);
+            definition.PeriodicTriggers.Add(new BuffPeriodicTriggerAuthoring
+            {
+                Scope = BuffClockScope.Global,
+                IteratorId = LibraryBuff.FrameIterator,
+                Interval = 2,
+                Effects = new List<BuffEffectAuthoring>()
+            });
+            UseCatalog(definition);
+            AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            ClearCapture();
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
+
+            ClearCapture();
+            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(0, Count(BuffResolvedEventKind.Triggered));
+
+            ClearCapture();
+            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            _buffs.UpdateOnce(2);
+            Assert.AreEqual(1, Count(BuffResolvedEventKind.Triggered));
+        }
+
+        [Test]
+        public void ExpiredRow_StaysUntilNextBatch()
+        {
+            UseCatalog(Duration(Burn, 1, BuffClockScope.Global, LibraryBuff.FrameIterator));
+            var unit = AddUnit(1);
+            BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
+            BuffAccess.TryIterate(_entityManager, new BuffClockKey(LibraryBuff.FrameIterator, 0), 1);
+            _buffs.UpdateOnce(0);
+            Assert.AreEqual(0, Stack(unit, Burn));
+            Assert.IsTrue(HasDeadRow(unit, Burn));
+
+            _buffs.UpdateOnce(1);
+            Assert.IsFalse(HasDeadRow(unit, Burn));
         }
 
         [Test]
@@ -783,6 +828,16 @@ namespace RebornFrame.Spell.Tests
                     return instances[index].SharedRemain;
 
             return -1;
+        }
+
+        private bool HasDeadRow(Entity unit, BuffId buff)
+        {
+            var instances = _entityManager.GetBuffer<BuffInstanceElement>(unit);
+            for (var index = 0; index < instances.Length; index++)
+                if (instances[index].DefinitionId == buff && instances[index].Alive == 0)
+                    return true;
+
+            return false;
         }
 
         private int Stack(Entity unit, BuffId buff)

@@ -35,16 +35,14 @@ namespace RebornFrame.Spell
                 refreshes.Clear();
             }
 
-            foreach (var (signalBytes, effects, tombstones, worldEvents, summons) in SystemAPI.Query<
+            foreach (var (signalBytes, effects, worldEvents, summons) in SystemAPI.Query<
                          DynamicBuffer<BuffSignalByte>,
                          DynamicBuffer<BuffEffectRequest>,
-                         DynamicBuffer<BuffTombstone>,
                          DynamicBuffer<BuffResolvedEvent>,
                          DynamicBuffer<BuffSummonRequest>>())
             {
                 signalBytes.Clear();
                 effects.Clear();
-                tombstones.Clear();
                 worldEvents.Clear();
                 summons.Clear();
             }

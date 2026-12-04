@@ -331,7 +331,7 @@ namespace RebornFrame.Spell
                         $"稳定 ID {_units[index].StableId} 重复。");
         }
 
-        /// <summary>把实例标成死亡并摘掉它授予的 Tag。行和属性修改器留到清理阶段。</summary>
+        /// <summary>把实例标成死亡并摘掉它授予的 Tag。修改器当拍清理，实例行留到下一拍开头。</summary>
         /// <returns>这次真正结束了实例时为 true。已经死亡则返回 false。</returns>
         private bool Tombstone(
             EntityManager entityManager,

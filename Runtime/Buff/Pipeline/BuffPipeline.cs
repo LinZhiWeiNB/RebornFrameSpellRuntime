@@ -111,7 +111,8 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     开始一次 Buff 批次，只处理创建、信号和步进。销毁、清理和清空留到属性结算之后。
+        ///     开始一次 Buff 批次。先移出上一拍留在列表里的实例行，再处理创建、信号和步进。
+        ///     销毁、清理和清空留到属性结算之后。
         /// </summary>
         /// <param name="logicTick">当前逻辑 tick，必须大于等于 0。</param>
         /// <exception cref="ObjectDisposedException">流水线或其 World 已被释放。</exception>
@@ -125,6 +126,7 @@ namespace RebornFrame.Spell
 
             var entityManager = _world.EntityManager;
             var singleton = GetSingleton(entityManager);
+            BuffCleanupSystem.ReleaseRows(entityManager, singleton);
             var state = entityManager.GetComponentData<BuffSimulationState>(singleton);
             if (state.Running != 0) throw new InvalidOperationException("Buff 流水线不能重入。");
 

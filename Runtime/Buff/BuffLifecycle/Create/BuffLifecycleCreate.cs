@@ -400,7 +400,7 @@ namespace RebornFrame.Spell
             }
         }
 
-        /// <summary>为新实例写入周期和信号触发状态。周期剩余从完整间隔开始，信号冷却从 0 开始。</summary>
+        /// <summary>为新实例写入周期和信号触发状态。周期剩余从间隔加一开始，抵消创建当拍的一步。信号冷却从 0 开始。</summary>
         private static void AddTriggerStates(
             EntityManager entityManager,
             BlobAssetReference<BuffCatalogBlob> catalog,
@@ -422,11 +422,11 @@ namespace RebornFrame.Spell
                 {
                     InstanceId = instanceId,
                     TriggerOrdinal = index,
-                    // Kind 1 是周期触发。
+                    // Kind 1 是周期触发。多出来的 1 留给创建当拍的步进。
                     Kind = 1,
                     Clock = clock,
                     Interval = periodic.Interval,
-                    Remain = periodic.Interval
+                    Remain = periodic.Interval + 1
                 });
             }
 

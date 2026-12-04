@@ -163,7 +163,7 @@ namespace RebornFrame.Spell
         public long SourceId;
     }
 
-    /// <summary>本 tick 待清理的实例。</summary>
+    /// <summary>已经结束、实例行还留在列表里的名单。下一拍开头移出并清空。</summary>
     [InternalBufferCapacity(4)]
     internal struct BuffTombstone : IBufferElementData
     {
