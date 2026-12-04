@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using Unity.Entities;
 
 namespace RebornFrame.Spell
@@ -32,13 +33,16 @@ namespace RebornFrame.Spell
         /// <returns>属性请求成功入队时为 true。</returns>
         public bool TryRequestCurrentValue(AttributeId attributeId, long deltaBits)
         {
-            if (!TryFindTarget(out var target)
-                || !AttributeAccess.TryRequestCurrentValueChange(
-                    _entityManager,
-                    target,
-                    attributeId,
-                    deltaBits))
-                return false;
+            if (!TryFindTarget(out var target)) return false;
+
+            var writeStart = Stopwatch.GetTimestamp();
+            var wrote = AttributeAccess.TryRequestCurrentValueChange(
+                _entityManager,
+                target,
+                attributeId,
+                deltaBits);
+            SpellDebug.CurrentValueWrite += Stopwatch.GetTimestamp() - writeStart;
+            if (!wrote) return false;
 
             SpellDebug.Report(new SpellDebugNotice
             {

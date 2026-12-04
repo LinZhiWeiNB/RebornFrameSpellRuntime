@@ -163,6 +163,27 @@ namespace RebornFrame.Spell
         /// <summary>当前逻辑 tick。由一次模拟推进写入。</summary>
         public static int Tick;
 
+        /// <summary>稳定 ID 字典重建时取出单位块的累计刻度。压力测试读取，流水线不依赖它。</summary>
+        public static long StableIdQuery;
+
+        /// <summary>稳定 ID 字典重建时写入表的累计刻度。</summary>
+        public static long StableIdCopy;
+
+        /// <summary>稳定 ID 字典查找的累计刻度。</summary>
+        public static long StableIdScan;
+
+        /// <summary>稳定 ID 查找次数。</summary>
+        public static int StableIdCalls;
+
+        /// <summary>公式求值的累计刻度，不含前面的单位查找。</summary>
+        public static long FormulaEval;
+
+        /// <summary>公式写回前读取属性种类的累计刻度。</summary>
+        public static long AttributeRead;
+
+        /// <summary>提交当前值变化的累计刻度，不含再次查找单位。</summary>
+        public static long CurrentValueWrite;
+
         /// <summary>外部注入的观察者。模拟进行中不要改这场 World。</summary>
         public static Action<SpellDebugNotice> Listener;
 

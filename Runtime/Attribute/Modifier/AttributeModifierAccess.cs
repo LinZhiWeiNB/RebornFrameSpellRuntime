@@ -67,8 +67,22 @@ namespace RebornFrame.Spell
 
             entityManager.AddBuffer<AttributeModifierContribution>(entity);
             entityManager.AddBuffer<AttributeModifierHeapNode>(entity);
-            var states =
-                entityManager.AddBuffer<AttributeModifierState>(entity);
+            entityManager.AddBuffer<AttributeModifierState>(entity);
+            FillNewStates(entityManager, entity, layout, stableId);
+        }
+
+        /// <summary>组件已经挂上时，按布局写入空的修改器状态。</summary>
+        /// <param name="entityManager">单位所在 World 的实体管理器。</param>
+        /// <param name="entity">已经挂上修改器缓冲的单位。</param>
+        /// <param name="layout">单位共享属性布局。</param>
+        /// <param name="stableId">单位稳定 ID。还没有时为 0。</param>
+        internal static void FillNewStates(
+            EntityManager entityManager,
+            Entity entity,
+            BlobAssetReference<AttributeLayoutBlob> layout,
+            ulong stableId)
+        {
+            var states = entityManager.GetBuffer<AttributeModifierState>(entity);
             ref var entries = ref layout.Value.Entries;
             states.EnsureCapacity(entries.Length);
             for (var slot = 0; slot < entries.Length; slot++) states.Add(CreateState(slot, entries[slot], stableId));

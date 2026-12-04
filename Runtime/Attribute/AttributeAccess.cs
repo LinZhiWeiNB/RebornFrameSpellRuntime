@@ -152,6 +152,37 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
+        ///     运行时组件已经批量挂上之后，写入修改器状态和属性槽。不再发生结构变化。
+        /// </summary>
+        /// <param name="entityManager">单位所在 World 的实体管理器。</param>
+        /// <param name="entity">已经挂上属性组件的单位。</param>
+        /// <param name="layout">单位共享属性布局。</param>
+        /// <param name="currentOverrides">资源初始当前值覆盖；null 表示不覆盖。</param>
+        /// <param name="stableId">写入修改器状态的稳定 ID。</param>
+        internal static void WriteNewUnit(
+            EntityManager entityManager,
+            Entity entity,
+            BlobAssetReference<AttributeLayoutBlob> layout,
+            IReadOnlyList<UnitResourceCurrentOverride> currentOverrides,
+            ulong stableId)
+        {
+            if (!layout.IsCreated) throw new ArgumentException("单位属性布局尚未创建。", nameof(layout));
+
+            var catalog = GetCatalogSingleton(entityManager);
+            ValidateLayoutCatalog(layout, catalog);
+            ValidateCurrentOverrides(layout, currentOverrides);
+            entityManager.SetComponentData(entity, new AttributeLayoutReference { Value = layout });
+
+            AttributeModifierAccess.FillNewStates(entityManager, entity, layout, stableId);
+            var values = entityManager.GetBuffer<AttributeValueSlot>(entity);
+            values.EnsureCapacity(layout.Value.Entries.Length);
+            for (var index = 0; index < layout.Value.Entries.Length; index++)
+                values.Add(new AttributeValueSlot());
+
+            ApplyCurrentOverrides(layout, currentOverrides, values);
+        }
+
+        /// <summary>
         ///     写入这个单位的属性数值。布局只声明单位有哪些属性，数值只从这里进入。
         ///     数值和标记写入基础值；资源可同时写入最大值，并把当前值限制在 0 和最大值之间。
         ///     布局里没有的属性会被跳过。

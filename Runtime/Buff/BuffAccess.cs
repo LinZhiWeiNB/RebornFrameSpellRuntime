@@ -72,12 +72,8 @@ namespace RebornFrame.Spell
 
             if (entityManager.HasComponent<SpellStableId>(entity)) throw new InvalidOperationException("单位已经初始化 Buff。");
 
-            using var query =
-                entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellStableId>());
-            using var ids = query.ToComponentDataArray<SpellStableId>(Allocator.Temp);
-            for (var index = 0; index < ids.Length; index++)
-                if (ids[index].Value == stableId)
-                    throw new ArgumentException($"稳定 ID {stableId} 已经存在。", nameof(stableId));
+            if (SpellStableIdIndex.Contains(entityManager, stableId))
+                throw new ArgumentException($"稳定 ID {stableId} 已经存在。", nameof(stableId));
 
             entityManager.AddComponentData(entity, new SpellStableId { Value = stableId });
             entityManager.AddBuffer<BuffInstanceElement>(entity);
@@ -86,6 +82,7 @@ namespace RebornFrame.Spell
             entityManager.AddBuffer<GameplayTagContribution>(entity);
             entityManager.AddBuffer<BuffOwnedAttributeTarget>(entity);
             entityManager.AddBuffer<BuffResolvedEvent>(entity);
+            SpellStableIdIndex.Remember(entityManager, stableId, entity);
         }
 
         /// <summary>

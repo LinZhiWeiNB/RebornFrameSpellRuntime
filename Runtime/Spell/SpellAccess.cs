@@ -356,18 +356,7 @@ namespace RebornFrame.Spell
 
         private static bool TryFindUnit(EntityManager entityManager, ulong stableId, out Entity entity)
         {
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellStableId>());
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            for (var index = 0; index < entities.Length; index++)
-            {
-                if (entityManager.GetComponentData<SpellStableId>(entities[index]).Value != stableId) continue;
-
-                entity = entities[index];
-                return true;
-            }
-
-            entity = Entity.Null;
-            return false;
+            return BuffEffectSystems.TryFindStableId(entityManager, stableId, out entity);
         }
 
         private static bool TryGetSingleton(EntityManager entityManager, out Entity entity)

@@ -1,4 +1,3 @@
-using Unity.Collections;
 using Unity.Entities;
 
 namespace RebornFrame.Spell
@@ -18,21 +17,7 @@ namespace RebornFrame.Spell
             ulong stableId,
             out Entity entity)
         {
-            using var query =
-                entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellStableId>());
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            for (var index = 0; index < entities.Length; index++)
-            {
-                var candidate = entities[index];
-                if (entityManager.GetComponentData<SpellStableId>(candidate).Value == stableId)
-                {
-                    entity = candidate;
-                    return true;
-                }
-            }
-
-            entity = Entity.Null;
-            return false;
+            return SpellStableIdIndex.TryGet(entityManager, stableId, out entity);
         }
 
         /// <summary>

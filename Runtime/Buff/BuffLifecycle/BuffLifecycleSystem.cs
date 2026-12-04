@@ -185,18 +185,7 @@ namespace RebornFrame.Spell
         /// <summary>收集单位并按稳定 ID 排序。0 或重复直接失败，后续查找都走这份表。</summary>
         private void CollectUnits(EntityManager entityManager)
         {
-            _units.Clear();
-            using var query =
-                entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellStableId>());
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            for (var index = 0; index < entities.Length; index++)
-            {
-                var entity = entities[index];
-                var stableId = entityManager.GetComponentData<SpellStableId>(entity).Value;
-                if (stableId == 0) throw new InvalidOperationException("Buff 单位的稳定 ID 不能为 0。");
-
-                _units.Add(new BuffUnitRef { StableId = stableId, Entity = entity });
-            }
+            SpellStableIdIndex.CopyUnits(entityManager, _units);
 
             _units.Sort();
             // 排序后相邻比较即可发现重复，不依赖实体创建顺序。

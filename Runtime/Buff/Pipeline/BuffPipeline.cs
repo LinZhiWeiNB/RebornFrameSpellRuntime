@@ -20,6 +20,7 @@ namespace RebornFrame.Spell
         private readonly BuffEventConsumerSystemGroup _eventGroup;
         private readonly SystemHandle _lifecycleSystem;
         private readonly BuffPipelineSystemGroup _pipelineGroup;
+        private readonly SystemHandle _indexSync;
         private readonly SystemHandle _unhandledEffectSystem;
         private readonly World _world;
         private bool _disposed;
@@ -27,9 +28,13 @@ namespace RebornFrame.Spell
         private BuffPipeline(World world)
         {
             _world = world;
+            world.GetOrCreateSystem<SpellStableIdIndexSystem>();
             _pipelineGroup = world.GetOrCreateSystemManaged<BuffPipelineSystemGroup>();
             _dispatchGroup = world.GetOrCreateSystemManaged<BuffEffectDispatchSystemGroup>();
             _eventGroup = world.GetOrCreateSystemManaged<BuffEventConsumerSystemGroup>();
+            _indexSync = world.GetOrCreateSystem<SpellStableIdIndexSyncSystem>();
+            _eventGroup.AddSystemToUpdateList(_indexSync);
+            _eventGroup.SortSystems();
             _lifecycleSystem = world.GetOrCreateSystem<BuffLifecycleSystem>();
             _builtinEffectSystem = world.GetOrCreateSystem<BuffBuiltinEffectSystem>();
             _unhandledEffectSystem = world.GetOrCreateSystem<BuffUnhandledEffectSystem>();
@@ -58,6 +63,8 @@ namespace RebornFrame.Spell
             _disposed = true;
             BuffEffectDispatchRoutes.DisposeWorld(_world);
             if (!_world.IsCreated) return;
+
+            if (_indexSync != SystemHandle.Null) _world.DestroySystem(_indexSync);
 
             _world.DestroySystemManaged(_pipelineGroup);
             _world.DestroySystemManaged(_eventGroup);

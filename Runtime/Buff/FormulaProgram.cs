@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using FixedMathSharp;
 
 namespace RebornFrame.Spell
@@ -202,7 +203,10 @@ namespace RebornFrame.Spell
             if (!percent) mask |= 1;
 
             context.PrepareFormula(mask, program._tags, out var units);
-            if (!program.Evaluate(in context, in units, out var value)) return false;
+            var evalStart = Stopwatch.GetTimestamp();
+            var evaluated = program.Evaluate(in context, in units, out var value);
+            SpellDebug.FormulaEval += Stopwatch.GetTimestamp() - evalStart;
+            if (!evaluated) return false;
 
             if (percent)
             {
@@ -210,8 +214,16 @@ namespace RebornFrame.Spell
                 return true;
             }
 
-            if (units.HasTarget
-                && context.TryReadUnitAttribute(units.Target, attribute, out var snapshot))
+            AttributeSnapshot snapshot = default;
+            var hasSnapshot = false;
+            if (units.HasTarget)
+            {
+                var readStart = Stopwatch.GetTimestamp();
+                hasSnapshot = context.TryReadUnitAttribute(units.Target, attribute, out snapshot);
+                SpellDebug.AttributeRead += Stopwatch.GetTimestamp() - readStart;
+            }
+
+            if (hasSnapshot)
             {
                 if (snapshot.ValueKind == AttributeValueKind.Fixed64)
                 {
