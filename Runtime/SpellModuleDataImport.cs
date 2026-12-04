@@ -111,8 +111,7 @@ namespace RebornFrame.Spell
                 Activation = (SpellActivation)source.Activation,
                 DurationFrames = source.DurationFrames,
                 CooldownFrames = source.CooldownFrames,
-                Admission = (BuffTagQuery)source.Admission,
-                AdmissionTags = TagIds(source.AdmissionTags),
+                AdmissionCondition = source.AdmissionCondition ?? string.Empty,
                 Events = SpellEvents(source.Events),
                 PresentationTracks = PresentationTracks(source.PresentationTracks)
             };
@@ -137,8 +136,7 @@ namespace RebornFrame.Spell
                 Frame = source.Frame,
                 SignalId = new BuffSignalId(source.SignalId),
                 CooldownFrames = source.CooldownFrames,
-                Condition = (BuffTagQuery)source.Condition,
-                ConditionTags = TagIds(source.ConditionTags),
+                OwnerCondition = source.OwnerCondition ?? string.Empty,
                 Tags = TagIds(source.Tags),
                 Match = (TagMatch)source.Match,
                 IgnoreCastMask = source.IgnoreCastMask,
@@ -193,8 +191,7 @@ namespace RebornFrame.Spell
                 DurationScope = (BuffClockScope)source.DurationScope,
                 DurationIterator = new BuffIteratorId(source.DurationIterator),
                 DurationSteps = source.DurationSteps,
-                Requirement = (BuffTagQuery)source.Requirement,
-                RequiredTags = TagIds(source.RequiredTags),
+                RequirementCondition = source.RequirementCondition ?? string.Empty,
                 ImmunityTags = TagIds(source.ImmunityTags),
                 GrantedTags = TagIds(source.GrantedTags),
                 CreateEffects = Effects(source.CreateEffects),
@@ -294,8 +291,7 @@ namespace RebornFrame.Spell
                 {
                     SignalId = new BuffSignalId(trigger.SignalId),
                     Interval = trigger.Interval,
-                    Query = (BuffTagQuery)trigger.Query,
-                    Tags = TagIds(trigger.Tags),
+                    Condition = trigger.Condition ?? string.Empty,
                     Effects = Effects(trigger.Effects)
                 });
             }

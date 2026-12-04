@@ -21,13 +21,14 @@ message SpellData {
   int32 duration_frames = 3;
   // 被动必须为 0。
   int32 cooldown_frames = 4;
-  // BuffTagQuery：1 All，2 Any，3 NotAny。没有准入 Tag 时为 0。
-  int32 admission = 5;
-  repeated uint64 admission_tags = 6;
+  reserved 5, 6;
+  reserved "admission", "admission_tags";
   repeated SpellEventConfig events = 7;
   // trigger 为 0 表示没有结束事件。
   SpellEventConfig end_event = 8;
   repeated SpellPresentationTrack presentation_tracks = 9;
+  // 准入公式。空表示不筛选。结果大于 0 才允许开始。目标和来源都是准备施法的单位。
+  string admission_condition = 10;
 }
 
 // 一条表现轨道。参数字节由 type_id 对应的轨道包解析。
@@ -44,16 +45,15 @@ message SpellPresentationTrack {
   float duration_seconds = 6;
 }
 
-// 时间轴上的一条事件。触发后先看持有者条件，再按标签收集单位，条件通过后提交 Buff。
+// 时间轴上的一条事件。触发后先看持有者公式，再按标签收集单位，收集公式通过后提交 Buff。
 message SpellEventConfig {
   // SpellEventTrigger：1 OnStart，2 Frame，3 EveryFrames，4 Signal，5 OnEnd。
   int32 trigger = 1;
   int32 frame = 2;
   uint64 signal_id = 3;
   int32 cooldown_frames = 4;
-  int32 condition = 5;
-  repeated uint64 condition_tags = 6;
-  reserved 7, 9;
+  reserved 5, 6, 7, 9;
+  reserved "condition", "condition_tags";
   reserved "target_filter", "target_filter_tags", "pick", "pick_match", "pick_conditions";
   // 要收集的 Tag。单位命中其中任一 Tag 即进入条件检查。
   repeated uint64 tags = 8;
@@ -66,6 +66,8 @@ message SpellEventConfig {
   // 收集后的公式条件。空表示不筛选。结果大于 0 才保留目标。公式无法运行时视为假。
   string target_condition = 12;
   reserved "target_conditions";
+  // 持有者公式。空表示不筛选。结果大于 0 才开始收集。目标和来源都是施法者。
+  string owner_condition = 14;
 }
 
 // 自定义属性。单位拥有哪些属性写在 attribute_layout，数值由调用方另行写入。
@@ -107,8 +109,8 @@ message BuffDefinitionConfig {
   int32 duration_scope = 11;
   uint64 duration_iterator = 12;
   int32 duration_steps = 13;
-  int32 requirement = 14;
-  repeated uint64 required_tags = 15;
+  reserved 14, 15;
+  reserved "requirement", "required_tags";
   repeated uint64 immunity_tags = 16;
   repeated uint64 granted_tags = 17;
   repeated BuffEffectConfig create_effects = 18;
@@ -116,6 +118,8 @@ message BuffDefinitionConfig {
   repeated BuffEffectConfig remove_effects = 20;
   repeated BuffPeriodicTriggerConfig periodic_triggers = 21;
   repeated BuffSignalTriggerConfig signal_triggers = 22;
+  // 施加公式。空表示不筛选。结果大于 0 才创建。目标是被施加的单位，来源是给出效果的单位。
+  string requirement_condition = 23;
 }
 
 // Buff 上的一条效果。parameters 是该 effect_id 自己的 message 字节。
@@ -137,9 +141,11 @@ message BuffPeriodicTriggerConfig {
 message BuffSignalTriggerConfig {
   uint64 signal_id = 1;
   int32 interval = 2;
-  int32 query = 3;
-  repeated uint64 tags = 4;
+  reserved 3, 4;
+  reserved "query", "tags";
   repeated BuffEffectConfig effects = 5;
+  // 信号公式。空表示不筛选。结果大于 0 才触发。目标是收到信号的单位，来源是发出信号的单位。
+  string condition = 6;
 }
 
 // 登记属性修改器的参数。

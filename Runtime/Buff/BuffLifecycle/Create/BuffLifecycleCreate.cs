@@ -48,14 +48,12 @@ namespace RebornFrame.Spell
 
                 ref var definition = ref catalog.Value.Definitions[definitionIndex];
                 if (IsImmune(entityManager, entity, tags, catalog, in definition)
-                    || !TagsMatch(
+                    || !FormulaProgram.Passes(
+                        Conditions(entityManager, singleton),
+                        definition.RequirementCondition,
                         entityManager,
-                        entity,
-                        tags,
-                        catalog,
-                        definition.Requirement,
-                        definition.RequiredTagStart,
-                        definition.RequiredTagCount))
+                        request.TargetStableId,
+                        request.SourceStableId))
                 {
                     AddEvent(entityManager, entity, Rejected(request));
                     continue;

@@ -226,13 +226,13 @@ namespace RebornFrame.Spell
                 tags = TagCatalog.Build(_tags, Allocator.Persistent);
                 attributes = AttributeCatalog.Build(_attributes, Allocator.Persistent);
                 layout = AttributeCatalog.BuildLayout(attributes, _layout, Allocator.Persistent);
-                buffs = BuffCatalog.Build(_buffs, Allocator.Persistent, out var runtimeEffects);
+                buffs = BuffCatalog.Build(_buffs, Allocator.Persistent, out var runtimeEffects, out var buffConditions);
                 spells = SpellCatalog.Build(_spells, KnownBuffIds(), Allocator.Persistent, out var conditionPrograms);
 
                 var entityManager = world.EntityManager;
                 tagEntity = AttributeAccess.CreateTagCatalogSingleton(entityManager, tags);
                 attributeEntity = AttributeAccess.CreateCatalogSingleton(entityManager, attributes);
-                buffEntity = BuffAccess.CreateCatalogSingleton(entityManager, buffs, runtimeEffects);
+                buffEntity = BuffAccess.CreateCatalogSingleton(entityManager, buffs, runtimeEffects, buffConditions);
                 spellEntity = SpellAccess.CreateCatalogSingleton(entityManager, spells, conditionPrograms);
                 attributePipeline = AttributePipeline.Create(world);
                 buffPipeline = BuffPipeline.Create(world);

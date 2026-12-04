@@ -116,12 +116,6 @@ namespace RebornFrame.Spell
         /// <summary>事件成功提交 Buff 后的冷却帧数。0 表示没有冷却。</summary>
         public int CooldownFrames;
 
-        /// <summary>持有者条件的组合方式。没有条件 Tag 时为 None。</summary>
-        public BuffTagQuery Condition;
-
-        /// <summary>持有者条件 Tag。</summary>
-        public List<TagId> ConditionTags = new();
-
         /// <summary>
         ///     绝对帧或周期间隔。Frame 使用绝对帧，EveryFrames 使用间隔，其余触发必须为 0。
         /// </summary>
@@ -136,6 +130,11 @@ namespace RebornFrame.Spell
         ///     收集时是否跳过施法标记核对。0 核对这次施法 ID，1 不核对。
         /// </summary>
         public int IgnoreCastMask;
+
+        /// <summary>
+        ///     持有者公式。空公式不筛选。结果大于 0 才开始收集。目标和来源都是施法者。
+        /// </summary>
+        public string OwnerCondition = string.Empty;
 
         /// <summary>信号触发监听的信号。其余触发必须为 0。</summary>
         public BuffSignalId SignalId;
@@ -159,11 +158,10 @@ namespace RebornFrame.Spell
     /// </summary>
     public sealed class SpellDefinitionData
     {
-        /// <summary>准入条件的组合方式。没有准入 Tag 时为 None。</summary>
-        public BuffTagQuery Admission;
-
-        /// <summary>准入 Tag。主动法术看施法者，被动法术看被授予的单位。</summary>
-        public List<TagId> AdmissionTags = new();
+        /// <summary>
+        ///     准入公式。空公式不筛选。结果大于 0 才允许开始。目标和来源都是准备施法的单位。
+        /// </summary>
+        public string AdmissionCondition = string.Empty;
 
         /// <summary>主动或被动。</summary>
         public SpellActivation Activation;

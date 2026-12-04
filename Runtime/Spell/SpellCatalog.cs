@@ -20,14 +20,8 @@ namespace RebornFrame.Spell
         /// <summary>成功触发后的冷却帧数。</summary>
         public int CooldownFrames;
 
-        /// <summary>持有者条件组合。</summary>
-        public BuffTagQuery Condition;
-
-        /// <summary>持有者条件 Tag 起点。</summary>
-        public int ConditionStart;
-
-        /// <summary>持有者条件 Tag 数量。</summary>
-        public int ConditionCount;
+        /// <summary>持有者公式在程序表中的下标。-1 表示不筛选。</summary>
+        public int OwnerCondition;
 
         /// <summary>收集 Tag 的起点。</summary>
         public int TagStart;
@@ -66,14 +60,8 @@ namespace RebornFrame.Spell
         /// <summary>主动法术的准入冷却帧数。</summary>
         public int CooldownFrames;
 
-        /// <summary>准入条件组合。</summary>
-        public BuffTagQuery Admission;
-
-        /// <summary>准入 Tag 起点。</summary>
-        public int AdmissionStart;
-
-        /// <summary>准入 Tag 数量。</summary>
-        public int AdmissionCount;
+        /// <summary>准入公式在程序表中的下标。-1 表示不筛选。</summary>
+        public int AdmissionCondition;
 
         /// <summary>时间轴事件起点。</summary>
         public int EventStart;
@@ -290,7 +278,7 @@ namespace RebornFrame.Spell
                 && (definition.DurationFrames != 0 || definition.CooldownFrames != 0))
                 throw new ArgumentException($"被动法术 {definition.Id} 不能设置持续帧数或准入冷却。");
 
-            ValidateQuery(definition.Id, definition.Admission, definition.AdmissionTags, "准入");
+            ValidateFormula(definition.Id, definition.AdmissionCondition, "准入");
             if (definition.Events == null) throw new ArgumentException($"法术 {definition.Id} 的事件列表不能为 null。");
 
             for (var index = 0; index < definition.Events.Count; index++)
@@ -340,7 +328,7 @@ namespace RebornFrame.Spell
                 ValidateTrigger(definition, evt);
             }
 
-            ValidateQuery(definition.Id, evt.Condition, evt.ConditionTags, "条件");
+            ValidateFormula(definition.Id, evt.OwnerCondition, "持有者条件");
             ValidateCollection(definition.Id, evt);
             if (evt.Buffs == null) throw new ArgumentException($"法术 {definition.Id} 的 Buff 列表不能为 null。");
 
@@ -387,30 +375,6 @@ namespace RebornFrame.Spell
             }
         }
 
-        private static void ValidateQuery(
-            SpellId spell,
-            BuffTagQuery query,
-            List<TagId> tags,
-            string name)
-        {
-            if (tags == null) throw new ArgumentException($"法术 {spell} 的{name} Tag 列表不能为 null。");
-
-            if (tags.Count == 0)
-            {
-                if (query != BuffTagQuery.None)
-                    throw new ArgumentException($"法术 {spell} 的{name}没有 Tag 时组合方式必须为 None。");
-
-                return;
-            }
-
-            if (query != BuffTagQuery.All && query != BuffTagQuery.Any && query != BuffTagQuery.NotAny)
-                throw new ArgumentException($"法术 {spell} 的{name}组合方式无效。");
-
-            for (var index = 0; index < tags.Count; index++)
-                if (tags[index] == LibraryTags.None)
-                    throw new ArgumentException($"法术 {spell} 的{name}包含了无效 Tag。");
-        }
-
         private static void ValidateCollection(SpellId spell, SpellEventAuthoring evt)
         {
             if (evt.Match != TagMatch.None && !TagCatalog.IsHierarchy(evt.Match))
@@ -425,10 +389,15 @@ namespace RebornFrame.Spell
                 if (evt.Tags[index] == LibraryTags.None)
                     throw new ArgumentException($"法术 {spell} 的收集 Tag 无效。");
 
-            if (string.IsNullOrWhiteSpace(evt.TargetCondition)) return;
+            ValidateFormula(spell, evt.TargetCondition, "收集条件");
+        }
 
-            if (!FormulaProgram.TryCompile(evt.TargetCondition, out _, out var error))
-                throw new ArgumentException($"法术 {spell} 的收集条件无法编译：{error}");
+        private static void ValidateFormula(SpellId spell, string source, string name)
+        {
+            if (string.IsNullOrWhiteSpace(source)) return;
+
+            if (!FormulaProgram.TryCompile(source, out _, out var error))
+                throw new ArgumentException($"法术 {spell} 的{name}无法编译：{error}");
         }
 
         private static SpellDefinition Pack(
@@ -446,9 +415,7 @@ namespace RebornFrame.Spell
                 Activation = source.Activation,
                 DurationFrames = source.DurationFrames,
                 CooldownFrames = source.CooldownFrames,
-                Admission = source.Admission,
-                AdmissionStart = tags.Count,
-                AdmissionCount = AddTags(tags, source.AdmissionTags),
+                AdmissionCondition = CompileCondition(source.AdmissionCondition, conditions),
                 EventStart = events.Count,
                 EventCount = source.Events.Count,
                 TrackStart = tracks.Count,
@@ -500,9 +467,7 @@ namespace RebornFrame.Spell
                 Frame = source.Frame,
                 SignalId = source.SignalId,
                 CooldownFrames = source.CooldownFrames,
-                Condition = source.Condition,
-                ConditionStart = tags.Count,
-                ConditionCount = AddTags(tags, source.ConditionTags),
+                OwnerCondition = CompileCondition(source.OwnerCondition, conditions),
                 TagStart = tags.Count,
                 TagCount = AddTags(tags, source.Tags),
                 Match = NormalizeMatch(source),
@@ -546,8 +511,7 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (byte)definition.Activation);
             hash = Mix(hash, (uint)definition.DurationFrames);
             hash = Mix(hash, (uint)definition.CooldownFrames);
-            hash = Mix(hash, (byte)definition.Admission);
-            hash = HashTags(hash, definition.AdmissionTags);
+            hash = HashText(hash, definition.AdmissionCondition);
             for (var index = 0; index < definition.Events.Count; index++) hash = HashEvent(hash, definition.Events[index]);
 
             hash = Mix(hash, definition.EndEvent == null ? (byte)0 : (byte)1);
@@ -578,8 +542,7 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (uint)evt.Frame);
             hash = Mix(hash, evt.SignalId.Value);
             hash = Mix(hash, (uint)evt.CooldownFrames);
-            hash = Mix(hash, (byte)evt.Condition);
-            hash = HashTags(hash, evt.ConditionTags);
+            hash = HashText(hash, evt.OwnerCondition);
             hash = HashTags(hash, evt.Tags);
             hash = Mix(hash, (byte)NormalizeMatch(evt));
             hash = Mix(hash, (byte)evt.IgnoreCastMask);

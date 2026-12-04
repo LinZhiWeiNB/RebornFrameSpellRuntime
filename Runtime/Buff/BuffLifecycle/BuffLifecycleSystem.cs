@@ -109,7 +109,7 @@ namespace RebornFrame.Spell
             try
             {
                 DrainSignals(entityManager, singleton);
-                ProcessSignals(entityManager, singleton, catalog, tags);
+                ProcessSignals(entityManager, singleton, catalog);
             }
             finally
             {
@@ -142,7 +142,7 @@ namespace RebornFrame.Spell
             try
             {
                 DrainSignals(entityManager, singleton);
-                ProcessSignals(entityManager, singleton, catalog, tags);
+                ProcessSignals(entityManager, singleton, catalog);
             }
             finally
             {
@@ -181,7 +181,7 @@ namespace RebornFrame.Spell
             try
             {
                 DrainSignals(entityManager, singleton);
-                ProcessSignals(entityManager, singleton, catalog, tags);
+                ProcessSignals(entityManager, singleton, catalog);
             }
             finally
             {
@@ -602,60 +602,13 @@ namespace RebornFrame.Spell
             }
         }
 
-        /// <summary>按 All、Any 或 NotAny 判断单位 Tag。未设置的查询要求列出的 Tag 全部命中。</summary>
-        /// <returns>条件成立时为 true。</returns>
-        private static bool TagsMatch(
-            EntityManager entityManager,
-            Entity entity,
-            BlobAssetReference<TagCatalogBlob> tags,
-            BlobAssetReference<BuffCatalogBlob> catalog,
-            BuffTagQuery query,
-            int start,
-            int count)
+        private static FormulaProgram[] Conditions(EntityManager entityManager, Entity singleton)
         {
-            if (query == BuffTagQuery.Any)
-            {
-                // 任一列出的 Tag 命中即可。
-                for (var index = 0; index < count; index++)
-                    if (HasContribution(entityManager, entity, tags, catalog.Value.Tags[start + index]))
-                        return true;
+            if (!entityManager.HasComponent<BuffConditionPrograms>(singleton))
+                return Array.Empty<FormulaProgram>();
 
-                return false;
-            }
-
-            if (query == BuffTagQuery.NotAny)
-            {
-                // 列出的 Tag 一个都不能命中。
-                for (var index = 0; index < count; index++)
-                    if (HasContribution(entityManager, entity, tags, catalog.Value.Tags[start + index]))
-                        return false;
-
-                return true;
-            }
-
-            for (var index = 0; index < count; index++)
-                // All，以及未设置的查询：列出的 Tag 必须全部命中。
-                if (!HasContribution(entityManager, entity, tags, catalog.Value.Tags[start + index]))
-                    return false;
-
-            return true;
-        }
-
-        /// <summary>单位当前贡献是否覆盖查询 Tag，包含父级。</summary>
-        /// <returns>命中时为 true。</returns>
-        private static bool HasContribution(
-            EntityManager entityManager,
-            Entity entity,
-            BlobAssetReference<TagCatalogBlob> catalog,
-            TagId query)
-        {
-            var tags =
-                entityManager.GetBuffer<GameplayTagContribution>(entity);
-            for (var index = 0; index < tags.Length; index++)
-                if (TagCatalog.Covers(catalog, tags[index].Tag, query))
-                    return true;
-
-            return false;
+            return entityManager.GetComponentData<BuffConditionPrograms>(singleton).Items
+                   ?? Array.Empty<FormulaProgram>();
         }
 
         /// <summary>把事件记到单位上，供本 tick 末尾的消费者读取。</summary>

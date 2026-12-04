@@ -3,7 +3,7 @@ using Unity.Entities;
 
 namespace RebornFrame.Spell
 {
-    /// <summary>法术收集条件编译好的公式，下标写在事件上。</summary>
+    /// <summary>法术条件编译好的公式。准入、持有者和收集条件共用这张表。</summary>
     public sealed class SpellConditionPrograms : IComponentData
     {
         /// <summary>与目录构建时的公式表顺序一致。</summary>

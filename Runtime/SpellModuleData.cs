@@ -29,74 +29,76 @@ namespace RebornFrame.Spell {
             "ZxIiCgR0YWdzGAIgAygLMhQuVGFnRGVmaW5pdGlvbkNvbmZpZxIkCgVidWZm",
             "cxgDIAMoCzIVLkJ1ZmZEZWZpbml0aW9uQ29uZmlnEhoKBnNwZWxscxgEIAMo",
             "CzIKLlNwZWxsRGF0YRI1ChBhdHRyaWJ1dGVfbGF5b3V0GAUgAygLMhsuVW5p",
-            "dEF0dHJpYnV0ZURlZmF1bHRDb25maWcihwIKCVNwZWxsRGF0YRIKCgJpZBgB",
+            "dEF0dHJpYnV0ZURlZmF1bHRDb25maWcioAIKCVNwZWxsRGF0YRIKCgJpZBgB",
             "IAEoBBISCgphY3RpdmF0aW9uGAIgASgFEhcKD2R1cmF0aW9uX2ZyYW1lcxgD",
-            "IAEoBRIXCg9jb29sZG93bl9mcmFtZXMYBCABKAUSEQoJYWRtaXNzaW9uGAUg",
-            "ASgFEhYKDmFkbWlzc2lvbl90YWdzGAYgAygEEiEKBmV2ZW50cxgHIAMoCzIR",
-            "LlNwZWxsRXZlbnRDb25maWcSJAoJZW5kX2V2ZW50GAggASgLMhEuU3BlbGxF",
-            "dmVudENvbmZpZxI0ChNwcmVzZW50YXRpb25fdHJhY2tzGAkgAygLMhcuU3Bl",
-            "bGxQcmVzZW50YXRpb25UcmFjayKcAQoWU3BlbGxQcmVzZW50YXRpb25UcmFj",
-            "axIPCgd0eXBlX2lkGAEgASgEEhMKC3N0YXJ0X2ZyYW1lGAIgASgFEhcKD2R1",
-            "cmF0aW9uX2ZyYW1lcxgDIAEoBRISCgpwYXJhbWV0ZXJzGAQgASgMEhUKDXN0",
-            "YXJ0X3NlY29uZHMYBSABKAISGAoQZHVyYXRpb25fc2Vjb25kcxgGIAEoAiLc",
-            "AgoQU3BlbGxFdmVudENvbmZpZxIPCgd0cmlnZ2VyGAEgASgFEg0KBWZyYW1l",
-            "GAIgASgFEhEKCXNpZ25hbF9pZBgDIAEoBBIXCg9jb29sZG93bl9mcmFtZXMY",
-            "BCABKAUSEQoJY29uZGl0aW9uGAUgASgFEhYKDmNvbmRpdGlvbl90YWdzGAYg",
-            "AygEEgwKBHRhZ3MYCCADKAQSEAoIYnVmZl9pZHMYCiADKAQSDQoFbWF0Y2gY",
-            "CyABKAUSGAoQaWdub3JlX2Nhc3RfbWFzaxgNIAEoBRIYChB0YXJnZXRfY29u",
-            "ZGl0aW9uGAwgASgJSgQIBxAISgQICRAKUg10YXJnZXRfZmlsdGVyUhJ0YXJn",
-            "ZXRfZmlsdGVyX3RhZ3NSBHBpY2tSCnBpY2tfbWF0Y2hSD3BpY2tfY29uZGl0",
-            "aW9uc1IJY2FzdF9tYXNrUhF0YXJnZXRfY29uZGl0aW9ucyKDAQoZQXR0cmli",
-            "dXRlRGVmaW5pdGlvbkNvbmZpZxIKCgJpZBgBIAEoBBISCgp2YWx1ZV9raW5k",
-            "GAIgASgFEhAKCGJlaGF2aW9yGAMgASgFEhQKDG5vbl9uZWdhdGl2ZRgEIAEo",
-            "CBIeChZzY2FsZV9jdXJyZW50X3dpdGhfbWF4GAUgASgIIlMKGlVuaXRBdHRy",
-            "aWJ1dGVEZWZhdWx0Q29uZmlnEhQKDGF0dHJpYnV0ZV9pZBgBIAEoBBISCgp2",
-            "YWx1ZV9raW5kGAIgASgFEgsKA3JhdxgDIAEoAyI0ChNUYWdEZWZpbml0aW9u",
-            "Q29uZmlnEgoKAmlkGAEgASgEEhEKCXBhcmVudF9pZBgCIAEoBCL8BAoUQnVm",
-            "ZkRlZmluaXRpb25Db25maWcSCgoCaWQYASABKAQSFwoPZHVyYXRpb25fcG9s",
-            "aWN5GAIgASgFEhAKCGlkZW50aXR5GAMgASgFEhIKCm1heF9zdGFja3MYBCAB",
-            "KAUSEAoIb3ZlcmZsb3cYBSABKAUSFQoNZHVyYXRpb25fbW9kZRgGIAEoBRIW",
-            "Cg5yZWZyZXNoX3BvbGljeRgHIAEoBRIUCgxwZXJpb2RfcmVzZXQYCCABKAUS",
-            "FwoPZXhjbHVzaXZlX2dyb3VwGAkgASgEEhoKEmV4Y2x1c2l2ZV9wcmlvcml0",
-            "eRgKIAEoBRIWCg5kdXJhdGlvbl9zY29wZRgLIAEoBRIZChFkdXJhdGlvbl9p",
-            "dGVyYXRvchgMIAEoBBIWCg5kdXJhdGlvbl9zdGVwcxgNIAEoBRITCgtyZXF1",
-            "aXJlbWVudBgOIAEoBRIVCg1yZXF1aXJlZF90YWdzGA8gAygEEhUKDWltbXVu",
-            "aXR5X3RhZ3MYECADKAQSFAoMZ3JhbnRlZF90YWdzGBEgAygEEikKDmNyZWF0",
-            "ZV9lZmZlY3RzGBIgAygLMhEuQnVmZkVmZmVjdENvbmZpZxIpCg51cGRhdGVf",
-            "ZWZmZWN0cxgTIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcSKQoOcmVtb3ZlX2Vm",
-            "ZmVjdHMYFCADKAsyES5CdWZmRWZmZWN0Q29uZmlnEjUKEXBlcmlvZGljX3Ry",
-            "aWdnZXJzGBUgAygLMhouQnVmZlBlcmlvZGljVHJpZ2dlckNvbmZpZxIxCg9z",
-            "aWduYWxfdHJpZ2dlcnMYFiADKAsyGC5CdWZmU2lnbmFsVHJpZ2dlckNvbmZp",
-            "ZyJKChBCdWZmRWZmZWN0Q29uZmlnEhEKCWVmZmVjdF9pZBgBIAEoBBIPCgd2",
-            "ZXJzaW9uGAIgASgNEhIKCnBhcmFtZXRlcnMYAyABKAwidQoZQnVmZlBlcmlv",
-            "ZGljVHJpZ2dlckNvbmZpZxINCgVzY29wZRgBIAEoBRITCgtpdGVyYXRvcl9p",
-            "ZBgCIAEoBBIQCghpbnRlcnZhbBgDIAEoBRIiCgdlZmZlY3RzGAQgAygLMhEu",
-            "QnVmZkVmZmVjdENvbmZpZyJ/ChdCdWZmU2lnbmFsVHJpZ2dlckNvbmZpZxIR",
-            "CglzaWduYWxfaWQYASABKAQSEAoIaW50ZXJ2YWwYAiABKAUSDQoFcXVlcnkY",
-            "AyABKAUSDAoEdGFncxgEIAMoBBIiCgdlZmZlY3RzGAUgAygLMhEuQnVmZkVm",
-            "ZmVjdENvbmZpZyKjAQobQWRkTW9kaWZpZXJCdWZmRWZmZWN0Q29uZmlnEhEK",
-            "CWF0dHJpYnV0ZRgBIAEoBBIPCgdjaGFubmVsGAIgASgFEhEKCW9wZXJhdGlv",
-            "bhgDIAEoBRINCgVvcmRlchgEIAEoBRIZChFtb2RpZmllcl9sb2NhbF9pZBgF",
-            "IAEoBRISCgp2YWx1ZV9iaXRzGAYgASgDEg8KB2Zvcm11bGEYByABKAkiXQoj",
-            "UmVxdWVzdEN1cnJlbnRWYWx1ZUJ1ZmZFZmZlY3RDb25maWcSEQoJYXR0cmli",
-            "dXRlGAEgASgEEhIKCmRlbHRhX2JpdHMYAiABKAMSDwoHZm9ybXVsYRgDIAEo",
-            "CSInChhHcmFudFRhZ0J1ZmZFZmZlY3RDb25maWcSCwoDdGFnGAEgASgEIigK",
-            "GVJlbW92ZVRhZ0J1ZmZFZmZlY3RDb25maWcSCwoDdGFnGAEgASgEQhSqAhFS",
-            "ZWJvcm5GcmFtZS5TcGVsbGIGcHJvdG8z"));
+            "IAEoBRIXCg9jb29sZG93bl9mcmFtZXMYBCABKAUSIQoGZXZlbnRzGAcgAygL",
+            "MhEuU3BlbGxFdmVudENvbmZpZxIkCgllbmRfZXZlbnQYCCABKAsyES5TcGVs",
+            "bEV2ZW50Q29uZmlnEjQKE3ByZXNlbnRhdGlvbl90cmFja3MYCSADKAsyFy5T",
+            "cGVsbFByZXNlbnRhdGlvblRyYWNrEhsKE2FkbWlzc2lvbl9jb25kaXRpb24Y",
+            "CiABKAlKBAgFEAZKBAgGEAdSCWFkbWlzc2lvblIOYWRtaXNzaW9uX3RhZ3Mi",
+            "nAEKFlNwZWxsUHJlc2VudGF0aW9uVHJhY2sSDwoHdHlwZV9pZBgBIAEoBBIT",
+            "CgtzdGFydF9mcmFtZRgCIAEoBRIXCg9kdXJhdGlvbl9mcmFtZXMYAyABKAUS",
+            "EgoKcGFyYW1ldGVycxgEIAEoDBIVCg1zdGFydF9zZWNvbmRzGAUgASgCEhgK",
+            "EGR1cmF0aW9uX3NlY29uZHMYBiABKAIi8QIKEFNwZWxsRXZlbnRDb25maWcS",
+            "DwoHdHJpZ2dlchgBIAEoBRINCgVmcmFtZRgCIAEoBRIRCglzaWduYWxfaWQY",
+            "AyABKAQSFwoPY29vbGRvd25fZnJhbWVzGAQgASgFEgwKBHRhZ3MYCCADKAQS",
+            "EAoIYnVmZl9pZHMYCiADKAQSDQoFbWF0Y2gYCyABKAUSGAoQaWdub3JlX2Nh",
+            "c3RfbWFzaxgNIAEoBRIYChB0YXJnZXRfY29uZGl0aW9uGAwgASgJEhcKD293",
+            "bmVyX2NvbmRpdGlvbhgOIAEoCUoECAUQBkoECAYQB0oECAcQCEoECAkQClIJ",
+            "Y29uZGl0aW9uUg5jb25kaXRpb25fdGFnc1INdGFyZ2V0X2ZpbHRlclISdGFy",
+            "Z2V0X2ZpbHRlcl90YWdzUgRwaWNrUgpwaWNrX21hdGNoUg9waWNrX2NvbmRp",
+            "dGlvbnNSCWNhc3RfbWFza1IRdGFyZ2V0X2NvbmRpdGlvbnMigwEKGUF0dHJp",
+            "YnV0ZURlZmluaXRpb25Db25maWcSCgoCaWQYASABKAQSEgoKdmFsdWVfa2lu",
+            "ZBgCIAEoBRIQCghiZWhhdmlvchgDIAEoBRIUCgxub25fbmVnYXRpdmUYBCAB",
+            "KAgSHgoWc2NhbGVfY3VycmVudF93aXRoX21heBgFIAEoCCJTChpVbml0QXR0",
+            "cmlidXRlRGVmYXVsdENvbmZpZxIUCgxhdHRyaWJ1dGVfaWQYASABKAQSEgoK",
+            "dmFsdWVfa2luZBgCIAEoBRILCgNyYXcYAyABKAMiNAoTVGFnRGVmaW5pdGlv",
+            "bkNvbmZpZxIKCgJpZBgBIAEoBBIRCglwYXJlbnRfaWQYAiABKAQilwUKFEJ1",
+            "ZmZEZWZpbml0aW9uQ29uZmlnEgoKAmlkGAEgASgEEhcKD2R1cmF0aW9uX3Bv",
+            "bGljeRgCIAEoBRIQCghpZGVudGl0eRgDIAEoBRISCgptYXhfc3RhY2tzGAQg",
+            "ASgFEhAKCG92ZXJmbG93GAUgASgFEhUKDWR1cmF0aW9uX21vZGUYBiABKAUS",
+            "FgoOcmVmcmVzaF9wb2xpY3kYByABKAUSFAoMcGVyaW9kX3Jlc2V0GAggASgF",
+            "EhcKD2V4Y2x1c2l2ZV9ncm91cBgJIAEoBBIaChJleGNsdXNpdmVfcHJpb3Jp",
+            "dHkYCiABKAUSFgoOZHVyYXRpb25fc2NvcGUYCyABKAUSGQoRZHVyYXRpb25f",
+            "aXRlcmF0b3IYDCABKAQSFgoOZHVyYXRpb25fc3RlcHMYDSABKAUSFQoNaW1t",
+            "dW5pdHlfdGFncxgQIAMoBBIUCgxncmFudGVkX3RhZ3MYESADKAQSKQoOY3Jl",
+            "YXRlX2VmZmVjdHMYEiADKAsyES5CdWZmRWZmZWN0Q29uZmlnEikKDnVwZGF0",
+            "ZV9lZmZlY3RzGBMgAygLMhEuQnVmZkVmZmVjdENvbmZpZxIpCg5yZW1vdmVf",
+            "ZWZmZWN0cxgUIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcSNQoRcGVyaW9kaWNf",
+            "dHJpZ2dlcnMYFSADKAsyGi5CdWZmUGVyaW9kaWNUcmlnZ2VyQ29uZmlnEjEK",
+            "D3NpZ25hbF90cmlnZ2VycxgWIAMoCzIYLkJ1ZmZTaWduYWxUcmlnZ2VyQ29u",
+            "ZmlnEh0KFXJlcXVpcmVtZW50X2NvbmRpdGlvbhgXIAEoCUoECA4QD0oECA8Q",
+            "EFILcmVxdWlyZW1lbnRSDXJlcXVpcmVkX3RhZ3MiSgoQQnVmZkVmZmVjdENv",
+            "bmZpZxIRCgllZmZlY3RfaWQYASABKAQSDwoHdmVyc2lvbhgCIAEoDRISCgpw",
+            "YXJhbWV0ZXJzGAMgASgMInUKGUJ1ZmZQZXJpb2RpY1RyaWdnZXJDb25maWcS",
+            "DQoFc2NvcGUYASABKAUSEwoLaXRlcmF0b3JfaWQYAiABKAQSEAoIaW50ZXJ2",
+            "YWwYAyABKAUSIgoHZWZmZWN0cxgEIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWci",
+            "jgEKF0J1ZmZTaWduYWxUcmlnZ2VyQ29uZmlnEhEKCXNpZ25hbF9pZBgBIAEo",
+            "BBIQCghpbnRlcnZhbBgCIAEoBRIiCgdlZmZlY3RzGAUgAygLMhEuQnVmZkVm",
+            "ZmVjdENvbmZpZxIRCgljb25kaXRpb24YBiABKAlKBAgDEARKBAgEEAVSBXF1",
+            "ZXJ5UgR0YWdzIqMBChtBZGRNb2RpZmllckJ1ZmZFZmZlY3RDb25maWcSEQoJ",
+            "YXR0cmlidXRlGAEgASgEEg8KB2NoYW5uZWwYAiABKAUSEQoJb3BlcmF0aW9u",
+            "GAMgASgFEg0KBW9yZGVyGAQgASgFEhkKEW1vZGlmaWVyX2xvY2FsX2lkGAUg",
+            "ASgFEhIKCnZhbHVlX2JpdHMYBiABKAMSDwoHZm9ybXVsYRgHIAEoCSJdCiNS",
+            "ZXF1ZXN0Q3VycmVudFZhbHVlQnVmZkVmZmVjdENvbmZpZxIRCglhdHRyaWJ1",
+            "dGUYASABKAQSEgoKZGVsdGFfYml0cxgCIAEoAxIPCgdmb3JtdWxhGAMgASgJ",
+            "IicKGEdyYW50VGFnQnVmZkVmZmVjdENvbmZpZxILCgN0YWcYASABKAQiKAoZ",
+            "UmVtb3ZlVGFnQnVmZkVmZmVjdENvbmZpZxILCgN0YWcYASABKARCFKoCEVJl",
+            "Ym9ybkZyYW1lLlNwZWxsYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellModuleData), global::RebornFrame.Spell.SpellModuleData.Parser, new[]{ "Attributes", "Tags", "Buffs", "Spells", "AttributeLayout" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellData), global::RebornFrame.Spell.SpellData.Parser, new[]{ "Id", "Activation", "DurationFrames", "CooldownFrames", "Admission", "AdmissionTags", "Events", "EndEvent", "PresentationTracks" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellData), global::RebornFrame.Spell.SpellData.Parser, new[]{ "Id", "Activation", "DurationFrames", "CooldownFrames", "Events", "EndEvent", "PresentationTracks", "AdmissionCondition" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellPresentationTrack), global::RebornFrame.Spell.SpellPresentationTrack.Parser, new[]{ "TypeId", "StartFrame", "DurationFrames", "Parameters", "StartSeconds", "DurationSeconds" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellEventConfig), global::RebornFrame.Spell.SpellEventConfig.Parser, new[]{ "Trigger", "Frame", "SignalId", "CooldownFrames", "Condition", "ConditionTags", "Tags", "BuffIds", "Match", "IgnoreCastMask", "TargetCondition" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellEventConfig), global::RebornFrame.Spell.SpellEventConfig.Parser, new[]{ "Trigger", "Frame", "SignalId", "CooldownFrames", "Tags", "BuffIds", "Match", "IgnoreCastMask", "TargetCondition", "OwnerCondition" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AttributeDefinitionConfig), global::RebornFrame.Spell.AttributeDefinitionConfig.Parser, new[]{ "Id", "ValueKind", "Behavior", "NonNegative", "ScaleCurrentWithMax" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.UnitAttributeDefaultConfig), global::RebornFrame.Spell.UnitAttributeDefaultConfig.Parser, new[]{ "AttributeId", "ValueKind", "Raw" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.TagDefinitionConfig), global::RebornFrame.Spell.TagDefinitionConfig.Parser, new[]{ "Id", "ParentId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffDefinitionConfig), global::RebornFrame.Spell.BuffDefinitionConfig.Parser, new[]{ "Id", "DurationPolicy", "Identity", "MaxStacks", "Overflow", "DurationMode", "RefreshPolicy", "PeriodReset", "ExclusiveGroup", "ExclusivePriority", "DurationScope", "DurationIterator", "DurationSteps", "Requirement", "RequiredTags", "ImmunityTags", "GrantedTags", "CreateEffects", "UpdateEffects", "RemoveEffects", "PeriodicTriggers", "SignalTriggers" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffDefinitionConfig), global::RebornFrame.Spell.BuffDefinitionConfig.Parser, new[]{ "Id", "DurationPolicy", "Identity", "MaxStacks", "Overflow", "DurationMode", "RefreshPolicy", "PeriodReset", "ExclusiveGroup", "ExclusivePriority", "DurationScope", "DurationIterator", "DurationSteps", "ImmunityTags", "GrantedTags", "CreateEffects", "UpdateEffects", "RemoveEffects", "PeriodicTriggers", "SignalTriggers", "RequirementCondition" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffEffectConfig), global::RebornFrame.Spell.BuffEffectConfig.Parser, new[]{ "EffectId", "Version", "Parameters" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffPeriodicTriggerConfig), global::RebornFrame.Spell.BuffPeriodicTriggerConfig.Parser, new[]{ "Scope", "IteratorId", "Interval", "Effects" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffSignalTriggerConfig), global::RebornFrame.Spell.BuffSignalTriggerConfig.Parser, new[]{ "SignalId", "Interval", "Query", "Tags", "Effects" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.BuffSignalTriggerConfig), global::RebornFrame.Spell.BuffSignalTriggerConfig.Parser, new[]{ "SignalId", "Interval", "Effects", "Condition" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AddModifierBuffEffectConfig), global::RebornFrame.Spell.AddModifierBuffEffectConfig.Parser, new[]{ "Attribute", "Channel", "Operation", "Order", "ModifierLocalId", "ValueBits", "Formula" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig), global::RebornFrame.Spell.RequestCurrentValueBuffEffectConfig.Parser, new[]{ "Attribute", "DeltaBits", "Formula" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.GrantTagBuffEffectConfig), global::RebornFrame.Spell.GrantTagBuffEffectConfig.Parser, new[]{ "Tag" }, null, null, null, null),
@@ -436,11 +438,10 @@ namespace RebornFrame.Spell {
       activation_ = other.activation_;
       durationFrames_ = other.durationFrames_;
       cooldownFrames_ = other.cooldownFrames_;
-      admission_ = other.admission_;
-      admissionTags_ = other.admissionTags_.Clone();
       events_ = other.events_.Clone();
       endEvent_ = other.endEvent_ != null ? other.endEvent_.Clone() : null;
       presentationTracks_ = other.presentationTracks_.Clone();
+      admissionCondition_ = other.admissionCondition_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -507,32 +508,6 @@ namespace RebornFrame.Spell {
       }
     }
 
-    /// <summary>Field number for the "admission" field.</summary>
-    public const int AdmissionFieldNumber = 5;
-    private int admission_;
-    /// <summary>
-    /// BuffTagQuery：1 All，2 Any，3 NotAny。没有准入 Tag 时为 0。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Admission {
-      get { return admission_; }
-      set {
-        admission_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "admission_tags" field.</summary>
-    public const int AdmissionTagsFieldNumber = 6;
-    private static readonly pb::FieldCodec<ulong> _repeated_admissionTags_codec
-        = pb::FieldCodec.ForUInt64(50);
-    private readonly pbc::RepeatedField<ulong> admissionTags_ = new pbc::RepeatedField<ulong>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<ulong> AdmissionTags {
-      get { return admissionTags_; }
-    }
-
     /// <summary>Field number for the "events" field.</summary>
     public const int EventsFieldNumber = 7;
     private static readonly pb::FieldCodec<global::RebornFrame.Spell.SpellEventConfig> _repeated_events_codec
@@ -570,6 +545,21 @@ namespace RebornFrame.Spell {
       get { return presentationTracks_; }
     }
 
+    /// <summary>Field number for the "admission_condition" field.</summary>
+    public const int AdmissionConditionFieldNumber = 10;
+    private string admissionCondition_ = "";
+    /// <summary>
+    /// 准入公式。空表示不筛选。结果大于 0 才允许开始。目标和来源都是准备施法的单位。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string AdmissionCondition {
+      get { return admissionCondition_; }
+      set {
+        admissionCondition_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -589,11 +579,10 @@ namespace RebornFrame.Spell {
       if (Activation != other.Activation) return false;
       if (DurationFrames != other.DurationFrames) return false;
       if (CooldownFrames != other.CooldownFrames) return false;
-      if (Admission != other.Admission) return false;
-      if(!admissionTags_.Equals(other.admissionTags_)) return false;
       if(!events_.Equals(other.events_)) return false;
       if (!object.Equals(EndEvent, other.EndEvent)) return false;
       if(!presentationTracks_.Equals(other.presentationTracks_)) return false;
+      if (AdmissionCondition != other.AdmissionCondition) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -605,11 +594,10 @@ namespace RebornFrame.Spell {
       if (Activation != 0) hash ^= Activation.GetHashCode();
       if (DurationFrames != 0) hash ^= DurationFrames.GetHashCode();
       if (CooldownFrames != 0) hash ^= CooldownFrames.GetHashCode();
-      if (Admission != 0) hash ^= Admission.GetHashCode();
-      hash ^= admissionTags_.GetHashCode();
       hash ^= events_.GetHashCode();
       if (endEvent_ != null) hash ^= EndEvent.GetHashCode();
       hash ^= presentationTracks_.GetHashCode();
+      if (AdmissionCondition.Length != 0) hash ^= AdmissionCondition.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -644,17 +632,16 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteInt32(CooldownFrames);
       }
-      if (Admission != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(Admission);
-      }
-      admissionTags_.WriteTo(output, _repeated_admissionTags_codec);
       events_.WriteTo(output, _repeated_events_codec);
       if (endEvent_ != null) {
         output.WriteRawTag(66);
         output.WriteMessage(EndEvent);
       }
       presentationTracks_.WriteTo(output, _repeated_presentationTracks_codec);
+      if (AdmissionCondition.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(AdmissionCondition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -681,17 +668,16 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteInt32(CooldownFrames);
       }
-      if (Admission != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(Admission);
-      }
-      admissionTags_.WriteTo(ref output, _repeated_admissionTags_codec);
       events_.WriteTo(ref output, _repeated_events_codec);
       if (endEvent_ != null) {
         output.WriteRawTag(66);
         output.WriteMessage(EndEvent);
       }
       presentationTracks_.WriteTo(ref output, _repeated_presentationTracks_codec);
+      if (AdmissionCondition.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(AdmissionCondition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -714,15 +700,14 @@ namespace RebornFrame.Spell {
       if (CooldownFrames != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(CooldownFrames);
       }
-      if (Admission != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Admission);
-      }
-      size += admissionTags_.CalculateSize(_repeated_admissionTags_codec);
       size += events_.CalculateSize(_repeated_events_codec);
       if (endEvent_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(EndEvent);
       }
       size += presentationTracks_.CalculateSize(_repeated_presentationTracks_codec);
+      if (AdmissionCondition.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(AdmissionCondition);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -747,10 +732,6 @@ namespace RebornFrame.Spell {
       if (other.CooldownFrames != 0) {
         CooldownFrames = other.CooldownFrames;
       }
-      if (other.Admission != 0) {
-        Admission = other.Admission;
-      }
-      admissionTags_.Add(other.admissionTags_);
       events_.Add(other.events_);
       if (other.endEvent_ != null) {
         if (endEvent_ == null) {
@@ -759,6 +740,9 @@ namespace RebornFrame.Spell {
         EndEvent.MergeFrom(other.EndEvent);
       }
       presentationTracks_.Add(other.presentationTracks_);
+      if (other.AdmissionCondition.Length != 0) {
+        AdmissionCondition = other.AdmissionCondition;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -790,15 +774,6 @@ namespace RebornFrame.Spell {
             CooldownFrames = input.ReadInt32();
             break;
           }
-          case 40: {
-            Admission = input.ReadInt32();
-            break;
-          }
-          case 50:
-          case 48: {
-            admissionTags_.AddEntriesFrom(input, _repeated_admissionTags_codec);
-            break;
-          }
           case 58: {
             events_.AddEntriesFrom(input, _repeated_events_codec);
             break;
@@ -812,6 +787,10 @@ namespace RebornFrame.Spell {
           }
           case 74: {
             presentationTracks_.AddEntriesFrom(input, _repeated_presentationTracks_codec);
+            break;
+          }
+          case 82: {
+            AdmissionCondition = input.ReadString();
             break;
           }
         }
@@ -845,15 +824,6 @@ namespace RebornFrame.Spell {
             CooldownFrames = input.ReadInt32();
             break;
           }
-          case 40: {
-            Admission = input.ReadInt32();
-            break;
-          }
-          case 50:
-          case 48: {
-            admissionTags_.AddEntriesFrom(ref input, _repeated_admissionTags_codec);
-            break;
-          }
           case 58: {
             events_.AddEntriesFrom(ref input, _repeated_events_codec);
             break;
@@ -867,6 +837,10 @@ namespace RebornFrame.Spell {
           }
           case 74: {
             presentationTracks_.AddEntriesFrom(ref input, _repeated_presentationTracks_codec);
+            break;
+          }
+          case 82: {
+            AdmissionCondition = input.ReadString();
             break;
           }
         }
@@ -1264,7 +1238,7 @@ namespace RebornFrame.Spell {
   }
 
   /// <summary>
-  /// 时间轴上的一条事件。触发后先看持有者条件，再按标签收集单位，条件通过后提交 Buff。
+  /// 时间轴上的一条事件。触发后先看持有者公式，再按标签收集单位，收集公式通过后提交 Buff。
   /// </summary>
   public sealed partial class SpellEventConfig : pb::IMessage<SpellEventConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1304,13 +1278,12 @@ namespace RebornFrame.Spell {
       frame_ = other.frame_;
       signalId_ = other.signalId_;
       cooldownFrames_ = other.cooldownFrames_;
-      condition_ = other.condition_;
-      conditionTags_ = other.conditionTags_.Clone();
       tags_ = other.tags_.Clone();
       buffIds_ = other.buffIds_.Clone();
       match_ = other.match_;
       ignoreCastMask_ = other.ignoreCastMask_;
       targetCondition_ = other.targetCondition_;
+      ownerCondition_ = other.ownerCondition_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1369,29 +1342,6 @@ namespace RebornFrame.Spell {
       set {
         cooldownFrames_ = value;
       }
-    }
-
-    /// <summary>Field number for the "condition" field.</summary>
-    public const int ConditionFieldNumber = 5;
-    private int condition_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Condition {
-      get { return condition_; }
-      set {
-        condition_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "condition_tags" field.</summary>
-    public const int ConditionTagsFieldNumber = 6;
-    private static readonly pb::FieldCodec<ulong> _repeated_conditionTags_codec
-        = pb::FieldCodec.ForUInt64(50);
-    private readonly pbc::RepeatedField<ulong> conditionTags_ = new pbc::RepeatedField<ulong>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<ulong> ConditionTags {
-      get { return conditionTags_; }
     }
 
     /// <summary>Field number for the "tags" field.</summary>
@@ -1464,6 +1414,21 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "owner_condition" field.</summary>
+    public const int OwnerConditionFieldNumber = 14;
+    private string ownerCondition_ = "";
+    /// <summary>
+    /// 持有者公式。空表示不筛选。结果大于 0 才开始收集。目标和来源都是施法者。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OwnerCondition {
+      get { return ownerCondition_; }
+      set {
+        ownerCondition_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1483,13 +1448,12 @@ namespace RebornFrame.Spell {
       if (Frame != other.Frame) return false;
       if (SignalId != other.SignalId) return false;
       if (CooldownFrames != other.CooldownFrames) return false;
-      if (Condition != other.Condition) return false;
-      if(!conditionTags_.Equals(other.conditionTags_)) return false;
       if(!tags_.Equals(other.tags_)) return false;
       if(!buffIds_.Equals(other.buffIds_)) return false;
       if (Match != other.Match) return false;
       if (IgnoreCastMask != other.IgnoreCastMask) return false;
       if (TargetCondition != other.TargetCondition) return false;
+      if (OwnerCondition != other.OwnerCondition) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1501,13 +1465,12 @@ namespace RebornFrame.Spell {
       if (Frame != 0) hash ^= Frame.GetHashCode();
       if (SignalId != 0UL) hash ^= SignalId.GetHashCode();
       if (CooldownFrames != 0) hash ^= CooldownFrames.GetHashCode();
-      if (Condition != 0) hash ^= Condition.GetHashCode();
-      hash ^= conditionTags_.GetHashCode();
       hash ^= tags_.GetHashCode();
       hash ^= buffIds_.GetHashCode();
       if (Match != 0) hash ^= Match.GetHashCode();
       if (IgnoreCastMask != 0) hash ^= IgnoreCastMask.GetHashCode();
       if (TargetCondition.Length != 0) hash ^= TargetCondition.GetHashCode();
+      if (OwnerCondition.Length != 0) hash ^= OwnerCondition.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1542,11 +1505,6 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteInt32(CooldownFrames);
       }
-      if (Condition != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(Condition);
-      }
-      conditionTags_.WriteTo(output, _repeated_conditionTags_codec);
       tags_.WriteTo(output, _repeated_tags_codec);
       buffIds_.WriteTo(output, _repeated_buffIds_codec);
       if (Match != 0) {
@@ -1560,6 +1518,10 @@ namespace RebornFrame.Spell {
       if (IgnoreCastMask != 0) {
         output.WriteRawTag(104);
         output.WriteInt32(IgnoreCastMask);
+      }
+      if (OwnerCondition.Length != 0) {
+        output.WriteRawTag(114);
+        output.WriteString(OwnerCondition);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -1587,11 +1549,6 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteInt32(CooldownFrames);
       }
-      if (Condition != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(Condition);
-      }
-      conditionTags_.WriteTo(ref output, _repeated_conditionTags_codec);
       tags_.WriteTo(ref output, _repeated_tags_codec);
       buffIds_.WriteTo(ref output, _repeated_buffIds_codec);
       if (Match != 0) {
@@ -1605,6 +1562,10 @@ namespace RebornFrame.Spell {
       if (IgnoreCastMask != 0) {
         output.WriteRawTag(104);
         output.WriteInt32(IgnoreCastMask);
+      }
+      if (OwnerCondition.Length != 0) {
+        output.WriteRawTag(114);
+        output.WriteString(OwnerCondition);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -1628,10 +1589,6 @@ namespace RebornFrame.Spell {
       if (CooldownFrames != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(CooldownFrames);
       }
-      if (Condition != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Condition);
-      }
-      size += conditionTags_.CalculateSize(_repeated_conditionTags_codec);
       size += tags_.CalculateSize(_repeated_tags_codec);
       size += buffIds_.CalculateSize(_repeated_buffIds_codec);
       if (Match != 0) {
@@ -1642,6 +1599,9 @@ namespace RebornFrame.Spell {
       }
       if (TargetCondition.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetCondition);
+      }
+      if (OwnerCondition.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OwnerCondition);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1667,10 +1627,6 @@ namespace RebornFrame.Spell {
       if (other.CooldownFrames != 0) {
         CooldownFrames = other.CooldownFrames;
       }
-      if (other.Condition != 0) {
-        Condition = other.Condition;
-      }
-      conditionTags_.Add(other.conditionTags_);
       tags_.Add(other.tags_);
       buffIds_.Add(other.buffIds_);
       if (other.Match != 0) {
@@ -1681,6 +1637,9 @@ namespace RebornFrame.Spell {
       }
       if (other.TargetCondition.Length != 0) {
         TargetCondition = other.TargetCondition;
+      }
+      if (other.OwnerCondition.Length != 0) {
+        OwnerCondition = other.OwnerCondition;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1713,15 +1672,6 @@ namespace RebornFrame.Spell {
             CooldownFrames = input.ReadInt32();
             break;
           }
-          case 40: {
-            Condition = input.ReadInt32();
-            break;
-          }
-          case 50:
-          case 48: {
-            conditionTags_.AddEntriesFrom(input, _repeated_conditionTags_codec);
-            break;
-          }
           case 66:
           case 64: {
             tags_.AddEntriesFrom(input, _repeated_tags_codec);
@@ -1742,6 +1692,10 @@ namespace RebornFrame.Spell {
           }
           case 104: {
             IgnoreCastMask = input.ReadInt32();
+            break;
+          }
+          case 114: {
+            OwnerCondition = input.ReadString();
             break;
           }
         }
@@ -1775,15 +1729,6 @@ namespace RebornFrame.Spell {
             CooldownFrames = input.ReadInt32();
             break;
           }
-          case 40: {
-            Condition = input.ReadInt32();
-            break;
-          }
-          case 50:
-          case 48: {
-            conditionTags_.AddEntriesFrom(ref input, _repeated_conditionTags_codec);
-            break;
-          }
           case 66:
           case 64: {
             tags_.AddEntriesFrom(ref input, _repeated_tags_codec);
@@ -1804,6 +1749,10 @@ namespace RebornFrame.Spell {
           }
           case 104: {
             IgnoreCastMask = input.ReadInt32();
+            break;
+          }
+          case 114: {
+            OwnerCondition = input.ReadString();
             break;
           }
         }
@@ -2704,8 +2653,6 @@ namespace RebornFrame.Spell {
       durationScope_ = other.durationScope_;
       durationIterator_ = other.durationIterator_;
       durationSteps_ = other.durationSteps_;
-      requirement_ = other.requirement_;
-      requiredTags_ = other.requiredTags_.Clone();
       immunityTags_ = other.immunityTags_.Clone();
       grantedTags_ = other.grantedTags_.Clone();
       createEffects_ = other.createEffects_.Clone();
@@ -2713,6 +2660,7 @@ namespace RebornFrame.Spell {
       removeEffects_ = other.removeEffects_.Clone();
       periodicTriggers_ = other.periodicTriggers_.Clone();
       signalTriggers_ = other.signalTriggers_.Clone();
+      requirementCondition_ = other.requirementCondition_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2878,29 +2826,6 @@ namespace RebornFrame.Spell {
       }
     }
 
-    /// <summary>Field number for the "requirement" field.</summary>
-    public const int RequirementFieldNumber = 14;
-    private int requirement_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Requirement {
-      get { return requirement_; }
-      set {
-        requirement_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "required_tags" field.</summary>
-    public const int RequiredTagsFieldNumber = 15;
-    private static readonly pb::FieldCodec<ulong> _repeated_requiredTags_codec
-        = pb::FieldCodec.ForUInt64(122);
-    private readonly pbc::RepeatedField<ulong> requiredTags_ = new pbc::RepeatedField<ulong>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<ulong> RequiredTags {
-      get { return requiredTags_; }
-    }
-
     /// <summary>Field number for the "immunity_tags" field.</summary>
     public const int ImmunityTagsFieldNumber = 16;
     private static readonly pb::FieldCodec<ulong> _repeated_immunityTags_codec
@@ -2978,6 +2903,21 @@ namespace RebornFrame.Spell {
       get { return signalTriggers_; }
     }
 
+    /// <summary>Field number for the "requirement_condition" field.</summary>
+    public const int RequirementConditionFieldNumber = 23;
+    private string requirementCondition_ = "";
+    /// <summary>
+    /// 施加公式。空表示不筛选。结果大于 0 才创建。目标是被施加的单位，来源是给出效果的单位。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RequirementCondition {
+      get { return requirementCondition_; }
+      set {
+        requirementCondition_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3006,8 +2946,6 @@ namespace RebornFrame.Spell {
       if (DurationScope != other.DurationScope) return false;
       if (DurationIterator != other.DurationIterator) return false;
       if (DurationSteps != other.DurationSteps) return false;
-      if (Requirement != other.Requirement) return false;
-      if(!requiredTags_.Equals(other.requiredTags_)) return false;
       if(!immunityTags_.Equals(other.immunityTags_)) return false;
       if(!grantedTags_.Equals(other.grantedTags_)) return false;
       if(!createEffects_.Equals(other.createEffects_)) return false;
@@ -3015,6 +2953,7 @@ namespace RebornFrame.Spell {
       if(!removeEffects_.Equals(other.removeEffects_)) return false;
       if(!periodicTriggers_.Equals(other.periodicTriggers_)) return false;
       if(!signalTriggers_.Equals(other.signalTriggers_)) return false;
+      if (RequirementCondition != other.RequirementCondition) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3035,8 +2974,6 @@ namespace RebornFrame.Spell {
       if (DurationScope != 0) hash ^= DurationScope.GetHashCode();
       if (DurationIterator != 0UL) hash ^= DurationIterator.GetHashCode();
       if (DurationSteps != 0) hash ^= DurationSteps.GetHashCode();
-      if (Requirement != 0) hash ^= Requirement.GetHashCode();
-      hash ^= requiredTags_.GetHashCode();
       hash ^= immunityTags_.GetHashCode();
       hash ^= grantedTags_.GetHashCode();
       hash ^= createEffects_.GetHashCode();
@@ -3044,6 +2981,7 @@ namespace RebornFrame.Spell {
       hash ^= removeEffects_.GetHashCode();
       hash ^= periodicTriggers_.GetHashCode();
       hash ^= signalTriggers_.GetHashCode();
+      if (RequirementCondition.Length != 0) hash ^= RequirementCondition.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3114,11 +3052,6 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(104);
         output.WriteInt32(DurationSteps);
       }
-      if (Requirement != 0) {
-        output.WriteRawTag(112);
-        output.WriteInt32(Requirement);
-      }
-      requiredTags_.WriteTo(output, _repeated_requiredTags_codec);
       immunityTags_.WriteTo(output, _repeated_immunityTags_codec);
       grantedTags_.WriteTo(output, _repeated_grantedTags_codec);
       createEffects_.WriteTo(output, _repeated_createEffects_codec);
@@ -3126,6 +3059,10 @@ namespace RebornFrame.Spell {
       removeEffects_.WriteTo(output, _repeated_removeEffects_codec);
       periodicTriggers_.WriteTo(output, _repeated_periodicTriggers_codec);
       signalTriggers_.WriteTo(output, _repeated_signalTriggers_codec);
+      if (RequirementCondition.Length != 0) {
+        output.WriteRawTag(186, 1);
+        output.WriteString(RequirementCondition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3188,11 +3125,6 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(104);
         output.WriteInt32(DurationSteps);
       }
-      if (Requirement != 0) {
-        output.WriteRawTag(112);
-        output.WriteInt32(Requirement);
-      }
-      requiredTags_.WriteTo(ref output, _repeated_requiredTags_codec);
       immunityTags_.WriteTo(ref output, _repeated_immunityTags_codec);
       grantedTags_.WriteTo(ref output, _repeated_grantedTags_codec);
       createEffects_.WriteTo(ref output, _repeated_createEffects_codec);
@@ -3200,6 +3132,10 @@ namespace RebornFrame.Spell {
       removeEffects_.WriteTo(ref output, _repeated_removeEffects_codec);
       periodicTriggers_.WriteTo(ref output, _repeated_periodicTriggers_codec);
       signalTriggers_.WriteTo(ref output, _repeated_signalTriggers_codec);
+      if (RequirementCondition.Length != 0) {
+        output.WriteRawTag(186, 1);
+        output.WriteString(RequirementCondition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3249,10 +3185,6 @@ namespace RebornFrame.Spell {
       if (DurationSteps != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(DurationSteps);
       }
-      if (Requirement != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Requirement);
-      }
-      size += requiredTags_.CalculateSize(_repeated_requiredTags_codec);
       size += immunityTags_.CalculateSize(_repeated_immunityTags_codec);
       size += grantedTags_.CalculateSize(_repeated_grantedTags_codec);
       size += createEffects_.CalculateSize(_repeated_createEffects_codec);
@@ -3260,6 +3192,9 @@ namespace RebornFrame.Spell {
       size += removeEffects_.CalculateSize(_repeated_removeEffects_codec);
       size += periodicTriggers_.CalculateSize(_repeated_periodicTriggers_codec);
       size += signalTriggers_.CalculateSize(_repeated_signalTriggers_codec);
+      if (RequirementCondition.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(RequirementCondition);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -3311,10 +3246,6 @@ namespace RebornFrame.Spell {
       if (other.DurationSteps != 0) {
         DurationSteps = other.DurationSteps;
       }
-      if (other.Requirement != 0) {
-        Requirement = other.Requirement;
-      }
-      requiredTags_.Add(other.requiredTags_);
       immunityTags_.Add(other.immunityTags_);
       grantedTags_.Add(other.grantedTags_);
       createEffects_.Add(other.createEffects_);
@@ -3322,6 +3253,9 @@ namespace RebornFrame.Spell {
       removeEffects_.Add(other.removeEffects_);
       periodicTriggers_.Add(other.periodicTriggers_);
       signalTriggers_.Add(other.signalTriggers_);
+      if (other.RequirementCondition.Length != 0) {
+        RequirementCondition = other.RequirementCondition;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -3389,15 +3323,6 @@ namespace RebornFrame.Spell {
             DurationSteps = input.ReadInt32();
             break;
           }
-          case 112: {
-            Requirement = input.ReadInt32();
-            break;
-          }
-          case 122:
-          case 120: {
-            requiredTags_.AddEntriesFrom(input, _repeated_requiredTags_codec);
-            break;
-          }
           case 130:
           case 128: {
             immunityTags_.AddEntriesFrom(input, _repeated_immunityTags_codec);
@@ -3426,6 +3351,10 @@ namespace RebornFrame.Spell {
           }
           case 178: {
             signalTriggers_.AddEntriesFrom(input, _repeated_signalTriggers_codec);
+            break;
+          }
+          case 186: {
+            RequirementCondition = input.ReadString();
             break;
           }
         }
@@ -3495,15 +3424,6 @@ namespace RebornFrame.Spell {
             DurationSteps = input.ReadInt32();
             break;
           }
-          case 112: {
-            Requirement = input.ReadInt32();
-            break;
-          }
-          case 122:
-          case 120: {
-            requiredTags_.AddEntriesFrom(ref input, _repeated_requiredTags_codec);
-            break;
-          }
           case 130:
           case 128: {
             immunityTags_.AddEntriesFrom(ref input, _repeated_immunityTags_codec);
@@ -3532,6 +3452,10 @@ namespace RebornFrame.Spell {
           }
           case 178: {
             signalTriggers_.AddEntriesFrom(ref input, _repeated_signalTriggers_codec);
+            break;
+          }
+          case 186: {
+            RequirementCondition = input.ReadString();
             break;
           }
         }
@@ -4138,9 +4062,8 @@ namespace RebornFrame.Spell {
     public BuffSignalTriggerConfig(BuffSignalTriggerConfig other) : this() {
       signalId_ = other.signalId_;
       interval_ = other.interval_;
-      query_ = other.query_;
-      tags_ = other.tags_.Clone();
       effects_ = other.effects_.Clone();
+      condition_ = other.condition_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4174,29 +4097,6 @@ namespace RebornFrame.Spell {
       }
     }
 
-    /// <summary>Field number for the "query" field.</summary>
-    public const int QueryFieldNumber = 3;
-    private int query_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Query {
-      get { return query_; }
-      set {
-        query_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "tags" field.</summary>
-    public const int TagsFieldNumber = 4;
-    private static readonly pb::FieldCodec<ulong> _repeated_tags_codec
-        = pb::FieldCodec.ForUInt64(34);
-    private readonly pbc::RepeatedField<ulong> tags_ = new pbc::RepeatedField<ulong>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<ulong> Tags {
-      get { return tags_; }
-    }
-
     /// <summary>Field number for the "effects" field.</summary>
     public const int EffectsFieldNumber = 5;
     private static readonly pb::FieldCodec<global::RebornFrame.Spell.BuffEffectConfig> _repeated_effects_codec
@@ -4206,6 +4106,21 @@ namespace RebornFrame.Spell {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::RebornFrame.Spell.BuffEffectConfig> Effects {
       get { return effects_; }
+    }
+
+    /// <summary>Field number for the "condition" field.</summary>
+    public const int ConditionFieldNumber = 6;
+    private string condition_ = "";
+    /// <summary>
+    /// 信号公式。空表示不筛选。结果大于 0 才触发。目标是收到信号的单位，来源是发出信号的单位。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Condition {
+      get { return condition_; }
+      set {
+        condition_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4225,9 +4140,8 @@ namespace RebornFrame.Spell {
       }
       if (SignalId != other.SignalId) return false;
       if (Interval != other.Interval) return false;
-      if (Query != other.Query) return false;
-      if(!tags_.Equals(other.tags_)) return false;
       if(!effects_.Equals(other.effects_)) return false;
+      if (Condition != other.Condition) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4237,9 +4151,8 @@ namespace RebornFrame.Spell {
       int hash = 1;
       if (SignalId != 0UL) hash ^= SignalId.GetHashCode();
       if (Interval != 0) hash ^= Interval.GetHashCode();
-      if (Query != 0) hash ^= Query.GetHashCode();
-      hash ^= tags_.GetHashCode();
       hash ^= effects_.GetHashCode();
+      if (Condition.Length != 0) hash ^= Condition.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4266,12 +4179,11 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(16);
         output.WriteInt32(Interval);
       }
-      if (Query != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(Query);
-      }
-      tags_.WriteTo(output, _repeated_tags_codec);
       effects_.WriteTo(output, _repeated_effects_codec);
+      if (Condition.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(Condition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4290,12 +4202,11 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(16);
         output.WriteInt32(Interval);
       }
-      if (Query != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(Query);
-      }
-      tags_.WriteTo(ref output, _repeated_tags_codec);
       effects_.WriteTo(ref output, _repeated_effects_codec);
+      if (Condition.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(Condition);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4312,11 +4223,10 @@ namespace RebornFrame.Spell {
       if (Interval != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Interval);
       }
-      if (Query != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Query);
-      }
-      size += tags_.CalculateSize(_repeated_tags_codec);
       size += effects_.CalculateSize(_repeated_effects_codec);
+      if (Condition.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Condition);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -4335,11 +4245,10 @@ namespace RebornFrame.Spell {
       if (other.Interval != 0) {
         Interval = other.Interval;
       }
-      if (other.Query != 0) {
-        Query = other.Query;
-      }
-      tags_.Add(other.tags_);
       effects_.Add(other.effects_);
+      if (other.Condition.Length != 0) {
+        Condition = other.Condition;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -4363,17 +4272,12 @@ namespace RebornFrame.Spell {
             Interval = input.ReadInt32();
             break;
           }
-          case 24: {
-            Query = input.ReadInt32();
-            break;
-          }
-          case 34:
-          case 32: {
-            tags_.AddEntriesFrom(input, _repeated_tags_codec);
-            break;
-          }
           case 42: {
             effects_.AddEntriesFrom(input, _repeated_effects_codec);
+            break;
+          }
+          case 50: {
+            Condition = input.ReadString();
             break;
           }
         }
@@ -4399,17 +4303,12 @@ namespace RebornFrame.Spell {
             Interval = input.ReadInt32();
             break;
           }
-          case 24: {
-            Query = input.ReadInt32();
-            break;
-          }
-          case 34:
-          case 32: {
-            tags_.AddEntriesFrom(ref input, _repeated_tags_codec);
-            break;
-          }
           case 42: {
             effects_.AddEntriesFrom(ref input, _repeated_effects_codec);
+            break;
+          }
+          case 50: {
+            Condition = input.ReadString();
             break;
           }
         }

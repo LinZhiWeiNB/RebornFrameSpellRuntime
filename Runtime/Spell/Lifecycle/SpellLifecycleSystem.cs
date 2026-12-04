@@ -317,14 +317,12 @@ namespace RebornFrame.Spell
             if (definition.Activation != expected
                 || expected == SpellActivation.Passive && HasSpell(entityManager, entity, spellId)
                 || expected == SpellActivation.Active && CooldownRemain(entityManager, entity, spellId) > 0
-                || !TagsMatch(
+                || !FormulaProgram.Passes(
+                    Programs(entityManager, singleton),
+                    definition.AdmissionCondition,
                     entityManager,
-                    entity,
-                    tags,
-                    catalog,
-                    definition.Admission,
-                    definition.AdmissionStart,
-                    definition.AdmissionCount))
+                    ownerStableId,
+                    ownerStableId))
             {
                 var reason = SpellDebugReason.WrongActivation;
                 if (definition.Activation == expected)
@@ -694,14 +692,12 @@ namespace RebornFrame.Spell
             int eventIndex,
             ulong requestId)
         {
-            if (!TagsMatch(
+            if (!FormulaProgram.Passes(
+                    Programs(entityManager, singleton),
+                    evt.OwnerCondition,
                     entityManager,
-                    entity,
-                    tags,
-                    catalog,
-                    evt.Condition,
-                    evt.ConditionStart,
-                    evt.ConditionCount))
+                    instance.OwnerStableId,
+                    instance.OwnerStableId))
             {
                 PublishSkipped(
                     entityManager,
@@ -1148,46 +1144,13 @@ namespace RebornFrame.Spell
                     buffer.RemoveAt(index);
         }
 
-        private bool TagsMatch(
-            EntityManager entityManager,
-            Entity entity,
-            BlobAssetReference<TagCatalogBlob> tags,
-            BlobAssetReference<SpellCatalogBlob> catalog,
-            BuffTagQuery query,
-            int start,
-            int count)
+        private static FormulaProgram[] Programs(EntityManager entityManager, Entity singleton)
         {
-            if (count == 0) return true;
+            if (!entityManager.HasComponent<SpellConditionPrograms>(singleton))
+                return Array.Empty<FormulaProgram>();
 
-            if (query == BuffTagQuery.Any)
-            {
-                for (var index = 0; index < count; index++)
-                    if (Has(index))
-                        return true;
-
-                return false;
-            }
-
-            if (query == BuffTagQuery.NotAny)
-            {
-                for (var index = 0; index < count; index++)
-                    if (Has(index))
-                        return false;
-
-                return true;
-            }
-
-            for (var index = 0; index < count; index++)
-                if (!Has(index))
-                    return false;
-
-            return true;
-
-            bool Has(int index)
-            {
-                var tag = catalog.Value.Tags[start + index];
-                return BuffAccess.HasTag(entityManager, entity, tag, tags);
-            }
+            return entityManager.GetComponentData<SpellConditionPrograms>(singleton).Items
+                   ?? Array.Empty<FormulaProgram>();
         }
 
         private int IndexOf(ulong stableId)

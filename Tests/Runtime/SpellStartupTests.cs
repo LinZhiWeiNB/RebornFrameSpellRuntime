@@ -339,8 +339,7 @@ namespace RebornFrame.Spell.Tests
                 Overflow = (int)BuffStackOverflow.Reject,
                 DurationMode = (int)BuffDurationMode.Shared,
                 RefreshPolicy = (int)BuffRefreshPolicy.KeepRemain,
-                PeriodReset = (int)BuffPeriodResetPolicy.Keep,
-                Requirement = (int)BuffTagQuery.All
+                PeriodReset = (int)BuffPeriodResetPolicy.Keep
             };
         }
     }

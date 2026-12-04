@@ -247,8 +247,6 @@ namespace RebornFrame.Spell.Tests
             {
                 SignalId = OnHit,
                 Interval = 1,
-                Query = BuffTagQuery.All,
-                Tags = new List<TagId>(),
                 Effects = new List<BuffEffectAuthoring>()
             });
             UseCatalog(definition);
@@ -283,8 +281,6 @@ namespace RebornFrame.Spell.Tests
             {
                 SignalId = OnHit,
                 Interval = 1,
-                Query = BuffTagQuery.All,
-                Tags = new List<TagId>(),
                 Effects = new List<BuffEffectAuthoring>()
             });
             UseCatalog(definition);
@@ -662,7 +658,7 @@ namespace RebornFrame.Spell.Tests
             var carrier = Instant(InstantHit);
             carrier.CreateEffects.Add(Command(LibraryBuff.ApplyBuffEffect, new ApplyBuffEffectConfig()));
             Assert.Throws<ArgumentException>(() =>
-                BuffCatalog.Build(new[] { carrier }, Allocator.Temp, out _));
+                BuffCatalog.Build(new[] { carrier }, Allocator.Temp, out _, out _));
         }
 
         private static BuffDefinitionData Instant(BuffId id)
@@ -741,10 +737,10 @@ namespace RebornFrame.Spell.Tests
         private void UseCatalog(params BuffDefinitionData[] definitions)
         {
             Dispose(ref _catalog);
-            _catalog = BuffCatalog.Build(definitions, Allocator.Persistent, out var effects);
+            _catalog = BuffCatalog.Build(definitions, Allocator.Persistent, out var effects, out var conditions);
             _world = new World(nameof(BuffPipelineTests));
             _entityManager = _world.EntityManager;
-            BuffAccess.CreateCatalogSingleton(_entityManager, _catalog, effects);
+            BuffAccess.CreateCatalogSingleton(_entityManager, _catalog, effects, conditions);
             AttributeAccess.CreateCatalogSingleton(_entityManager, _attributesCatalog);
             AttributeAccess.CreateTagCatalogSingleton(_entityManager, _tags);
             _recorder = _entityManager.CreateEntity();
@@ -871,8 +867,7 @@ namespace RebornFrame.Spell.Tests
                 PeriodReset = BuffPeriodResetPolicy.Keep,
                 DurationScope = scope,
                 DurationIterator = iterator,
-                DurationSteps = steps,
-                Requirement = BuffTagQuery.All
+                DurationSteps = steps
             };
         }
 
@@ -896,7 +891,7 @@ namespace RebornFrame.Spell.Tests
 
         private static BlobAssetReference<BuffCatalogBlob> Build(IReadOnlyList<BuffDefinitionData> definitions)
         {
-            return BuffCatalog.Build(definitions, Allocator.Persistent, out _);
+            return BuffCatalog.Build(definitions, Allocator.Persistent, out _, out _);
         }
 
         private static void Dispose<T>(ref BlobAssetReference<T> blob)

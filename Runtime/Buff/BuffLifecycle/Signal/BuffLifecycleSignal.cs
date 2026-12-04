@@ -36,12 +36,11 @@ namespace RebornFrame.Spell
             _signals.Sort();
         }
 
-        /// <summary>用本轮抽到的信号匹配活着的实例。冷却和 Tag 都通过才发触发效果。</summary>
+        /// <summary>用本轮抽到的信号匹配活着的实例。冷却和公式都通过才发触发效果。</summary>
         private void ProcessSignals(
             EntityManager entityManager,
             Entity singleton,
-            BlobAssetReference<BuffCatalogBlob> catalog,
-            BlobAssetReference<TagCatalogBlob> tags)
+            BlobAssetReference<BuffCatalogBlob> catalog)
         {
             for (var index = 0; index < _signals.Length; index++)
             {
@@ -76,14 +75,12 @@ namespace RebornFrame.Spell
                                 trigger.Interval))
                             continue;
 
-                        if (!TagsMatch(
+                        if (!FormulaProgram.Passes(
+                                Conditions(entityManager, singleton),
+                                trigger.Condition,
                                 entityManager,
-                                entity,
-                                tags,
-                                catalog,
-                                trigger.Query,
-                                trigger.TagStart,
-                                trigger.TagCount))
+                                request.SubjectStableId,
+                                request.SourceStableId))
                             continue;
 
                         AddEvent(entityManager, entity, new BuffResolvedEvent

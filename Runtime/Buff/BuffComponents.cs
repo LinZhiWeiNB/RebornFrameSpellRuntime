@@ -1,3 +1,4 @@
+using System;
 using Unity.Entities;
 
 namespace RebornFrame.Spell
@@ -9,6 +10,13 @@ namespace RebornFrame.Spell
     {
         /// <summary>非零稳定 ID。</summary>
         public ulong Value;
+    }
+
+    /// <summary>Buff 条件编译好的公式。施加条件和信号条件共用这张表。</summary>
+    public sealed class BuffConditionPrograms : IComponentData
+    {
+        /// <summary>与目录构建时的公式表顺序一致。</summary>
+        public FormulaProgram[] Items = Array.Empty<FormulaProgram>();
     }
 
     /// <summary>World 中冻结的 Buff 目录。</summary>

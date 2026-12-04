@@ -202,6 +202,28 @@ namespace RebornFrame.Spell
             return Evaluate(in context, out var value) && value.m_rawValue > 0;
         }
 
+        /// <summary>
+        ///     按下标执行条件公式。-1 表示没有公式，直接通过。下标无效或结果不大于 0 时不通过。
+        /// </summary>
+        public static bool Passes(
+            FormulaProgram[] programs,
+            int index,
+            EntityManager entityManager,
+            ulong target,
+            ulong source)
+        {
+            if (index < 0) return true;
+
+            if (programs == null || (uint)index >= (uint)programs.Length) return false;
+
+            var request = new BuffEffectRequest
+            {
+                TargetStableId = target,
+                SourceStableId = source
+            };
+            return programs[index].TryPass(new BuffEffectContext(entityManager, request));
+        }
+
         static bool Truth(Fixed64 value)
         {
             return value.m_rawValue > 0;

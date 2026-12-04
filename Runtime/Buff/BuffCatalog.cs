@@ -50,14 +50,8 @@ namespace RebornFrame.Spell
         /// <summary>触发间隔。</summary>
         public int Interval;
 
-        /// <summary>Tag 条件组合。</summary>
-        public BuffTagQuery Query;
-
-        /// <summary>条件 Tag 在目录 Tag 数组中的起点。</summary>
-        public int TagStart;
-
-        /// <summary>条件 Tag 数量。</summary>
-        public int TagCount;
+        /// <summary>信号公式在程序表中的下标。-1 表示不筛选。</summary>
+        public int Condition;
 
         /// <summary>效果在目录效果数组中的起点。</summary>
         public int EffectStart;
@@ -108,14 +102,8 @@ namespace RebornFrame.Spell
         /// <summary>持续步数。</summary>
         public int DurationSteps;
 
-        /// <summary>施加条件组合。</summary>
-        public BuffTagQuery Requirement;
-
-        /// <summary>条件 Tag 起点。</summary>
-        public int RequiredTagStart;
-
-        /// <summary>条件 Tag 数量。</summary>
-        public int RequiredTagCount;
+        /// <summary>施加公式在程序表中的下标。-1 表示不筛选。</summary>
+        public int RequirementCondition;
 
         /// <summary>免疫 Tag 起点。</summary>
         public int ImmunityTagStart;
@@ -199,13 +187,15 @@ namespace RebornFrame.Spell
         /// <param name="definitions">待构建的定义。</param>
         /// <param name="allocator">BlobAsset 的持久分配器。</param>
         /// <param name="effects">与目录效果数组顺序一致的参数消息。没有参数时为 null。</param>
+        /// <param name="conditions">施加条件和信号条件编译好的公式。空公式不占位置。</param>
         /// <returns>冻结后的 Buff 目录。</returns>
         /// <exception cref="ArgumentNullException">定义列表为 null。</exception>
         /// <exception cref="ArgumentException">定义非法。</exception>
         public static BlobAssetReference<BuffCatalogBlob> Build(
             IReadOnlyList<BuffDefinitionData> definitions,
             Allocator allocator,
-            out IMessage[] effects)
+            out IMessage[] effects,
+            out FormulaProgram[] conditions)
         {
             if (definitions == null) throw new ArgumentNullException(nameof(definitions));
 
@@ -239,6 +229,7 @@ namespace RebornFrame.Spell
             var periodic = new List<BuffPeriodicTriggerDefinition>();
             var signals = new List<BuffSignalTriggerDefinition>();
             var payloads = new List<byte>();
+            var conditionPrograms = new List<FormulaProgram>();
             var built = new List<BuffDefinition>(unique.Count);
             var schema = FnvOffset;
             for (var index = 0; index < unique.Count; index++)
@@ -250,7 +241,8 @@ namespace RebornFrame.Spell
                     runtimeEffects,
                     periodic,
                     signals,
-                    payloads));
+                    payloads,
+                    conditionPrograms));
                 schema = Mix(schema, hashes[index]);
             }
 
@@ -278,6 +270,7 @@ namespace RebornFrame.Spell
             for (var index = 0; index < payloads.Count; index++) payloadArray[index] = payloads[index];
 
             effects = runtimeEffects.ToArray();
+            conditions = conditionPrograms.ToArray();
             return builder.CreateBlobAssetReference<BuffCatalogBlob>(allocator);
         }
 
@@ -338,7 +331,8 @@ namespace RebornFrame.Spell
             List<IMessage> runtimeEffects,
             List<BuffPeriodicTriggerDefinition> periodic,
             List<BuffSignalTriggerDefinition> signals,
-            List<byte> payloads)
+            List<byte> payloads,
+            List<FormulaProgram> conditions)
         {
             var definition = new BuffDefinition
             {
@@ -355,13 +349,8 @@ namespace RebornFrame.Spell
                 DurationScope = source.DurationScope,
                 DurationIterator = source.DurationIterator,
                 DurationSteps = source.DurationSteps,
-                Requirement = source.Requirement == BuffTagQuery.None
-                    ? BuffTagQuery.All
-                    : source.Requirement
+                RequirementCondition = CompileCondition(source.RequirementCondition, conditions)
             };
-            definition.RequiredTagStart = tags.Count;
-            AddTags(tags, source.RequiredTags);
-            definition.RequiredTagCount = tags.Count - definition.RequiredTagStart;
             definition.ImmunityTagStart = tags.Count;
             AddTags(tags, source.ImmunityTags);
             definition.ImmunityTagCount = tags.Count - definition.ImmunityTagStart;
@@ -381,7 +370,7 @@ namespace RebornFrame.Spell
             AddPeriodic(source.PeriodicTriggers, effects, runtimeEffects, payloads, periodic);
             definition.PeriodicCount = periodic.Count - definition.PeriodicStart;
             definition.SignalStart = signals.Count;
-            AddSignals(source.SignalTriggers, tags, effects, runtimeEffects, payloads, signals);
+            AddSignals(source.SignalTriggers, effects, runtimeEffects, payloads, signals, conditions);
             definition.SignalCount = signals.Count - definition.SignalStart;
             return definition;
         }
@@ -444,32 +433,38 @@ namespace RebornFrame.Spell
 
         private static void AddSignals(
             List<BuffSignalTriggerAuthoring> source,
-            List<TagId> tags,
             List<BuffEffectBinding> effects,
             List<IMessage> runtimeEffects,
             List<byte> payloads,
-            List<BuffSignalTriggerDefinition> signals)
+            List<BuffSignalTriggerDefinition> signals,
+            List<FormulaProgram> conditions)
         {
             if (source == null) return;
 
             for (var index = 0; index < source.Count; index++)
             {
                 var trigger = source[index];
-                var tagStart = tags.Count;
-                AddTags(tags, trigger.Tags);
                 var effectStart = effects.Count;
                 AddEffects(effects, runtimeEffects, payloads, trigger.Effects);
                 signals.Add(new BuffSignalTriggerDefinition
                 {
                     SignalId = trigger.SignalId,
                     Interval = trigger.Interval,
-                    Query = trigger.Query == BuffTagQuery.None ? BuffTagQuery.All : trigger.Query,
-                    TagStart = tagStart,
-                    TagCount = tags.Count - tagStart,
+                    Condition = CompileCondition(trigger.Condition, conditions),
                     EffectStart = effectStart,
                     EffectCount = effects.Count - effectStart
                 });
             }
+        }
+
+        private static int CompileCondition(string source, List<FormulaProgram> conditions)
+        {
+            if (string.IsNullOrWhiteSpace(source)) return -1;
+
+            if (!FormulaProgram.TryCompile(source, out var program, out _)) return -1;
+
+            conditions.Add(program);
+            return conditions.Count - 1;
         }
 
         private static void Validate(BuffDefinitionData definition)
@@ -496,6 +491,7 @@ namespace RebornFrame.Spell
                     throw new ArgumentException($"Buff {definition.Id} 的叠层上限非法。");
             }
 
+            ValidateFormula(definition.Id, definition.RequirementCondition, "施加条件");
             if (definition.DurationPolicy == BuffDurationPolicy.Duration)
             {
                 if (definition.DurationSteps < 1
@@ -695,6 +691,7 @@ namespace RebornFrame.Spell
                     || trigger.Interval < 0)
                     throw new ArgumentException($"Buff {definition.Id} 的信号触发器非法。");
 
+                ValidateFormula(definition.Id, trigger.Condition, "信号条件");
                 ValidateEffects(definition.Id, trigger.Effects, false);
             }
         }
@@ -715,8 +712,7 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (byte)definition.DurationScope);
             hash = Mix(hash, definition.DurationIterator.Value);
             hash = Mix(hash, (uint)definition.DurationSteps);
-            hash = Mix(hash, (byte)definition.Requirement);
-            hash = HashTags(hash, definition.RequiredTags);
+            hash = HashText(hash, definition.RequirementCondition);
             hash = HashTags(hash, definition.ImmunityTags);
             hash = HashTags(hash, definition.GrantedTags);
             hash = HashEffects(hash, definition.CreateEffects);
@@ -738,10 +734,27 @@ namespace RebornFrame.Spell
                     var trigger = definition.SignalTriggers[index];
                     hash = Mix(hash, trigger.SignalId.Value);
                     hash = Mix(hash, (uint)trigger.Interval);
-                    hash = Mix(hash, (byte)trigger.Query);
-                    hash = HashTags(hash, trigger.Tags);
+                    hash = HashText(hash, trigger.Condition);
                     hash = HashEffects(hash, trigger.Effects);
                 }
+
+            return hash;
+        }
+
+        private static void ValidateFormula(BuffId owner, string source, string name)
+        {
+            if (string.IsNullOrWhiteSpace(source)) return;
+
+            if (!FormulaProgram.TryCompile(source, out _, out var error))
+                throw new ArgumentException($"Buff {owner} 的{name}无法编译：{error}");
+        }
+
+        private static ulong HashText(ulong hash, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return Mix(hash, 0);
+
+            hash = Mix(hash, (uint)text.Length);
+            for (var index = 0; index < text.Length; index++) hash = Mix(hash, text[index]);
 
             return hash;
         }

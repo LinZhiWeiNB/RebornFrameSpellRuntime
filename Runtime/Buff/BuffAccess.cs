@@ -16,13 +16,15 @@ namespace RebornFrame.Spell
         /// <param name="entityManager">目标 World 的实体管理器。</param>
         /// <param name="catalog">冻结 Buff 目录。</param>
         /// <param name="effects">与目录效果数组顺序一致的已解析实例。</param>
+        /// <param name="conditions">施加条件和信号条件编译好的公式。</param>
         /// <returns>承载目录和请求的实体。</returns>
         /// <exception cref="ArgumentException">目录尚未创建。</exception>
         /// <exception cref="InvalidOperationException">World 中已经存在 Buff 目录。</exception>
         public static Entity CreateCatalogSingleton(
             EntityManager entityManager,
             BlobAssetReference<BuffCatalogBlob> catalog,
-            IMessage[] effects)
+            IMessage[] effects,
+            FormulaProgram[] conditions)
         {
             if (!catalog.IsCreated) throw new ArgumentException("Buff 目录尚未创建。", nameof(catalog));
 
@@ -32,6 +34,10 @@ namespace RebornFrame.Spell
 
             var entity = entityManager.CreateEntity();
             entityManager.AddComponentData(entity, new BuffCatalogReference { Value = catalog });
+            entityManager.AddComponentData(entity, new BuffConditionPrograms
+            {
+                Items = conditions ?? Array.Empty<FormulaProgram>()
+            });
             var messages = effects ?? Array.Empty<IMessage>();
             entityManager.AddComponentData(entity, new BuffRuntimeEffects
             {

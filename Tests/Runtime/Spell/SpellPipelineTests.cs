@@ -501,8 +501,7 @@ namespace RebornFrame.Spell.Tests
         public void Condition_SkipsBuffs()
         {
             var evt = OnOwner(SpellEventTrigger.OnStart, 0, Shield);
-            evt.Condition = BuffTagQuery.All;
-            evt.ConditionTags.Add(Marked);
+            evt.OwnerCondition = "标签(目标, 1:1)";
             UseStartup(new[] { Infinite(Shield) }, Active(Fireball, 0, evt), Marked);
             var caster = Unit(1);
             SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1);
@@ -676,8 +675,8 @@ namespace RebornFrame.Spell.Tests
             var entityManager = _world.EntityManager;
             _tags = TagCatalog.Build(tags, Allocator.Persistent);
             AttributeAccess.CreateTagCatalogSingleton(entityManager, _tags);
-            _buffCatalog = BuffCatalog.Build(new[] { Infinite(Shield) }, Allocator.Persistent, out var effects);
-            BuffAccess.CreateCatalogSingleton(entityManager, _buffCatalog, effects);
+            _buffCatalog = BuffCatalog.Build(new[] { Infinite(Shield) }, Allocator.Persistent, out var effects, out var buffConditions);
+            BuffAccess.CreateCatalogSingleton(entityManager, _buffCatalog, effects, buffConditions);
             _spellCatalog = SpellCatalog.Build(
                 new[] { spell },
                 new[] { Shield },
@@ -791,8 +790,7 @@ namespace RebornFrame.Spell.Tests
                 Overflow = BuffStackOverflow.Reject,
                 DurationMode = BuffDurationMode.Shared,
                 RefreshPolicy = BuffRefreshPolicy.KeepRemain,
-                PeriodReset = BuffPeriodResetPolicy.Keep,
-                Requirement = BuffTagQuery.All
+                PeriodReset = BuffPeriodResetPolicy.Keep
             };
         }
 
@@ -807,8 +805,7 @@ namespace RebornFrame.Spell.Tests
                 Overflow = (int)BuffStackOverflow.Reject,
                 DurationMode = (int)BuffDurationMode.Shared,
                 RefreshPolicy = (int)BuffRefreshPolicy.KeepRemain,
-                PeriodReset = (int)BuffPeriodResetPolicy.Keep,
-                Requirement = (int)BuffTagQuery.All
+                PeriodReset = (int)BuffPeriodResetPolicy.Keep
             };
         }
 

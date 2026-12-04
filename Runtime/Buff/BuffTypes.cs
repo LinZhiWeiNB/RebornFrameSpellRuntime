@@ -287,11 +287,10 @@ namespace RebornFrame.Spell
         /// <summary>触发后需要跳过的后续信号数。0 或 1 表示每个信号都触发。</summary>
         public int Interval;
 
-        /// <summary>信号命中时的 Tag 条件。</summary>
-        public BuffTagQuery Query;
-
-        /// <summary>条件 Tag。</summary>
-        public List<TagId> Tags;
+        /// <summary>
+        ///     信号公式。空公式不筛选。结果大于 0 才触发。目标是收到信号的单位。
+        /// </summary>
+        public string Condition;
 
         /// <summary>这条触发器自己的效果。</summary>
         public List<BuffEffectAuthoring> Effects;
@@ -356,11 +355,10 @@ namespace RebornFrame.Spell
         /// <summary>结束效果。</summary>
         public List<BuffEffectAuthoring> RemoveEffects = new();
 
-        /// <summary>施加所需 Tag。</summary>
-        public List<TagId> RequiredTags = new();
-
-        /// <summary>施加条件的组合方式。</summary>
-        public BuffTagQuery Requirement;
+        /// <summary>
+        ///     施加公式。空公式不筛选。结果大于 0 才创建。目标是被施加的单位。
+        /// </summary>
+        public string RequirementCondition = string.Empty;
 
         /// <summary>外部信号触发器。</summary>
         public List<BuffSignalTriggerAuthoring> SignalTriggers = new();
