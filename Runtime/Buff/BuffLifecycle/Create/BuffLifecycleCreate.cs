@@ -557,7 +557,7 @@ namespace RebornFrame.Spell
             for (var index = 0; index < definition.ImmunityTagCount; index++)
             {
                 var immunity = catalog.Value.Tags[definition.ImmunityTagStart + index];
-                if (HasContribution(entityManager, entity, tags, immunity)) return true;
+                if (BuffAccess.HasTag(entityManager, entity, immunity, tags)) return true;
             }
 
             return false;
