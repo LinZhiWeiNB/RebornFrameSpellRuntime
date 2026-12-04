@@ -32,9 +32,11 @@ namespace RebornFrame.Spell
 
             var entity = entityManager.CreateEntity();
             entityManager.AddComponentData(entity, new BuffCatalogReference { Value = catalog });
+            var messages = effects ?? Array.Empty<IMessage>();
             entityManager.AddComponentData(entity, new BuffRuntimeEffects
             {
-                Items = effects ?? Array.Empty<IMessage>()
+                Items = messages,
+                ResultKinds = FormulaResults.Build(entityManager, messages)
             });
             entityManager.AddComponentData(entity, new BuffSimulationState());
             entityManager.AddBuffer<PendingBuffCreateRequest>(entity);
@@ -54,6 +56,24 @@ namespace RebornFrame.Spell
             entityManager.AddBuffer<PendingBuffRefreshRequest>(entity);
             entityManager.AddBuffer<BuffSummonRequest>(entity);
             return entity;
+        }
+
+        /// <summary>
+        ///     开始一个阶段的 Buff 命令批次。这一阶段里的创建、销毁、步进、信号、改层、刷新和召唤共用缓冲和序号。
+        /// </summary>
+        /// <param name="entityManager">目录所在 World。</param>
+        public static void BeginCommandBatch(EntityManager entityManager)
+        {
+            BuffCommandBatch.Begin(entityManager);
+        }
+
+        /// <summary>
+        ///     结束 Buff 命令批次，并把请求序号写回一次。
+        /// </summary>
+        /// <param name="entityManager">目录所在 World。</param>
+        public static void EndCommandBatch(EntityManager entityManager)
+        {
+            BuffCommandBatch.End(entityManager);
         }
 
         /// <summary>
@@ -182,10 +202,19 @@ namespace RebornFrame.Spell
             ulong targetStableId,
             ulong sourceStableId)
         {
-            if (buffId.Value == 0 || targetStableId == 0 || !TryGetSingleton(entityManager, out var singleton))
+            if (buffId.Value == 0 || targetStableId == 0
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendCreate(
+                    entityManager, requestId, buffId, targetStableId, sourceStableId);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingBuffCreateRequest>(singleton).Add(new PendingBuffCreateRequest
             {
                 Value = new BuffCreateRequest
@@ -196,6 +225,7 @@ namespace RebornFrame.Spell
                     SourceStableId = sourceStableId
                 }
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -213,10 +243,17 @@ namespace RebornFrame.Spell
         {
             if (instanceId <= 0
                 || reason == BuffRemoveReason.None
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendDestroy(entityManager, requestId, instanceId, reason);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingBuffDestroyRequest>(singleton).Add(new PendingBuffDestroyRequest
             {
                 Value = new BuffDestroyRequest
@@ -226,6 +263,7 @@ namespace RebornFrame.Spell
                     Reason = reason
                 }
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -242,10 +280,17 @@ namespace RebornFrame.Spell
             if (clock.IteratorId == LibraryBuff.NoneIterator
                 || steps < 1
                 || steps > LibraryBuff.MaxStepsPerRequest
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendIterate(entityManager, requestId, clock, steps);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingBuffIterateRequest>(singleton).Add(new PendingBuffIterateRequest
             {
                 Value = new BuffIterateRequest
@@ -255,6 +300,7 @@ namespace RebornFrame.Spell
                     Steps = steps
                 }
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -279,8 +325,23 @@ namespace RebornFrame.Spell
             if (signalId.Value == 0
                 || subjectStableId == 0
                 || length > LibraryBuff.MaxSignalPayloadBytes
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
+
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendSignal(
+                    entityManager,
+                    requestId,
+                    signalId,
+                    sourceStableId,
+                    subjectStableId,
+                    payload,
+                    length);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
 
             var bytes =
                 entityManager.GetBuffer<PendingBuffSignalByte>(singleton);
@@ -288,7 +349,6 @@ namespace RebornFrame.Spell
             for (var index = 0; index < length; index++)
                 bytes.Add(new PendingBuffSignalByte { Value = payload[index] });
 
-            var requestId = AllocateRequestId(entityManager, singleton);
             entityManager.GetBuffer<PendingBuffSignalRequest>(singleton).Add(new PendingBuffSignalRequest
             {
                 Value = new BuffSignalRequest
@@ -301,6 +361,7 @@ namespace RebornFrame.Spell
                     PayloadLength = length
                 }
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -325,10 +386,24 @@ namespace RebornFrame.Spell
             if (subjectStableId == 0
                 || delta == 0
                 || (buffId.Value == 0 && selfInstanceId <= 0)
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendStack(
+                    entityManager,
+                    requestId,
+                    subjectStableId,
+                    buffId,
+                    selfInstanceId,
+                    delta,
+                    layerSourceStableId);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingBuffStackRequest>(singleton).Add(new PendingBuffStackRequest
             {
                 RequestId = requestId,
@@ -338,6 +413,7 @@ namespace RebornFrame.Spell
                 Delta = delta,
                 LayerSourceStableId = layerSourceStableId
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -357,10 +433,18 @@ namespace RebornFrame.Spell
         {
             if (subjectStableId == 0
                 || (buffId.Value == 0 && selfInstanceId <= 0)
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendRefresh(
+                    entityManager, requestId, subjectStableId, buffId, selfInstanceId);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingBuffRefreshRequest>(singleton).Add(new PendingBuffRefreshRequest
             {
                 RequestId = requestId,
@@ -368,6 +452,7 @@ namespace RebornFrame.Spell
                 BuffId = buffId,
                 SelfInstanceId = selfInstanceId
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -391,10 +476,18 @@ namespace RebornFrame.Spell
                 || ownerStableId == 0
                 || anchorStableId == 0
                 || count < 1
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                BuffCommandBatch.AppendSummon(
+                    entityManager, requestId, unitId, ownerStableId, anchorStableId, count);
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<BuffSummonRequest>(singleton).Add(new BuffSummonRequest
             {
                 RequestId = requestId,
@@ -403,6 +496,7 @@ namespace RebornFrame.Spell
                 AnchorStableId = anchorStableId,
                 Count = count
             });
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
             return true;
         }
 
@@ -447,7 +541,7 @@ namespace RebornFrame.Spell
             TagMatch mode,
             BlobAssetReference<TagCatalogBlob> catalog)
         {
-            if (!ConditionTagParameters.IsHierarchy(mode) || query == LibraryTags.None) return false;
+            if (!TagCatalog.IsHierarchy(mode) || query == LibraryTags.None) return false;
 
             if (!entityManager.HasBuffer<GameplayTagContribution>(entity)) return false;
 
@@ -477,7 +571,7 @@ namespace RebornFrame.Spell
             long castMark,
             BlobAssetReference<TagCatalogBlob> catalog)
         {
-            if (castMark <= 0 || !ConditionTagParameters.IsHierarchy(mode) || query == LibraryTags.None)
+            if (castMark <= 0 || !TagCatalog.IsHierarchy(mode) || query == LibraryTags.None)
                 return false;
 
             if (!entityManager.HasBuffer<GameplayTagContribution>(entity)) return false;
@@ -522,27 +616,54 @@ namespace RebornFrame.Spell
             return true;
         }
 
+        private static bool TryPrepareCommand(
+            EntityManager entityManager,
+            out ulong requestId,
+            out Entity singleton)
+        {
+            if (BuffCommandBatch.IsActive(entityManager))
+            {
+                singleton = Entity.Null;
+                requestId = BuffCommandBatch.Allocate();
+                return true;
+            }
+
+            if (!TryGetSingleton(entityManager, out singleton))
+            {
+                requestId = 0;
+                return false;
+            }
+
+            requestId = AllocateRequestId(entityManager, singleton);
+            return true;
+        }
+
         private static bool TryGetSingleton(EntityManager entityManager, out Entity entity)
         {
+            var start = SpellDebug.Clock();
             using var query =
                 entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuffCatalogReference>());
             if (query.CalculateEntityCount() != 1)
             {
                 entity = Entity.Null;
+                SpellDebug.Accumulate(ref SpellDebug.BuffCommandQuery, start);
                 return false;
             }
 
             entity = query.GetSingletonEntity();
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandQuery, start);
             return true;
         }
 
         private static ulong AllocateRequestId(EntityManager entityManager, Entity singleton)
         {
+            var start = SpellDebug.Clock();
             var state = entityManager.GetComponentData<BuffSimulationState>(singleton);
             if (state.LastRequestId == ulong.MaxValue) throw new InvalidOperationException("Buff 请求 ID 已耗尽。");
 
             state.LastRequestId++;
             entityManager.SetComponentData(singleton, state);
+            SpellDebug.Accumulate(ref SpellDebug.BuffCommandId, start);
             return state.LastRequestId;
         }
     }

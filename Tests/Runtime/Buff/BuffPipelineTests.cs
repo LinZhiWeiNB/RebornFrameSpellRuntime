@@ -627,8 +627,9 @@ namespace RebornFrame.Spell.Tests
                     }
                 },
                 new BuffId[0],
-                Allocator.Persistent);
-            SpellAccess.CreateCatalogSingleton(_entityManager, spells);
+                Allocator.Persistent,
+                out var conditions);
+            SpellAccess.CreateCatalogSingleton(_entityManager, spells, conditions);
             try
             {
                 SpellAccess.InitializeUnit(_entityManager, unit);

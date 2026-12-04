@@ -32,6 +32,7 @@ namespace RebornFrame.Spell
             var catalog = entityManager.GetComponentData<BuffCatalogReference>(singleton).Value;
             var logicTick = entityManager.GetComponentData<BuffSimulationState>(singleton).LogicTick;
             var ids = new NativeList<long>(4, Allocator.Temp);
+            BeginEnqueue(entityManager, singleton);
             try
             {
                 for (var index = 0; index < stackCopy.Length; index++)
@@ -79,6 +80,7 @@ namespace RebornFrame.Spell
             }
             finally
             {
+                EndEnqueue(entityManager);
                 if (ids.IsCreated) ids.Dispose();
 
                 if (stackCopy.IsCreated) stackCopy.Dispose();

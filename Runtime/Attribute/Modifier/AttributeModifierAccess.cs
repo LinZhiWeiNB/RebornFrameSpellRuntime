@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Entities;
 
 namespace RebornFrame.Spell
@@ -7,6 +8,12 @@ namespace RebornFrame.Spell
     /// </summary>
     internal static class AttributeModifierAccess
     {
+        /// <summary>已写入贡献所属的 World。换 World 时丢掉记录。</summary>
+        private static ulong _appliedWorld;
+
+        /// <summary>每个实例已经写到单位上的贡献。数值没变时不再打开修改器缓冲。</summary>
+        private static readonly Dictionary<long, AppliedModifierSet> AppliedModifiers = new();
+
         /// <summary>上次解析到的工作区所属 World。换 World 时重新查找。</summary>
         private static ulong _workspaceWorldSequence;
 
@@ -108,8 +115,48 @@ namespace RebornFrame.Spell
             long valueBits,
             int weight)
         {
-            if (buffInstanceId <= 0
-                || !TryPrepare(
+            return TrySetModifier(
+                entityManager,
+                entity,
+                attributeId,
+                buffInstanceId,
+                channel,
+                valueBits,
+                weight,
+                out _);
+        }
+
+        /// <summary>
+        ///     设置贡献。数值和权重与上次写入相同时 <paramref name="alreadyApplied" /> 为 true，缓冲不会再打开。
+        /// </summary>
+        internal static bool TrySetModifier(
+            EntityManager entityManager,
+            Entity entity,
+            AttributeId attributeId,
+            long buffInstanceId,
+            AttributeModifierChannel channel,
+            long valueBits,
+            int weight,
+            out bool alreadyApplied)
+        {
+            alreadyApplied = false;
+            if (buffInstanceId <= 0) return false;
+
+            var storedWeight = IsOverride(channel) ? weight : 0;
+            BindAppliedWorld(entityManager);
+            if (MatchesApplied(
+                    entity,
+                    buffInstanceId,
+                    attributeId,
+                    channel,
+                    valueBits,
+                    storedWeight))
+            {
+                alreadyApplied = true;
+                return true;
+            }
+
+            if (!TryPrepare(
                     entityManager,
                     entity,
                     attributeId,
@@ -128,11 +175,21 @@ namespace RebornFrame.Spell
                 buffInstanceId,
                 channel);
             var isOverride = IsOverride(channel);
-            var storedWeight = isOverride ? weight : 0;
             if (contributionIndex >= 0)
             {
                 var current = contributions[contributionIndex];
-                if (current.ValueBits == valueBits && current.Weight == storedWeight) return true;
+                if (current.ValueBits == valueBits && current.Weight == storedWeight)
+                {
+                    RememberApplied(
+                        entity,
+                        buffInstanceId,
+                        attributeId,
+                        channel,
+                        valueBits,
+                        storedWeight);
+                    alreadyApplied = true;
+                    return true;
+                }
             }
 
             if (isOverride)
@@ -194,6 +251,13 @@ namespace RebornFrame.Spell
             }
 
             MarkDirty(entityManager, entity, state.Slot, ref state);
+            RememberApplied(
+                entity,
+                buffInstanceId,
+                attributeId,
+                channel,
+                valueBits,
+                storedWeight);
             return true;
         }
 
@@ -209,8 +273,12 @@ namespace RebornFrame.Spell
             Entity entity,
             long buffInstanceId)
         {
-            if (buffInstanceId <= 0
-                || !entityManager.Exists(entity)
+            if (buffInstanceId <= 0) return false;
+
+            BindAppliedWorld(entityManager);
+            if (entityManager.Exists(entity)) ForgetApplied(entity, buffInstanceId);
+
+            if (!entityManager.Exists(entity)
                 || !entityManager.HasBuffer<AttributeModifierContribution>(entity)
                 || !entityManager.HasBuffer<AttributeModifierState>(entity)
                 || !entityManager.HasBuffer<AttributeModifierHeapNode>(entity))
@@ -316,20 +384,45 @@ namespace RebornFrame.Spell
             states = default;
             contributions = default;
             heap = default;
-            if (!IsDefined(channel)
-                || !AttributeAccess.TryResolve(
-                    entityManager,
-                    entity,
-                    attributeId,
-                    out var layout,
-                    out var slot)
+            AttributeValueKind kind;
+            AttributeBehavior behavior;
+            int slot;
+            if (UnitLayoutIndex.TryGet(entityManager, entity, out var known)
+                || entityManager.HasComponent<AttributeLayoutReference>(entity))
+            {
+                var layout = known;
+                if (!layout.IsCreated)
+                {
+                    layout = entityManager.GetComponentData<AttributeLayoutReference>(entity).Value;
+                    UnitLayoutIndex.Remember(entityManager, entity, layout);
+                }
+
+                if (!IsDefined(channel)
+                    || !AttributeLayoutIndex.TryGet(layout, attributeId.Value, out slot, out kind, out behavior))
+                    return false;
+            }
+            else if (!IsDefined(channel)
+                     || !AttributeAccess.TryResolve(
+                         entityManager,
+                         entity,
+                         attributeId,
+                         out var layout,
+                         out slot))
+            {
+                return false;
+            }
+            else
+            {
+                var definition = layout.Value.Value.Entries[slot].Definition;
+                kind = definition.ValueKind;
+                behavior = definition.Behavior;
+            }
+
+            if (!IsValueAllowed(kind, behavior, channel, valueBits)
                 || !entityManager.HasBuffer<AttributeModifierState>(entity)
                 || !entityManager.HasBuffer<AttributeModifierContribution>(entity)
                 || !entityManager.HasBuffer<AttributeModifierHeapNode>(entity))
                 return false;
-
-            ref var entry = ref layout.Value.Value.Entries[slot];
-            if (!IsValueAllowed(entry.Definition, channel, valueBits)) return false;
 
             states = entityManager.GetBuffer<AttributeModifierState>(entity);
             contributions = entityManager.GetBuffer<AttributeModifierContribution>(entity);
@@ -360,17 +453,18 @@ namespace RebornFrame.Spell
         }
 
         private static bool IsValueAllowed(
-            AttributeDefinition definition,
+            AttributeValueKind kind,
+            AttributeBehavior behavior,
             AttributeModifierChannel channel,
             long valueBits)
         {
-            if (definition.Behavior == AttributeBehavior.Marker && !IsOverride(channel)) return false;
+            if (behavior == AttributeBehavior.Marker && !IsOverride(channel)) return false;
 
             if (channel == AttributeModifierChannel.BasePercent
                 || channel == AttributeModifierChannel.ExtraPercent)
                 return true;
 
-            return WideMath.IsRawValueValid(definition.ValueKind, valueBits);
+            return WideMath.IsRawValueValid(kind, valueBits);
         }
 
         private static void MarkDirty(
@@ -534,6 +628,184 @@ namespace RebornFrame.Spell
                     state.HasFinalOverride = has;
                     state.FinalOverrideBits = bits;
                     return;
+            }
+        }
+
+        /// <summary>丢掉全部已写入记录。战斗结束时调用。</summary>
+        internal static void ClearApplied()
+        {
+            AppliedModifiers.Clear();
+            _appliedWorld = 0;
+        }
+
+        static void BindAppliedWorld(EntityManager entityManager)
+        {
+            var world = entityManager.World.SequenceNumber;
+            if (world == _appliedWorld) return;
+
+            AppliedModifiers.Clear();
+            _appliedWorld = world;
+        }
+
+        static bool MatchesApplied(
+            Entity entity,
+            long instanceId,
+            AttributeId attributeId,
+            AttributeModifierChannel channel,
+            long valueBits,
+            int weight)
+        {
+            if (!AppliedModifiers.TryGetValue(instanceId, out var set)) return false;
+
+            return set.Matches(entity, attributeId.Value, (byte)channel, valueBits, weight);
+        }
+
+        static void RememberApplied(
+            Entity entity,
+            long instanceId,
+            AttributeId attributeId,
+            AttributeModifierChannel channel,
+            long valueBits,
+            int weight)
+        {
+            AppliedModifiers.TryGetValue(instanceId, out var set);
+            set.Remember(entity, attributeId.Value, (byte)channel, valueBits, weight);
+            AppliedModifiers[instanceId] = set;
+        }
+
+        static void ForgetApplied(Entity entity, long instanceId)
+        {
+            if (!AppliedModifiers.TryGetValue(instanceId, out var set)) return;
+
+            set.Forget(entity);
+            if (set.Count == 0) AppliedModifiers.Remove(instanceId);
+            else AppliedModifiers[instanceId] = set;
+        }
+
+        struct AppliedModifier
+        {
+            public int EntityIndex;
+            public int EntityVersion;
+            public ulong AttributeId;
+            public byte Channel;
+            public long ValueBits;
+            public int Weight;
+        }
+
+        struct AppliedModifierSet
+        {
+            public AppliedModifier First;
+            public AppliedModifier Second;
+            public AppliedModifier Third;
+            public AppliedModifier Fourth;
+            public byte Count;
+
+            public bool Matches(
+                Entity entity,
+                ulong attributeId,
+                byte channel,
+                long valueBits,
+                int weight)
+            {
+                for (var index = 0; index < Count; index++)
+                {
+                    var item = At(index);
+                    if (item.EntityIndex != entity.Index
+                        || item.EntityVersion != entity.Version
+                        || item.AttributeId != attributeId
+                        || item.Channel != channel
+                        || item.ValueBits != valueBits
+                        || item.Weight != weight)
+                        continue;
+
+                    return true;
+                }
+
+                return false;
+            }
+
+            public void Remember(
+                Entity entity,
+                ulong attributeId,
+                byte channel,
+                long valueBits,
+                int weight)
+            {
+                for (var index = 0; index < Count; index++)
+                {
+                    var item = At(index);
+                    if (item.EntityIndex != entity.Index
+                        || item.EntityVersion != entity.Version
+                        || item.AttributeId != attributeId
+                        || item.Channel != channel)
+                        continue;
+
+                    item.ValueBits = valueBits;
+                    item.Weight = weight;
+                    Set(index, item);
+                    return;
+                }
+
+                if (Count >= 4) return;
+
+                Set(Count, new AppliedModifier
+                {
+                    EntityIndex = entity.Index,
+                    EntityVersion = entity.Version,
+                    AttributeId = attributeId,
+                    Channel = channel,
+                    ValueBits = valueBits,
+                    Weight = weight
+                });
+                Count++;
+            }
+
+            public void Forget(Entity entity)
+            {
+                for (var index = 0; index < Count;)
+                {
+                    var item = At(index);
+                    if (item.EntityIndex != entity.Index || item.EntityVersion != entity.Version)
+                    {
+                        index++;
+                        continue;
+                    }
+
+                    var last = Count - 1;
+                    if (index != last) Set(index, At(last));
+
+                    Count--;
+                }
+            }
+
+            AppliedModifier At(int index)
+            {
+                switch (index)
+                {
+                    case 0: return First;
+                    case 1: return Second;
+                    case 2: return Third;
+                    default: return Fourth;
+                }
+            }
+
+            void Set(int index, AppliedModifier value)
+            {
+                switch (index)
+                {
+                    case 0:
+                        First = value;
+                        return;
+                    case 1:
+                        Second = value;
+                        return;
+                    case 2:
+                        Third = value;
+                        return;
+                    default:
+                        Fourth = value;
+                        return;
+                }
             }
         }
     }

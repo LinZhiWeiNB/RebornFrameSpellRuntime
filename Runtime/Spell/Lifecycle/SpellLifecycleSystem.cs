@@ -35,7 +35,6 @@ namespace RebornFrame.Spell
         private NativeList<long> _instanceIds;
         private NativeList<byte> _signalBytes;
         private NativeList<PendingSpellSignalRequest> _signals;
-        private NativeList<ulong> _conditionRequests;
         private NativeList<ulong> _targets;
         private NativeList<SpellUnitRef> _units;
 
@@ -54,7 +53,6 @@ namespace RebornFrame.Spell
             _signalBytes = new NativeList<byte>(64, Allocator.Persistent);
             _instanceIds = new NativeList<long>(16, Allocator.Persistent);
             _targets = new NativeList<ulong>(16, Allocator.Persistent);
-            _conditionRequests = new NativeList<ulong>(16, Allocator.Persistent);
         }
 
         /// <summary>
@@ -72,7 +70,6 @@ namespace RebornFrame.Spell
             Dispose(ref _signalBytes);
             Dispose(ref _instanceIds);
             Dispose(ref _targets);
-            Dispose(ref _conditionRequests);
         }
 
         /// <summary>
@@ -84,18 +81,26 @@ namespace RebornFrame.Spell
             if (!TryPrepare(ref state, out var entityManager, out var singleton, out var catalog, out var tags))
                 return;
 
-            DecrementCooldowns(entityManager);
-            DrainCasts(entityManager, singleton);
-            ProcessCasts(entityManager, singleton, catalog, tags);
-            DrainGrants(entityManager, singleton);
-            ProcessGrants(entityManager, singleton, catalog, tags);
-            DrainCancels(entityManager, singleton);
-            ProcessCancels(entityManager, singleton, catalog, tags);
-            Advance(entityManager, singleton, catalog, tags);
-            DrainSignals(entityManager, singleton);
-            ProcessSignals(entityManager, singleton, catalog, tags);
-            FinishInstantCasts(entityManager, singleton, catalog, tags);
-            ClearBorn(entityManager);
+            BuffAccess.BeginCommandBatch(entityManager);
+            try
+            {
+                DecrementCooldowns(entityManager);
+                DrainCasts(entityManager, singleton);
+                ProcessCasts(entityManager, singleton, catalog, tags);
+                DrainGrants(entityManager, singleton);
+                ProcessGrants(entityManager, singleton, catalog, tags);
+                DrainCancels(entityManager, singleton);
+                ProcessCancels(entityManager, singleton, catalog, tags);
+                Advance(entityManager, singleton, catalog, tags);
+                DrainSignals(entityManager, singleton);
+                ProcessSignals(entityManager, singleton, catalog, tags);
+                FinishInstantCasts(entityManager, singleton, catalog, tags);
+                ClearBorn(entityManager);
+            }
+            finally
+            {
+                BuffAccess.EndCommandBatch(entityManager);
+            }
         }
 
         private bool TryPrepare(
@@ -715,7 +720,7 @@ namespace RebornFrame.Spell
             for (var pick = 0; pick < picked.Length; pick++)
                 picked[pick] = _targets[pick];
 #endif
-            ConfirmConditions(entityManager, entity, catalog, evt);
+            ConfirmConditions(entityManager, entity, singleton, evt);
             if (_targets.Length == 0)
             {
                 var reason = SpellDebugReason.NoTagHit;
@@ -843,77 +848,46 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     给收集到的单位写入条件。全部条件通过后才保留该单位。
+        ///     用事件上的公式筛选收集到的单位。没有公式时全部保留。结果大于 0 才留下。
         /// </summary>
         private void ConfirmConditions(
             EntityManager entityManager,
             Entity source,
-            BlobAssetReference<SpellCatalogBlob> catalog,
+            Entity singleton,
             SpellEventDefinition evt)
         {
-            if (evt.TargetConditionCount == 0 || _targets.Length == 0) return;
+            if (evt.TargetCondition < 0 || _targets.Length == 0) return;
 
-            if (!SliceFits(
-                    evt.TargetConditionStart,
-                    evt.TargetConditionCount,
-                    catalog.Value.ConditionChecks.Length))
+            if (!entityManager.HasComponent<SpellConditionPrograms>(singleton))
             {
                 _targets.Clear();
                 return;
             }
 
-            _conditionRequests.Clear();
-            for (var index = 0; index < _targets.Length; index++)
+            var programs = entityManager.GetComponentData<SpellConditionPrograms>(singleton).Items;
+            if (programs == null || (uint)evt.TargetCondition >= (uint)programs.Length)
             {
-                var target = _targets[index];
-                var unitIndex = IndexOf(target);
-                if (unitIndex < 0)
-                {
-                    _conditionRequests.Add(0);
-                    continue;
-                }
-
-                var requestId = ConditionAccess.AllocateRequestId(entityManager);
-                _conditionRequests.Add(requestId);
-                var targetEntity = _units[unitIndex].Entity;
-                ref var blob = ref catalog.Value;
-                for (var conditionIndex = 0; conditionIndex < evt.TargetConditionCount; conditionIndex++)
-                {
-                    var condition = blob.ConditionChecks[evt.TargetConditionStart + conditionIndex];
-                    ConditionAccess.Add(
-                        entityManager,
-                        targetEntity,
-                        requestId,
-                        condition.Type,
-                        source,
-                        ref blob.Parameters,
-                        condition.ParameterStart,
-                        condition.ParameterCount);
-                }
+                _targets.Clear();
+                return;
             }
 
-            ConditionAccess.Evaluate(entityManager.World);
+            var program = programs[evt.TargetCondition];
+            var sourceId = entityManager.HasComponent<SpellStableId>(source)
+                ? entityManager.GetComponentData<SpellStableId>(source).Value
+                : 0UL;
             var write = 0;
             for (var index = 0; index < _targets.Length; index++)
             {
                 var target = _targets[index];
-                var requestId = _conditionRequests[index];
-                var unitIndex = requestId == 0 ? -1 : IndexOf(target);
-                var passed = false;
-                if (unitIndex >= 0
-                    && ConditionAccess.TryGetResult(
-                        entityManager,
-                        _units[unitIndex].Entity,
-                        requestId,
-                        out passed)
-                    && passed)
+                var request = new BuffEffectRequest
                 {
-                    _targets[write] = target;
-                    write++;
-                }
+                    TargetStableId = target,
+                    SourceStableId = sourceId
+                };
+                if (!program.TryPass(new BuffEffectContext(entityManager, request))) continue;
 
-                if (unitIndex >= 0)
-                    ConditionAccess.Remove(entityManager, _units[unitIndex].Entity, requestId);
+                _targets[write] = target;
+                write++;
             }
 
             _targets.Resize(write, NativeArrayOptions.UninitializedMemory);

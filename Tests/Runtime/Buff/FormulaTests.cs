@@ -1,5 +1,8 @@
+using System;
 using FixedMathSharp;
 using NUnit.Framework;
+using Unity.Collections;
+using Unity.Entities;
 
 namespace RebornFrame.Spell.Tests
 {
@@ -33,6 +36,8 @@ namespace RebornFrame.Spell.Tests
             Assert.IsFalse(FormulaProgram.TryEvaluate("1 / 0", in context, out _));
             Assert.IsFalse(FormulaProgram.TryCompile("2 +", out _, out _));
             Assert.IsFalse(FormulaProgram.TryCompile("属性(", out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("目标 == 0", out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("目标 > 来源", out _, out _));
         }
 
         /// <summary>
@@ -73,6 +78,96 @@ namespace RebornFrame.Spell.Tests
             Assert.AreEqual(new Fixed64(34), value);
             Assert.IsTrue(FormulaProgram.TryEvaluate("原层数 + 原剩余", in context, out var previous));
             Assert.AreEqual(new Fixed64(10), previous);
+        }
+
+        /// <summary>
+        ///     比较和 & | ! 的优先级低于比较。大于 0 才算条件成立，除以 0 视为假。
+        /// </summary>
+        [Test]
+        public void Condition_UsesComparisonAndLogic()
+        {
+            var context = default(BuffEffectContext);
+            Assert.IsTrue(FormulaProgram.TryCompile("2 > 1 & 3 <= 3 | 0", out var program, out _));
+            Assert.IsTrue(program.TryPass(in context));
+            Assert.IsTrue(FormulaProgram.TryCompile("!(1 > 2)", out var negated, out _));
+            Assert.IsTrue(negated.TryPass(in context));
+            Assert.IsTrue(FormulaProgram.TryCompile("1 & 0", out var failed, out _));
+            Assert.IsFalse(failed.TryPass(in context));
+            Assert.IsTrue(FormulaProgram.TryCompile("1 / 0", out var broken, out _));
+            Assert.IsFalse(broken.TryPass(in context));
+            Assert.IsTrue(FormulaProgram.TryCompile("目标 != 来源", out var other, out _));
+            Assert.IsTrue(other.TryPass(in context));
+            Assert.IsTrue(FormulaProgram.TryCompile("目标 == 来源", out var same, out _));
+            Assert.IsFalse(same.TryPass(in context));
+        }
+
+        /// <summary>
+        ///     单位布局里没有的属性让整段公式得到 0。有这个属性的布局仍按公式计算。
+        ///     两套布局的槽位缓存都在这次计算时才建立。
+        /// </summary>
+        [Test]
+        public void MissingAttribute_ReturnsZero()
+        {
+            var presentId = AttributeId.Combine(1, 2);
+            var missingId = AttributeId.Combine(9, 9);
+            var catalog = AttributeCatalog.Build(
+                new[] { Definition(presentId), Definition(missingId) },
+                Allocator.Persistent);
+            var narrow = AttributeCatalog.BuildLayout(
+                catalog,
+                new[] { new UnitAttributePresetEntry { Id = presentId } },
+                Allocator.Persistent);
+            var wide = AttributeCatalog.BuildLayout(
+                catalog,
+                new[]
+                {
+                    new UnitAttributePresetEntry { Id = presentId },
+                    new UnitAttributePresetEntry { Id = missingId }
+                },
+                Allocator.Persistent);
+            using var world = new World("FormulaLayout");
+            try
+            {
+                var entityManager = world.EntityManager;
+                AttributeAccess.CreateCatalogSingleton(entityManager, catalog);
+                var narrowUnit = entityManager.CreateEntity();
+                var wideUnit = entityManager.CreateEntity();
+                AttributeAccess.InitializeUnit(entityManager, narrowUnit, narrow);
+                AttributeAccess.InitializeUnit(entityManager, wideUnit, wide);
+                entityManager.AddComponentData(narrowUnit, new SpellStableId { Value = 1 });
+                entityManager.AddComponentData(wideUnit, new SpellStableId { Value = 2 });
+                SpellStableIdIndex.Synchronize(entityManager);
+
+                var missingContext = new BuffEffectContext(
+                    entityManager,
+                    new BuffEffectRequest { TargetStableId = 1 });
+                Assert.IsTrue(FormulaProgram.TryEvaluate("属性(目标, 9:9) + 4", in missingContext, out var missing));
+                Assert.AreEqual(Fixed64.Zero, missing);
+
+                var presentContext = new BuffEffectContext(
+                    entityManager,
+                    new BuffEffectRequest { TargetStableId = 2 });
+                Assert.IsTrue(FormulaProgram.TryEvaluate("属性(目标, 9:9) + 4", in presentContext, out var present));
+                Assert.AreEqual(new Fixed64(4), present);
+            }
+            finally
+            {
+                AttributeLayoutIndex.Clear();
+                FormulaProgram.ClearCache();
+                narrow.Dispose();
+                wide.Dispose();
+                catalog.Dispose();
+            }
+        }
+
+        static AttributeDefinition Definition(AttributeId id)
+        {
+            return new AttributeDefinition
+            {
+                Id = id,
+                ValueKind = AttributeValueKind.Int32,
+                Behavior = AttributeBehavior.Numeric
+            };
         }
 
         /// <summary>

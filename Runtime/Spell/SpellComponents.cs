@@ -3,6 +3,13 @@ using Unity.Entities;
 
 namespace RebornFrame.Spell
 {
+    /// <summary>法术收集条件编译好的公式，下标写在事件上。</summary>
+    public sealed class SpellConditionPrograms : IComponentData
+    {
+        /// <summary>与目录构建时的公式表顺序一致。</summary>
+        public FormulaProgram[] Items = Array.Empty<FormulaProgram>();
+    }
+
     /// <summary>World 中冻结的法术目录。</summary>
     internal struct SpellCatalogReference : IComponentData
     {

@@ -131,6 +131,7 @@ namespace RebornFrame.Spell
             ValidateCurrentOverrides(layout, currentOverrides);
 
             entityManager.AddComponentData(entity, new AttributeLayoutReference { Value = layout });
+            UnitLayoutIndex.Remember(entityManager, entity, layout);
             AttributeModifierAccess.AttachToUnit(entityManager, entity, layout);
             AttributeCurrentValueAccess.AttachToUnit(entityManager, entity);
             entityManager.AddBuffer<AttributeValueSlot>(entity);
@@ -172,6 +173,7 @@ namespace RebornFrame.Spell
             ValidateLayoutCatalog(layout, catalog);
             ValidateCurrentOverrides(layout, currentOverrides);
             entityManager.SetComponentData(entity, new AttributeLayoutReference { Value = layout });
+            UnitLayoutIndex.Remember(entityManager, entity, layout);
 
             AttributeModifierAccess.FillNewStates(entityManager, entity, layout, stableId);
             var values = entityManager.GetBuffer<AttributeValueSlot>(entity);

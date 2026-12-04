@@ -19,7 +19,8 @@ namespace RebornFrame.Spell
         /// <exception cref="InvalidOperationException">World 中已经存在法术目录。</exception>
         public static Entity CreateCatalogSingleton(
             EntityManager entityManager,
-            BlobAssetReference<SpellCatalogBlob> catalog)
+            BlobAssetReference<SpellCatalogBlob> catalog,
+            FormulaProgram[] conditions)
         {
             if (!catalog.IsCreated) throw new ArgumentException("法术目录尚未创建。", nameof(catalog));
 
@@ -29,6 +30,10 @@ namespace RebornFrame.Spell
 
             var entity = entityManager.CreateEntity();
             entityManager.AddComponentData(entity, new SpellCatalogReference { Value = catalog });
+            entityManager.AddComponentData(entity, new SpellConditionPrograms
+            {
+                Items = conditions ?? Array.Empty<FormulaProgram>()
+            });
             entityManager.AddComponentData(entity, new SpellSimulationState());
             entityManager.AddBuffer<PendingSpellCastRequest>(entity);
             entityManager.AddBuffer<PendingSpellAimByte>(entity);
@@ -38,6 +43,40 @@ namespace RebornFrame.Spell
             entityManager.AddBuffer<PendingSpellSignalByte>(entity);
             entityManager.AddBuffer<SpellResolvedEvent>(entity);
             return entity;
+        }
+
+        /// <summary>
+        ///     开始一个阶段的法术命令批次。施法、授予、取消、收回、信号和施法标记共用缓冲和序号。
+        /// </summary>
+        /// <param name="entityManager">目录所在 World。</param>
+        public static void BeginCommandBatch(EntityManager entityManager)
+        {
+            SpellCommandBatch.Begin(entityManager);
+        }
+
+        /// <summary>
+        ///     允许这一阶段把法术命令收成一批。第一条命令到来时才打开，没有命令则不查找目录。
+        /// </summary>
+        /// <param name="entityManager">目录所在 World。</param>
+        public static void ArmCommandBatch(EntityManager entityManager)
+        {
+            SpellCommandBatch.Arm(entityManager);
+        }
+
+        /// <summary>结束允许状态。这一阶段里如果已经打开批次，同时写回序号和标记。</summary>
+        /// <param name="entityManager">目录所在 World。</param>
+        public static void DisarmCommandBatch(EntityManager entityManager)
+        {
+            SpellCommandBatch.Disarm(entityManager);
+        }
+
+        /// <summary>
+        ///     结束法术命令批次，并把请求序号、施法标记写回一次。
+        /// </summary>
+        /// <param name="entityManager">目录所在 World。</param>
+        public static void EndCommandBatch(EntityManager entityManager)
+        {
+            SpellCommandBatch.End(entityManager);
         }
 
         /// <summary>
@@ -73,17 +112,27 @@ namespace RebornFrame.Spell
         /// <returns>分配成功时为 true。</returns>
         public static bool TryAllocateCastMark(EntityManager entityManager, out long castMark)
         {
+            if (SpellCommandBatch.IsArmed(entityManager)) SpellCommandBatch.OpenArmed(entityManager);
+
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                castMark = SpellCommandBatch.AllocateMark();
+                return true;
+            }
+
             if (!TryGetSingleton(entityManager, out var singleton))
             {
                 castMark = 0;
                 return false;
             }
 
+            var markStart = SpellDebug.Clock();
             var state = entityManager.GetComponentData<SpellSimulationState>(singleton);
             if (state.LastCastMark == long.MaxValue) throw new InvalidOperationException("施法标记已耗尽。");
 
             state.LastCastMark++;
             entityManager.SetComponentData(singleton, state);
+            SpellDebug.Accumulate(ref SpellDebug.SpellCastMark, markStart);
             castMark = state.LastCastMark;
             return true;
         }
@@ -178,13 +227,22 @@ namespace RebornFrame.Spell
                 || ownerStableId == 0
                 || castMark < 0
                 || aimLength > LibrarySpell.MaxAimBytes
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
-            var aimOffset = entityManager.GetBuffer<PendingSpellAimByte>(singleton).Length;
+            var writeStart = SpellDebug.Clock();
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                SpellCommandBatch.AppendCast(
+                    entityManager, requestId, spellId, ownerStableId, castMark, aim, aimLength);
+                SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
+                return true;
+            }
+
+            var aimBytes = entityManager.GetBuffer<PendingSpellAimByte>(singleton);
+            var aimOffset = aimBytes.Length;
             for (var index = 0; index < aimLength; index++)
-                entityManager.GetBuffer<PendingSpellAimByte>(singleton).Add(new PendingSpellAimByte
+                aimBytes.Add(new PendingSpellAimByte
                 {
                     Value = aim[index]
                 });
@@ -198,6 +256,7 @@ namespace RebornFrame.Spell
                 AimOffset = aimOffset,
                 AimLength = aimLength
             });
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
             return true;
         }
 
@@ -230,10 +289,18 @@ namespace RebornFrame.Spell
             if (spellId.Value == 0
                 || ownerStableId == 0
                 || castMark < 0
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                SpellCommandBatch.AppendGrant(
+                    entityManager, requestId, spellId, ownerStableId, castMark);
+                SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingSpellGrantRequest>(singleton).Add(new PendingSpellGrantRequest
             {
                 RequestId = requestId,
@@ -241,6 +308,7 @@ namespace RebornFrame.Spell
                 OwnerStableId = ownerStableId,
                 CastMark = castMark
             });
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
             return true;
         }
 
@@ -252,15 +320,25 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public static bool TryCancel(EntityManager entityManager, long instanceId)
         {
-            if (instanceId <= 0 || !TryGetSingleton(entityManager, out var singleton)) return false;
+            if (instanceId <= 0 || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
+                return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                SpellCommandBatch.AppendCancel(
+                    entityManager, requestId, instanceId, default, 0, SpellEndReason.Cancelled);
+                SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingSpellCancelRequest>(singleton).Add(new PendingSpellCancelRequest
             {
                 RequestId = requestId,
                 InstanceId = instanceId,
                 Reason = SpellEndReason.Cancelled
             });
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
             return true;
         }
 
@@ -273,10 +351,19 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public static bool TryRevoke(EntityManager entityManager, SpellId spellId, ulong ownerStableId)
         {
-            if (spellId.Value == 0 || ownerStableId == 0 || !TryGetSingleton(entityManager, out var singleton))
+            if (spellId.Value == 0 || ownerStableId == 0
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
+            var writeStart = SpellDebug.Clock();
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                SpellCommandBatch.AppendCancel(
+                    entityManager, requestId, 0, spellId, ownerStableId, SpellEndReason.Revoked);
+                SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
+                return true;
+            }
+
             entityManager.GetBuffer<PendingSpellCancelRequest>(singleton).Add(new PendingSpellCancelRequest
             {
                 RequestId = requestId,
@@ -284,6 +371,7 @@ namespace RebornFrame.Spell
                 OwnerStableId = ownerStableId,
                 Reason = SpellEndReason.Revoked
             });
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
             return true;
         }
 
@@ -306,13 +394,28 @@ namespace RebornFrame.Spell
             var length = payload?.Length ?? 0;
             if (signalId.Value == 0
                 || length > LibraryBuff.MaxSignalPayloadBytes
-                || !TryGetSingleton(entityManager, out var singleton))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
-            var requestId = AllocateRequestId(entityManager, singleton);
-            var offset = entityManager.GetBuffer<PendingSpellSignalByte>(singleton).Length;
+            var writeStart = SpellDebug.Clock();
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                SpellCommandBatch.AppendSignal(
+                    entityManager,
+                    requestId,
+                    signalId,
+                    sourceStableId,
+                    subjectStableId,
+                    payload,
+                    length);
+                SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
+                return true;
+            }
+
+            var signalBytes = entityManager.GetBuffer<PendingSpellSignalByte>(singleton);
+            var offset = signalBytes.Length;
             for (var index = 0; index < length; index++)
-                entityManager.GetBuffer<PendingSpellSignalByte>(singleton).Add(new PendingSpellSignalByte
+                signalBytes.Add(new PendingSpellSignalByte
                 {
                     Value = payload[index]
                 });
@@ -326,6 +429,7 @@ namespace RebornFrame.Spell
                 PayloadOffset = offset,
                 PayloadLength = length
             });
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
             return true;
         }
 
@@ -359,27 +463,56 @@ namespace RebornFrame.Spell
             return BuffEffectSystems.TryFindStableId(entityManager, stableId, out entity);
         }
 
+        private static bool TryPrepareCommand(
+            EntityManager entityManager,
+            out ulong requestId,
+            out Entity singleton)
+        {
+            if (SpellCommandBatch.IsArmed(entityManager)) SpellCommandBatch.OpenArmed(entityManager);
+
+            if (SpellCommandBatch.IsActive(entityManager))
+            {
+                singleton = Entity.Null;
+                requestId = SpellCommandBatch.Allocate();
+                return true;
+            }
+
+            if (!TryGetSingleton(entityManager, out singleton))
+            {
+                requestId = 0;
+                return false;
+            }
+
+            requestId = AllocateRequestId(entityManager, singleton);
+            return true;
+        }
+
         private static bool TryGetSingleton(EntityManager entityManager, out Entity entity)
         {
+            var start = SpellDebug.Clock();
             using var query =
                 entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellCatalogReference>());
             if (query.CalculateEntityCount() != 1)
             {
                 entity = Entity.Null;
+                SpellDebug.Accumulate(ref SpellDebug.SpellCommandQuery, start);
                 return false;
             }
 
             entity = query.GetSingletonEntity();
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandQuery, start);
             return true;
         }
 
         private static ulong AllocateRequestId(EntityManager entityManager, Entity singleton)
         {
+            var start = SpellDebug.Clock();
             var state = entityManager.GetComponentData<SpellSimulationState>(singleton);
             if (state.LastRequestId == ulong.MaxValue) throw new InvalidOperationException("法术请求 ID 已耗尽。");
 
             state.LastRequestId++;
             entityManager.SetComponentData(singleton, state);
+            SpellDebug.Accumulate(ref SpellDebug.SpellCommandId, start);
             return state.LastRequestId;
         }
     }

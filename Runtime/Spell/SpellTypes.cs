@@ -141,9 +141,9 @@ namespace RebornFrame.Spell
         public BuffSignalId SignalId;
 
         /// <summary>
-        ///     收集命中后附加的条件。同一个目标上的条件全部通过才保留该目标。
+        ///     收集命中后的公式条件。空公式不筛选。结果大于 0 才保留目标，公式无法运行时视为假。
         /// </summary>
-        public List<SpellConditionAuthoring> TargetConditions = new();
+        public string TargetCondition = string.Empty;
 
         /// <summary>
         ///     这次事件要收集的 Tag。单位命中其中任一 Tag 即进入条件检查。
@@ -205,13 +205,4 @@ namespace RebornFrame.Spell
         public SpellPresentationTrackId TypeId;
     }
 
-    /// <summary>收集到单位后要检查的一条条件。</summary>
-    public sealed class SpellConditionAuthoring
-    {
-        /// <summary>条件参数。空数组表示没有参数。</summary>
-        public byte[] Parameters = Array.Empty<byte>();
-
-        /// <summary>条件类型。</summary>
-        public ConditionTypeId Type;
-    }
 }

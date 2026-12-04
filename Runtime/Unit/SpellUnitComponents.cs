@@ -11,7 +11,6 @@ namespace RebornFrame.Spell
     {
         private static ComponentTypeSet _first;
         private static ComponentTypeSet _second;
-        private static ComponentTypeSet _conditions;
         private static bool _ready;
 
         /// <summary>给一个已经存在的单位挂上全部运行时组件。缓冲是空的，数值由调用方写入。</summary>
@@ -36,7 +35,6 @@ namespace RebornFrame.Spell
 
         /// <summary>
         ///     卸下这一批单位的运行时组件。没有的组件会跳过，游戏自己的组件留在实体上。
-        ///     条件缓冲不在固定两组里，有过条件检查的单位再单独搬一次。
         /// </summary>
         /// <param name="entityManager">单位所在 World 的实体管理器。</param>
         /// <param name="entities">这一批已经结束模拟的单位。</param>
@@ -45,9 +43,9 @@ namespace RebornFrame.Spell
             if (entities.Length == 0) return;
 
             EnsureSets();
+            UnitLayoutIndex.Forget(entityManager, entities);
             entityManager.RemoveComponent(entities, in _first);
             entityManager.RemoveComponent(entities, in _second);
-            entityManager.RemoveComponent(entities, in _conditions);
         }
 
         private static void EnsureSets()
@@ -84,12 +82,6 @@ namespace RebornFrame.Spell
                 ComponentType.ReadWrite<SpellCooldownElement>(),
                 ComponentType.ReadWrite<SpellEventCooldownElement>(),
                 ComponentType.ReadWrite<SpellResolvedEvent>(),
-            });
-            _conditions = new ComponentTypeSet(new[]
-            {
-                ComponentType.ReadWrite<ConditionCheckElement>(),
-                ComponentType.ReadWrite<ConditionParameterElement>(),
-                ComponentType.ReadWrite<ConditionResultElement>(),
             });
             _ready = true;
         }

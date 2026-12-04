@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using FixedMathSharp;
+using Unity.Entities;
 
 namespace RebornFrame.Spell
 {
@@ -24,6 +24,16 @@ namespace RebornFrame.Spell
         const byte OpTag = 8;
         const byte OpCall = 9;
         const byte OpBuff = 10;
+        const byte OpGt = 11;
+        const byte OpGe = 12;
+        const byte OpEq = 13;
+        const byte OpNe = 14;
+        const byte OpLe = 15;
+        const byte OpLt = 16;
+        const byte OpAnd = 17;
+        const byte OpOr = 18;
+        const byte OpNot = 19;
+        const byte OpSame = 20;
 
         static readonly Dictionary<string, FormulaProgram> Cache =
             new Dictionary<string, FormulaProgram>(StringComparer.Ordinal);
@@ -44,7 +54,7 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     编译公式。空公式得到 0。同一段源码只编译一次。
+        ///     编译公式。空公式得到 0。同一段源码只在第一次用到时编译一次。
         /// </summary>
         /// <param name="source">公式源码。</param>
         /// <param name="program">编译结果。</param>
@@ -67,6 +77,12 @@ namespace RebornFrame.Spell
             return true;
         }
 
+        /// <summary>丢掉已编译公式。</summary>
+        internal static void ClearCache()
+        {
+            Cache.Clear();
+        }
+
         /// <summary>
         ///     用效果目标上的属性和标签计算结果。除以 0 时失败。
         /// </summary>
@@ -82,6 +98,11 @@ namespace RebornFrame.Spell
         bool Evaluate(in BuffEffectContext context, in BuffEffectContext.FormulaUnits units, out Fixed64 value)
         {
             value = default;
+            var count = _code.Length;
+            Span<int> slots = stackalloc int[count];
+            Span<byte> kinds = stackalloc byte[count];
+            if (!PrepareAttributeSlots(in context, in units, slots, kinds)) return true;
+
             var depth = _maxStack <= 0 ? 1 : _maxStack;
             Span<Fixed64> stack = stackalloc Fixed64[depth];
             var top = 0;
@@ -116,13 +137,41 @@ namespace RebornFrame.Spell
                         stack[top - 1] /= stack[top];
                         break;
                     case OpAttr:
-                        stack[top++] = ReadAttribute(in context, in units, instruction.Arg, instruction.Id);
+                        stack[top++] = ReadAttribute(
+                            in context,
+                            in units,
+                            in instruction,
+                            slots[index],
+                            kinds[index]);
                         break;
                     case OpTag:
                         stack[top++] = ReadTag(in context, in units, instruction.Arg, instruction.Id);
                         break;
                     case OpBuff:
                         stack[top++] = (Fixed64)BuffNumber(context.Request, instruction.Arg);
+                        break;
+                    case OpSame:
+                        stack[top++] = UnitsMatch(in units, instruction.Arg) ? Fixed64.One : Fixed64.Zero;
+                        break;
+                    case OpGt:
+                    case OpGe:
+                    case OpEq:
+                    case OpNe:
+                    case OpLe:
+                    case OpLt:
+                        top--;
+                        stack[top - 1] = Compare(instruction.Op, stack[top - 1], stack[top]);
+                        break;
+                    case OpAnd:
+                        top--;
+                        stack[top - 1] = Truth(stack[top - 1]) && Truth(stack[top]) ? Fixed64.One : Fixed64.Zero;
+                        break;
+                    case OpOr:
+                        top--;
+                        stack[top - 1] = Truth(stack[top - 1]) || Truth(stack[top]) ? Fixed64.One : Fixed64.Zero;
+                        break;
+                    case OpNot:
+                        stack[top - 1] = Truth(stack[top - 1]) ? Fixed64.Zero : Fixed64.One;
                         break;
                     case OpCall:
                         if (!FormulaElements.TryFunction((int)instruction.Id, out var function)) return false;
@@ -141,6 +190,82 @@ namespace RebornFrame.Spell
 
             value = stack[0];
             return true;
+        }
+
+        /// <summary>
+        ///     把公式当条件。结果大于 0 为真。编译结果能算，但这次除以 0 或指令失败时为假。
+        /// </summary>
+        /// <param name="context">来源和目标已经写在效果请求上的上下文。</param>
+        /// <returns>条件成立时为 true。</returns>
+        public bool TryPass(in BuffEffectContext context)
+        {
+            return Evaluate(in context, out var value) && value.m_rawValue > 0;
+        }
+
+        static bool Truth(Fixed64 value)
+        {
+            return value.m_rawValue > 0;
+        }
+
+        /// <summary>
+        ///     比较两个单位是不是同一个实体。参数低字节、高字节各是一边，0 目标，1 来源。缺一边就是不相等。
+        /// </summary>
+        static bool UnitsMatch(in BuffEffectContext.FormulaUnits units, ushort sides)
+        {
+            var left = sides & 0xFF;
+            var right = sides >> 8;
+            if (!TrySlot(in units, left, out var leftEntity)) return false;
+
+            if (left == right) return true;
+
+            if (!TrySlot(in units, right, out var rightEntity)) return false;
+
+            return leftEntity == rightEntity;
+        }
+
+        static bool TrySlot(in BuffEffectContext.FormulaUnits units, int slot, out Entity entity)
+        {
+            switch (slot)
+            {
+                case 0:
+                    entity = units.Target;
+                    return units.HasTarget;
+                case 1:
+                    entity = units.Source;
+                    return units.HasSource;
+                default:
+                    entity = Entity.Null;
+                    return false;
+            }
+        }
+
+        static Fixed64 Compare(byte op, Fixed64 left, Fixed64 right)
+        {
+            var difference = left.m_rawValue.CompareTo(right.m_rawValue);
+            var passed = false;
+            switch (op)
+            {
+                case OpGt:
+                    passed = difference > 0;
+                    break;
+                case OpGe:
+                    passed = difference >= 0;
+                    break;
+                case OpEq:
+                    passed = difference == 0;
+                    break;
+                case OpNe:
+                    passed = difference != 0;
+                    break;
+                case OpLe:
+                    passed = difference <= 0;
+                    break;
+                case OpLt:
+                    passed = difference < 0;
+                    break;
+            }
+
+            return passed ? Fixed64.One : Fixed64.Zero;
         }
 
         /// <summary>
@@ -197,15 +322,26 @@ namespace RebornFrame.Spell
             bits = fallback;
             if (string.IsNullOrWhiteSpace(formula)) return true;
 
-            if (!TryCompile(formula, out var program, out _)) return false;
+            var compileStart = SpellDebug.Clock();
+            var compiled = TryCompile(formula, out var program, out _);
+            SpellDebug.Accumulate(ref SpellDebug.FormulaCompile, compileStart);
+            if (!compiled) return false;
 
+            var kindKnown = FormulaResults.TryGet(context.Request.BindingIndex, out var kind);
             var mask = program._units;
-            if (!percent) mask |= 1;
+            if (!percent && !kindKnown) mask |= 1;
 
+            var lookupBefore = SpellDebug.LookupTicks();
+            var prepareStart = SpellDebug.Clock();
             context.PrepareFormula(mask, program._tags, out var units);
-            var evalStart = Stopwatch.GetTimestamp();
+            SpellDebug.AccumulateExceptLookup(ref SpellDebug.FormulaPrepare, prepareStart, lookupBefore);
+            var readBefore = SpellDebug.AttributeRead;
+            var tagBefore = SpellDebug.FormulaTag;
+            var evalStart = SpellDebug.Clock();
             var evaluated = program.Evaluate(in context, in units, out var value);
-            SpellDebug.FormulaEval += Stopwatch.GetTimestamp() - evalStart;
+            SpellDebug.FormulaEval += SpellDebug.Clock() - evalStart
+                - (SpellDebug.AttributeRead - readBefore)
+                - (SpellDebug.FormulaTag - tagBefore);
             if (!evaluated) return false;
 
             if (percent)
@@ -214,13 +350,31 @@ namespace RebornFrame.Spell
                 return true;
             }
 
+            if (kindKnown)
+            {
+                if (kind == AttributeValueKind.Fixed64)
+                {
+                    bits = value.m_rawValue;
+                    return true;
+                }
+
+                if (kind == AttributeValueKind.Bool)
+                {
+                    bits = value.m_rawValue == 0 ? 0L : 1L;
+                    return true;
+                }
+
+                bits = (long)value;
+                return true;
+            }
+
             AttributeSnapshot snapshot = default;
             var hasSnapshot = false;
             if (units.HasTarget)
             {
-                var readStart = Stopwatch.GetTimestamp();
+                var readStart = SpellDebug.Clock();
                 hasSnapshot = context.TryReadUnitAttribute(units.Target, attribute, out snapshot);
-                SpellDebug.AttributeRead += Stopwatch.GetTimestamp() - readStart;
+                SpellDebug.AttributeRead += SpellDebug.Clock() - readStart;
             }
 
             if (hasSnapshot)
@@ -243,37 +397,53 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
+        ///     按这次单位的布局取属性槽位。单位在、布局里没有该属性时整段公式为 0。
+        ///     单位不在时这一项读数是 0，公式继续算。
+        /// </summary>
+        bool PrepareAttributeSlots(
+            in BuffEffectContext context,
+            in BuffEffectContext.FormulaUnits units,
+            Span<int> slots,
+            Span<byte> kinds)
+        {
+            for (var index = 0; index < _code.Length; index++)
+            {
+                slots[index] = -1;
+                if (_code[index].Op != OpAttr) continue;
+
+                if (!TrySlot(in units, _code[index].Arg >> 8, out var entity)) continue;
+
+                var readStart = SpellDebug.Clock();
+                var found = context.TryAttributeSlot(_code[index].Id, entity, out var slot, out var kind);
+                SpellDebug.Accumulate(ref SpellDebug.AttributeRead, readStart);
+                if (!found) return false;
+
+                slots[index] = slot;
+                kinds[index] = (byte)kind;
+            }
+
+            return true;
+        }
+
+        /// <summary>
         ///     按已经解析的单位和取值读属性。高字节是单位，0 目标，1 来源。低字节是取值。
+        ///     槽位来自这套单位布局的缓存。没有单位时这一项是 0。
         /// </summary>
         static Fixed64 ReadAttribute(
             in BuffEffectContext context,
             in BuffEffectContext.FormulaUnits units,
-            int packed,
-            ulong id)
+            in Instruction instruction,
+            int slot,
+            byte kindBits)
         {
-            var source = (packed >> 8) == 1;
-            if (source ? !units.HasSource : !units.HasTarget) return Fixed64.Zero;
+            if (slot < 0 || !TrySlot(in units, instruction.Arg >> 8, out var entity)) return Fixed64.Zero;
 
-            var entity = source ? units.Source : units.Target;
-            if (!context.TryReadUnitAttribute(entity, new AttributeId(id), out var snapshot)) return Fixed64.Zero;
+            var readStart = SpellDebug.Clock();
+            var bits = context.ReadAttributeBits(entity, slot, instruction.Arg & 0xFF);
+            SpellDebug.Accumulate(ref SpellDebug.AttributeRead, readStart);
+            var kind = (AttributeValueKind)kindBits;
 
-            var mode = packed & 0xFF;
-
-            long bits;
-            switch (mode)
-            {
-                case 1:
-                    bits = snapshot.BaseBits;
-                    break;
-                case 2:
-                    bits = snapshot.MaxBits;
-                    break;
-                default:
-                    bits = snapshot.CurrentBits;
-                    break;
-            }
-
-            switch (snapshot.ValueKind)
+            switch (kind)
             {
                 case AttributeValueKind.Int32:
                 case AttributeValueKind.Int64:
@@ -295,11 +465,14 @@ namespace RebornFrame.Spell
         {
             if (!units.HasTags) return Fixed64.Zero;
 
-            var source = (unit >> 8) == 1;
-            if (source ? !units.HasSource : !units.HasTarget) return Fixed64.Zero;
+            if (!TrySlot(in units, unit >> 8, out var entity)) return Fixed64.Zero;
+            var mode = (TagMatch)(unit & 0xFF);
+            if (!TagCatalog.IsHierarchy(mode)) mode = TagMatch.Downward;
 
-            var entity = source ? units.Source : units.Target;
-            return context.UnitHasTag(entity, new TagId(id), units.Tags) ? Fixed64.One : Fixed64.Zero;
+            var tagStart = SpellDebug.Clock();
+            var hasTag = context.UnitMatchesTag(entity, new TagId(id), mode, units.Tags);
+            SpellDebug.Accumulate(ref SpellDebug.FormulaTag, tagStart);
+            return hasTag ? Fixed64.One : Fixed64.Zero;
         }
 
         static int BuffNumber(BuffEffectRequest request, int field)
@@ -362,7 +535,7 @@ namespace RebornFrame.Spell
                     return true;
                 }
 
-                if (!ParseExpression()) return false;
+                if (!ParseOr()) return false;
 
                 Skip();
                 if (_pos < _source.Length) return Fail("还有没读完的内容");
@@ -370,7 +543,141 @@ namespace RebornFrame.Spell
                 return _error == null;
             }
 
-            bool ParseExpression()
+            bool ParseOr()
+            {
+                if (!ParseAnd()) return false;
+
+                while (true)
+                {
+                    Skip();
+                    if (Peek() != '|') return true;
+
+                    _pos++;
+                    if (!ParseAnd()) return false;
+
+                    Emit(OpOr, 0, 0);
+                    _stack--;
+                }
+            }
+
+            bool ParseAnd()
+            {
+                if (!ParseNot()) return false;
+
+                while (true)
+                {
+                    Skip();
+                    if (Peek() != '&') return true;
+
+                    _pos++;
+                    if (!ParseNot()) return false;
+
+                    Emit(OpAnd, 0, 0);
+                    _stack--;
+                }
+            }
+
+            bool ParseNot()
+            {
+                Skip();
+                if (Peek() != '!' || Peek(1) == '=') return ParseComparison();
+
+                _pos++;
+                if (!ParseNot()) return false;
+
+                Emit(OpNot, 0, 0);
+                return true;
+            }
+
+            bool ParseComparison()
+            {
+                Skip();
+                var start = _pos;
+                if (TryReadUnitOperand(out var left))
+                {
+                    Skip();
+                    if (!TryCompare(out var op))
+                    {
+                        _pos = start;
+                        return Fail("单位要写在 == 或 != 两边");
+                    }
+
+                    if (op != OpEq && op != OpNe) return Fail("单位只能用 == 或 != 比较");
+
+                    if (!TryReadUnitOperand(out var right)) return Fail("单位只能和单位比较");
+
+                    _units |= (byte)((1 << left) | (1 << right));
+                    Emit(OpSame, (ushort)(left | (right << 8)), 0);
+                    if (op == OpNe) Emit(OpNot, 0, 0);
+
+                    return true;
+                }
+
+                if (!ParseSum()) return false;
+
+                Skip();
+                if (!TryCompare(out var opNum)) return true;
+
+                if (TryReadUnitOperand(out _)) return Fail("单位只能和单位比较");
+
+                if (!ParseSum()) return false;
+
+                Emit(opNum, 0, 0);
+                _stack--;
+                return true;
+            }
+
+            bool TryCompare(out byte op)
+            {
+                var first = Peek();
+                var second = Peek(1);
+                if (first == '>' && second == '=')
+                {
+                    _pos += 2;
+                    op = OpGe;
+                    return true;
+                }
+
+                if (first == '<' && second == '=')
+                {
+                    _pos += 2;
+                    op = OpLe;
+                    return true;
+                }
+
+                if (first == '=' && second == '=')
+                {
+                    _pos += 2;
+                    op = OpEq;
+                    return true;
+                }
+
+                if (first == '!' && second == '=')
+                {
+                    _pos += 2;
+                    op = OpNe;
+                    return true;
+                }
+
+                if (first == '>')
+                {
+                    _pos++;
+                    op = OpGt;
+                    return true;
+                }
+
+                if (first == '<')
+                {
+                    _pos++;
+                    op = OpLt;
+                    return true;
+                }
+
+                op = 0;
+                return false;
+            }
+
+            bool ParseSum()
             {
                 if (!ParseTerm()) return false;
 
@@ -442,7 +749,7 @@ namespace RebornFrame.Spell
                 if (current == '(')
                 {
                     _pos++;
-                    if (!ParseExpression()) return false;
+                    if (!ParseOr()) return false;
 
                     Skip();
                     if (Peek() != ')') return Fail("缺少右括号");
@@ -480,7 +787,7 @@ namespace RebornFrame.Spell
                         {
                             if (argc >= MaxArgs) return Fail("元素参数太多");
 
-                            if (!ParseExpression()) return false;
+                            if (!ParseOr()) return false;
 
                             argc++;
                             Skip();
@@ -563,15 +870,21 @@ namespace RebornFrame.Spell
                 if (!TryUint(out var local)) return Fail("缺少本地编号");
 
                 Skip();
-                ushort mode = 0;
-                if (op == OpAttr && Peek() == ',')
+                ushort mode = op == OpTag ? (ushort)TagMatch.Downward : (ushort)0;
+                if (Peek() == ',' && (op == OpAttr || op == OpTag))
                 {
                     _pos++;
                     Skip();
-                    if (!FormulaElements.IsNameStart(Peek())) return Fail("缺少取值");
+                    if (!FormulaElements.IsNameStart(Peek()))
+                        return Fail(op == OpTag ? "缺少匹配方式" : "缺少取值");
 
-                    if (!TryAttrMode(ReadName(), out mode))
-                        return Fail("取值要写当前、基础、最终、基础最大或最终最大");
+                    var parsed = op == OpTag
+                        ? TryTagMatch(ReadName(), out mode)
+                        : TryAttrMode(ReadName(), out mode);
+                    if (!parsed)
+                        return Fail(op == OpTag
+                            ? "匹配方式要写精确、向上、向下或任意"
+                            : "取值要写当前、基础、最终、基础最大或最终最大");
 
                     Skip();
                 }
@@ -584,6 +897,19 @@ namespace RebornFrame.Spell
 
                 Emit(op, (ushort)((unit << 8) | mode), ((ulong)author << 32) | local);
                 return true;
+            }
+
+            bool TryReadUnitOperand(out ushort unit)
+            {
+                unit = 0;
+                Skip();
+                if (!FormulaElements.IsNameStart(Peek())) return false;
+
+                var saved = _pos;
+                if (TryUnit(ReadName(), out unit)) return true;
+
+                _pos = saved;
+                return false;
             }
 
             static bool TryUnit(string name, out ushort unit)
@@ -626,6 +952,32 @@ namespace RebornFrame.Spell
                         return true;
                     default:
                         field = 0;
+                        return false;
+                }
+            }
+
+            static bool TryTagMatch(string name, out ushort mode)
+            {
+                switch (name)
+                {
+                    case "精确":
+                    case "exact":
+                        mode = (ushort)TagMatch.Exact;
+                        return true;
+                    case "向上":
+                    case "upward":
+                        mode = (ushort)TagMatch.Upward;
+                        return true;
+                    case "向下":
+                    case "downward":
+                        mode = (ushort)TagMatch.Downward;
+                        return true;
+                    case "任意":
+                    case "any":
+                        mode = (ushort)TagMatch.Any;
+                        return true;
+                    default:
+                        mode = 0;
                         return false;
                 }
             }
@@ -756,7 +1108,7 @@ namespace RebornFrame.Spell
                     Arg = arg,
                     Id = id
                 });
-                if (op == OpConst || op == OpAttr || op == OpTag || op == OpBuff)
+                if (op == OpConst || op == OpAttr || op == OpTag || op == OpBuff || op == OpSame)
                 {
                     _stack++;
                     if (_stack > _maxStack) _maxStack = _stack;
@@ -778,7 +1130,13 @@ namespace RebornFrame.Spell
 
             char Peek()
             {
-                return _pos < _source.Length ? _source[_pos] : '\0';
+                return Peek(0);
+            }
+
+            char Peek(int offset)
+            {
+                var index = _pos + offset;
+                return index < _source.Length ? _source[index] : '\0';
             }
 
             bool Fail(string message)

@@ -11,6 +11,9 @@ namespace RebornFrame.Spell
     {
         /// <summary>按下标对应目录效果绑定的 protobuf 消息。</summary>
         public IMessage[] Items = Array.Empty<IMessage>();
+
+        /// <summary>按下标对应公式结果的存储类型。0 表示装载时还不知道。</summary>
+        public byte[] ResultKinds = Array.Empty<byte>();
     }
 
     /// <summary>实例登记过持久属性修改器的目标。</summary>

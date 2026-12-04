@@ -35,6 +35,11 @@ namespace RebornFrame.Spell
         private NativeList<BuffIterateRequest> _iterates;
         private NativeList<BuffSignalRequest> _signals;
         private NativeList<int> _layerIds;
+        private int _effectCapacity;
+        private byte _enqueueOpen;
+        private int _enqueueSequence;
+        private Entity _enqueueSingleton;
+        private DynamicBuffer<BuffEffectRequest> _effects;
 
         /// <summary>
         ///     分配可跨 tick 复用的排序缓冲。
@@ -70,28 +75,81 @@ namespace RebornFrame.Spell
         /// <param name="state">系统状态。</param>
         public void OnUpdate(ref SystemState state)
         {
+            var prepareStart = SpellDebug.Clock();
             if (!TryPrepare(ref state, out var entityManager, out var singleton,
                     out var catalog,
                     out var tags))
+            {
+                SpellDebug.StructurePrepare += SpellDebug.Clock() - prepareStart;
                 return;
+            }
 
+            SpellDebug.StructurePrepare += SpellDebug.Clock() - prepareStart;
             var logicTick = entityManager.GetComponentData<BuffSimulationState>(singleton).LogicTick;
             // 创建先落地，后面的信号和步进才能作用到本 tick 的新实例。
-            DrainCreates(entityManager, singleton);
-            ProcessCreates(entityManager, singleton, catalog, tags, logicTick);
+            var phaseStart = SpellDebug.Clock();
+            var enqueueStart = SpellDebug.StructureEnqueue;
+            BeginEnqueue(entityManager, singleton);
+            try
+            {
+                DrainCreates(entityManager, singleton);
+                ProcessCreates(entityManager, singleton, catalog, tags, logicTick);
+            }
+            finally
+            {
+                EndEnqueue(entityManager);
+            }
+
+            SpellDebug.StructureCreate += ExcludingEnqueue(phaseStart, enqueueStart);
             DispatchEffects(ref state);
 
-            DrainSignals(entityManager, singleton);
-            ProcessSignals(entityManager, singleton, catalog, tags);
+            phaseStart = SpellDebug.Clock();
+            enqueueStart = SpellDebug.StructureEnqueue;
+            BeginEnqueue(entityManager, singleton);
+            try
+            {
+                DrainSignals(entityManager, singleton);
+                ProcessSignals(entityManager, singleton, catalog, tags);
+            }
+            finally
+            {
+                EndEnqueue(entityManager);
+            }
+
+            SpellDebug.StructureSignal += ExcludingEnqueue(phaseStart, enqueueStart);
             DispatchEffects(ref state);
 
-            DrainIterates(entityManager, singleton);
-            ProcessIterates(entityManager, singleton, catalog);
+            phaseStart = SpellDebug.Clock();
+            enqueueStart = SpellDebug.StructureEnqueue;
+            BeginEnqueue(entityManager, singleton);
+            try
+            {
+                DrainIterates(entityManager, singleton);
+                ProcessIterates(entityManager, singleton, catalog);
+            }
+            finally
+            {
+                EndEnqueue(entityManager);
+            }
+
+            SpellDebug.StructureIterate += ExcludingEnqueue(phaseStart, enqueueStart);
             DispatchEffects(ref state);
 
             // 只拿走步进和上一轮效果新提交的信号，已处理过的不在 Pending 里。
-            DrainSignals(entityManager, singleton);
-            ProcessSignals(entityManager, singleton, catalog, tags);
+            phaseStart = SpellDebug.Clock();
+            enqueueStart = SpellDebug.StructureEnqueue;
+            BeginEnqueue(entityManager, singleton);
+            try
+            {
+                DrainSignals(entityManager, singleton);
+                ProcessSignals(entityManager, singleton, catalog, tags);
+            }
+            finally
+            {
+                EndEnqueue(entityManager);
+            }
+
+            SpellDebug.StructureSignal += ExcludingEnqueue(phaseStart, enqueueStart);
             DispatchEffects(ref state);
         }
 
@@ -106,12 +164,30 @@ namespace RebornFrame.Spell
                     out var tags))
                 return;
 
-            DrainDestroys(entityManager, singleton);
-            ProcessDestroys(entityManager, singleton, catalog);
+            BeginEnqueue(entityManager, singleton);
+            try
+            {
+                DrainDestroys(entityManager, singleton);
+                ProcessDestroys(entityManager, singleton, catalog);
+            }
+            finally
+            {
+                EndEnqueue(entityManager);
+            }
+
             DispatchEffects(ref state);
 
-            DrainSignals(entityManager, singleton);
-            ProcessSignals(entityManager, singleton, catalog, tags);
+            BeginEnqueue(entityManager, singleton);
+            try
+            {
+                DrainSignals(entityManager, singleton);
+                ProcessSignals(entityManager, singleton, catalog, tags);
+            }
+            finally
+            {
+                EndEnqueue(entityManager);
+            }
+
             DispatchEffects(ref state);
         }
 
@@ -168,11 +244,71 @@ namespace RebornFrame.Spell
 
             for (var pass = 0; pass < 4; pass++)
             {
-                group.RunStaged();
-                if (!DrainAdjustments(state.EntityManager)) return;
+                RunEffectCommands(state.EntityManager, group);
+                var adjustStart = SpellDebug.Clock();
+                var enqueueStart = SpellDebug.StructureEnqueue;
+                var changed = DrainAdjustments(state.EntityManager);
+                SpellDebug.StructureAdjust += ExcludingEnqueue(adjustStart, enqueueStart);
+                if (!changed) return;
             }
 
-            group.RunStaged();
+            RunEffectCommands(state.EntityManager, group);
+        }
+
+        /// <summary>效果执行期间的命令、法术请求和当前值请求共用各自的批次。</summary>
+        private static void RunEffectCommands(EntityManager entityManager, BuffEffectDispatchSystemGroup group)
+        {
+            BuffAccess.BeginCommandBatch(entityManager);
+            SpellAccess.ArmCommandBatch(entityManager);
+            AttributeCurrentValueAccess.BeginValueBatch(entityManager);
+            FormulaResults.Begin(entityManager);
+            SpellStableIdIndex.BeginLookup(entityManager);
+            try
+            {
+                group.RunStaged();
+            }
+            finally
+            {
+                SpellStableIdIndex.EndLookup();
+                FormulaResults.End();
+                AttributeCurrentValueAccess.EndValueBatch(entityManager);
+                SpellAccess.DisarmCommandBatch(entityManager);
+                BuffAccess.EndCommandBatch(entityManager);
+            }
+        }
+
+        /// <summary>
+        ///     这一阶段开始共用一份效果缓冲和本地序号。容量按之前见过的峰值留好，避免追加时扩容。
+        /// </summary>
+        private void BeginEnqueue(EntityManager entityManager, Entity singleton)
+        {
+            var effects = entityManager.GetBuffer<BuffEffectRequest>(singleton);
+            if (effects.Capacity < _effectCapacity) effects.EnsureCapacity(_effectCapacity);
+
+            _effects = effects;
+            _enqueueSequence = entityManager.GetComponentData<BuffSimulationState>(singleton).EffectSequence;
+            _enqueueSingleton = singleton;
+            _enqueueOpen = 1;
+        }
+
+        /// <summary>把这一阶段的序号一次写回。缓冲句柄不留到阶段外面。</summary>
+        private void EndEnqueue(EntityManager entityManager)
+        {
+            if (_enqueueOpen == 0) return;
+
+            var state = entityManager.GetComponentData<BuffSimulationState>(_enqueueSingleton);
+            state.EffectSequence = _enqueueSequence;
+            entityManager.SetComponentData(_enqueueSingleton, state);
+            if (_effects.Capacity > _effectCapacity) _effectCapacity = _effects.Capacity;
+
+            _enqueueOpen = 0;
+            _effects = default;
+        }
+
+        /// <summary>从一段时间里扣掉期间发生的入队和记事件。</summary>
+        private static long ExcludingEnqueue(long start, long enqueueStart)
+        {
+            return SpellDebug.Clock() - start - (SpellDebug.StructureEnqueue - enqueueStart);
         }
 
         /// <summary>释放一份可复用列表。未创建时跳过。</summary>
@@ -314,7 +450,7 @@ namespace RebornFrame.Spell
         /// <summary>
         ///     按目录中的效果区间追加请求。层数或剩余为 0 时改用实例快照，触发阶段以外的触发器序号写成 -1。
         /// </summary>
-        private static void QueueEffects(
+        private void QueueEffects(
             EntityManager entityManager,
             Entity singleton,
             BlobAssetReference<BuffCatalogBlob> catalog,
@@ -322,45 +458,70 @@ namespace RebornFrame.Spell
             int count,
             BuffEffectQueue queue)
         {
-            var effects =
-                entityManager.GetBuffer<BuffEffectRequest>(singleton);
-            var state = entityManager.GetComponentData<BuffSimulationState>(singleton);
+            var writeStart = SpellDebug.Clock();
+            var routeTicks = 0L;
+            var session = _enqueueOpen != 0;
+            var effects = session
+                ? _effects
+                : entityManager.GetBuffer<BuffEffectRequest>(singleton);
+            var state = session
+                ? default
+                : entityManager.GetComponentData<BuffSimulationState>(singleton);
+            var sequence = session ? _enqueueSequence : state.EffectSequence;
+            var baseIndex = effects.Length;
+            if (count > 0) effects.ResizeUninitialized(baseIndex + count);
+
             for (var index = 0; index < count; index++)
             {
                 ref var binding = ref catalog.Value.Effects[start + index];
+                ref var slot = ref effects.ElementAt(baseIndex + index);
                 // Sequence 只记录本 tick 的入队先后，下一次 UpdateOnce 会从 0 重新计。
-                state.EffectSequence++;
-                effects.Add(new BuffEffectRequest
-                {
-                    CauseRequestId = queue.CauseRequestId,
-                    Sequence = state.EffectSequence,
-                    EffectId = binding.EffectId,
-                    Phase = queue.Phase,
-                    UpdateReason = queue.UpdateReason,
-                    RemoveReason = queue.RemoveReason,
-                    InstanceId = queue.Instance.InstanceId,
-                    DefinitionId = queue.Instance.DefinitionId,
-                    TargetStableId = queue.Instance.TargetStableId,
-                    SourceStableId = queue.Instance.SourceStableId,
-                    OldStackCount = queue.OldStackCount,
-                    // 调用方传 0 表示“沿用实例当前层数”，不是真的把层数写成 0。
-                    StackCount = queue.StackCount == 0 ? queue.Instance.StackCount : queue.StackCount,
-                    OldRemain = queue.OldRemain,
-                    Remain = queue.Remain == 0 ? queue.Instance.SharedRemain : queue.Remain,
-                    SignalRequestId = queue.SignalRequestId,
-                    SignalPayloadOffset = queue.SignalPayloadOffset,
-                    SignalPayloadLength = queue.SignalPayloadLength,
-                    TriggerOrdinal = queue.Phase == BuffEffectPhase.Trigger ? queue.TriggerOrdinal : -1,
-                    EffectOrdinal = index,
-                    BindingIndex = start + index,
-                    PayloadVersion = binding.Version,
-                    PayloadOffset = binding.PayloadOffset,
-                    PayloadLength = binding.PayloadLength
-                });
-                BuffEffectDispatchRoutes.Route(entityManager.World, effects.Length - 1, binding.EffectId);
+                sequence++;
+                slot.CauseRequestId = queue.CauseRequestId;
+                slot.Sequence = sequence;
+                slot.EffectId = binding.EffectId;
+                slot.Phase = queue.Phase;
+                slot.UpdateReason = queue.UpdateReason;
+                slot.RemoveReason = queue.RemoveReason;
+                slot.InstanceId = queue.Instance.InstanceId;
+                slot.DefinitionId = queue.Instance.DefinitionId;
+                slot.TargetStableId = queue.Instance.TargetStableId;
+                slot.SourceStableId = queue.Instance.SourceStableId;
+                slot.OldStackCount = queue.OldStackCount;
+                // 调用方传 0 表示“沿用实例当前层数”，不是真的把层数写成 0。
+                slot.StackCount = queue.StackCount == 0 ? queue.Instance.StackCount : queue.StackCount;
+                slot.OldRemain = queue.OldRemain;
+                slot.Remain = queue.Remain == 0 ? queue.Instance.SharedRemain : queue.Remain;
+                slot.SignalRequestId = queue.SignalRequestId;
+                slot.SignalPayloadOffset = queue.SignalPayloadOffset;
+                slot.SignalPayloadLength = queue.SignalPayloadLength;
+                slot.TriggerOrdinal = queue.Phase == BuffEffectPhase.Trigger ? queue.TriggerOrdinal : -1;
+                slot.EffectOrdinal = index;
+                slot.BindingIndex = start + index;
+                slot.PayloadVersion = binding.Version;
+                slot.PayloadOffset = binding.PayloadOffset;
+                slot.PayloadLength = binding.PayloadLength;
+                slot.Handled = 0;
+                var routeStart = SpellDebug.Clock();
+                BuffEffectDispatchRoutes.Route(entityManager.World, baseIndex + index, binding.EffectId);
+                routeTicks += SpellDebug.Clock() - routeStart;
             }
 
-            entityManager.SetComponentData(singleton, state);
+            if (session)
+            {
+                _effects = effects;
+                _enqueueSequence = sequence;
+            }
+            else
+            {
+                state.EffectSequence = sequence;
+                entityManager.SetComponentData(singleton, state);
+            }
+
+            var writeTicks = SpellDebug.Clock() - writeStart - routeTicks;
+            SpellDebug.StructureQueueWrite += writeTicks;
+            SpellDebug.StructureRoute += routeTicks;
+            SpellDebug.StructureEnqueue += writeTicks + routeTicks;
         }
 
         /// <summary>在已排序的单位表里按实例 ID 查找。</summary>
@@ -500,15 +661,48 @@ namespace RebornFrame.Spell
         /// <summary>把事件记到单位上，供本 tick 末尾的消费者读取。</summary>
         private static void AddEvent(EntityManager entityManager, Entity entity, in BuffResolvedEvent value)
         {
-            entityManager.GetBuffer<BuffResolvedEvent>(entity).Add(value);
+            var start = SpellDebug.Clock();
+            ref var events = ref ResolvedEvents(entityManager, entity);
+            ref var slot = ref RequestSlots.Reserve(ref events);
+            slot = value;
             SpellDebug.Report(SpellDebugNoticeOf(value));
+            var elapsed = SpellDebug.Clock() - start;
+            SpellDebug.StructureEvent += elapsed;
+            SpellDebug.StructureEnqueue += elapsed;
         }
 
         /// <summary>目标单位不存在时，把事件记到目录实体上。</summary>
         private static void AddWorldEvent(EntityManager entityManager, Entity singleton, in BuffResolvedEvent value)
         {
-            entityManager.GetBuffer<BuffResolvedEvent>(singleton).Add(value);
+            var start = SpellDebug.Clock();
+            ref var events = ref ResolvedEvents(entityManager, singleton);
+            ref var slot = ref RequestSlots.Reserve(ref events);
+            slot = value;
             SpellDebug.Report(SpellDebugNoticeOf(value));
+            var elapsed = SpellDebug.Clock() - start;
+            SpellDebug.StructureEvent += elapsed;
+            SpellDebug.StructureEnqueue += elapsed;
+        }
+
+        private static Entity _resolvedEntity;
+        private static ulong _resolvedWorld;
+        private static int _resolvedVersion;
+        private static DynamicBuffer<BuffResolvedEvent> _resolvedEvents;
+
+        /// <summary>连续写到同一个单位时复用事件缓冲。结构变化后重新取。</summary>
+        private static ref DynamicBuffer<BuffResolvedEvent> ResolvedEvents(EntityManager entityManager, Entity entity)
+        {
+            var world = entityManager.World.SequenceNumber;
+            var version = entityManager.EntityOrderVersion;
+            if (entity != _resolvedEntity || world != _resolvedWorld || version != _resolvedVersion)
+            {
+                _resolvedEvents = entityManager.GetBuffer<BuffResolvedEvent>(entity);
+                _resolvedEntity = entity;
+                _resolvedWorld = world;
+                _resolvedVersion = version;
+            }
+
+            return ref _resolvedEvents;
         }
 
         private static SpellDebugNotice SpellDebugNoticeOf(in BuffResolvedEvent value)

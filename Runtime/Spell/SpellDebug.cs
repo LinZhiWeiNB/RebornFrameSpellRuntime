@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 #if DEBUG
 using Unity.Entities;
 #endif
@@ -175,20 +176,159 @@ namespace RebornFrame.Spell
         /// <summary>稳定 ID 查找次数。</summary>
         public static int StableIdCalls;
 
-        /// <summary>公式求值的累计刻度，不含前面的单位查找。</summary>
+        /// <summary>公式编译的累计刻度。</summary>
+        public static long FormulaCompile;
+
+        /// <summary>公式执行前解析单位和标签目录的累计刻度，不含稳定 ID 查找。</summary>
+        public static long FormulaPrepare;
+
+        /// <summary>公式求值的累计刻度，不含属性读取、标签读取和稳定 ID 查找。</summary>
         public static long FormulaEval;
 
-        /// <summary>公式写回前读取属性种类的累计刻度。</summary>
+        /// <summary>公式里读取标签的累计刻度。</summary>
+        public static long FormulaTag;
+
+        /// <summary>读取属性快照的累计刻度。</summary>
         public static long AttributeRead;
+
+        /// <summary>写入属性修改器的累计刻度，不含稳定 ID 查找。</summary>
+        public static long EffectModifier;
+
+        /// <summary>授予或移除效果标签的累计刻度，不含稳定 ID 查找。</summary>
+        public static long EffectTag;
+
+        /// <summary>效果分发循环本身的累计刻度，不含效果执行。</summary>
+        public static long DispatchLoop;
 
         /// <summary>提交当前值变化的累计刻度，不含再次查找单位。</summary>
         public static long CurrentValueWrite;
+
+        /// <summary>Buff 前半里准备单位表和目录的累计刻度。</summary>
+        public static long StructurePrepare;
+
+        /// <summary>创建阶段改实例的累计刻度，不含入队和记事件。</summary>
+        public static long StructureCreate;
+
+        /// <summary>创建阶段里真正落地实例、叠层的累计刻度，不含入队和记事件。</summary>
+        public static long StructureCreateBody;
+
+        /// <summary>信号阶段改实例的累计刻度，不含入队和记事件。</summary>
+        public static long StructureSignal;
+
+        /// <summary>步进阶段改实例的累计刻度，不含入队和记事件。</summary>
+        public static long StructureIterate;
+
+        /// <summary>步进里推进周期触发的累计刻度，不含入队和记事件。</summary>
+        public static long StructurePeriodic;
+
+        /// <summary>步进里扣持续时间的累计刻度，不含入队和记事件。</summary>
+        public static long StructureDuration;
+
+        /// <summary>分发之间改层、刷新的累计刻度，不含入队和记事件。</summary>
+        public static long StructureAdjust;
+
+        /// <summary>效果入队时写请求和序号的累计刻度，不含路由。</summary>
+        public static long StructureQueueWrite;
+
+        /// <summary>效果入队时路由到分发器的累计刻度。</summary>
+        public static long StructureRoute;
+
+        /// <summary>结构阶段记事件的累计刻度。</summary>
+        public static long StructureEvent;
+
+        /// <summary>入队和记事件的累计刻度。结构阶段用它把这两段从改实例里扣掉。</summary>
+        public static long StructureEnqueue;
+
+        /// <summary>Buff 命令查找目录实体的累计刻度。</summary>
+        public static long BuffCommandQuery;
+
+        /// <summary>Buff 命令发放请求号的累计刻度。</summary>
+        public static long BuffCommandId;
+
+        /// <summary>Buff 命令把请求写入缓冲的累计刻度。</summary>
+        public static long BuffCommandWrite;
+
+        /// <summary>当前值请求发放序号的累计刻度。</summary>
+        public static long ValueRequestId;
+
+        /// <summary>当前值请求写入缓冲的累计刻度。</summary>
+        public static long ValueRequestWrite;
+
+        /// <summary>法术命令查找目录实体的累计刻度。</summary>
+        public static long SpellCommandQuery;
+
+        /// <summary>法术命令发放请求号的累计刻度。</summary>
+        public static long SpellCommandId;
+
+        /// <summary>法术命令把请求写入缓冲的累计刻度。</summary>
+        public static long SpellCommandWrite;
+
+        /// <summary>发放施法标记的累计刻度。</summary>
+        public static long SpellCastMark;
+
+        /// <summary>条件请求发放序号的累计刻度。</summary>
+        public static long ConditionId;
+
+        /// <summary>条件请求写入缓冲的累计刻度。</summary>
+        public static long ConditionWrite;
+
+        /// <summary>阵亡请求查找单例的累计刻度。</summary>
+        public static long DeathQuery;
+
+        /// <summary>阵亡请求查重的累计刻度。</summary>
+        public static long DeathScan;
+
+        /// <summary>阵亡请求写入缓冲的累计刻度。</summary>
+        public static long DeathWrite;
 
         /// <summary>外部注入的观察者。模拟进行中不要改这场 World。</summary>
         public static Action<SpellDebugNotice> Listener;
 
         /// <summary>通知观察者。没有 DEBUG 时调用会被编译去掉。</summary>
         /// <param name="notice">已经定案的一步。</param>
+        /// <summary>读取一次计时起点。去掉 SPELL_TIMING 后恒为 0。</summary>
+        /// <returns>当前刻度。</returns>
+        public static long Clock()
+        {
+#if SPELL_TIMING
+            return Stopwatch.GetTimestamp();
+#else
+            return 0;
+#endif
+        }
+
+        /// <summary>稳定 ID 查找三列的当前合计。去掉 SPELL_TIMING 后恒为 0。</summary>
+        /// <returns>查询、拷贝和比对的累计刻度。</returns>
+        public static long LookupTicks()
+        {
+#if SPELL_TIMING
+            return StableIdQuery + StableIdCopy + StableIdScan;
+#else
+            return 0;
+#endif
+        }
+
+        /// <summary>把一段时间累加进计数。去掉 SPELL_TIMING 后没有计时。</summary>
+        /// <param name="bucket">累计刻度。</param>
+        /// <param name="start">起点刻度。</param>
+        public static void Accumulate(ref long bucket, long start)
+        {
+#if SPELL_TIMING
+            bucket += Stopwatch.GetTimestamp() - start;
+#endif
+        }
+
+        /// <summary>累加一段时间，并扣掉期间发生的稳定 ID 查找。</summary>
+        /// <param name="bucket">累计刻度。</param>
+        /// <param name="start">起点刻度。</param>
+        /// <param name="lookupBefore">起点处的查找合计。</param>
+        public static void AccumulateExceptLookup(ref long bucket, long start, long lookupBefore)
+        {
+#if SPELL_TIMING
+            bucket += Stopwatch.GetTimestamp() - start - (LookupTicks() - lookupBefore);
+#endif
+        }
+
         [System.Diagnostics.Conditional("DEBUG")]
         public static void Report(SpellDebugNotice notice)
         {

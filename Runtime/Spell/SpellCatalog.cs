@@ -41,11 +41,8 @@ namespace RebornFrame.Spell
         /// <summary>收集时是否跳过施法标记核对。0 核对，1 不核对。</summary>
         public byte IgnoreCastMask;
 
-        /// <summary>收集条件的起点。</summary>
-        public int TargetConditionStart;
-
-        /// <summary>收集条件的数量。同一个目标上的条件全部通过才保留。</summary>
-        public int TargetConditionCount;
+        /// <summary>收集条件公式在程序表中的下标。-1 表示不筛选。</summary>
+        public int TargetCondition;
 
         /// <summary>Buff 起点。</summary>
         public int BuffStart;
@@ -97,19 +94,6 @@ namespace RebornFrame.Spell
         public int TrackCount;
     }
 
-        /// <summary>冻结后的一条收集条件。</summary>
-    public struct SpellConditionDefinition
-    {
-        /// <summary>条件类型。</summary>
-        public ConditionTypeId Type;
-
-        /// <summary>参数字节起点。</summary>
-        public int ParameterStart;
-
-        /// <summary>参数字节数量。</summary>
-        public int ParameterCount;
-    }
-
     /// <summary>冻结后的一条表现轨道。</summary>
     public struct SpellPresentationTrackDefinition
     {
@@ -150,11 +134,8 @@ namespace RebornFrame.Spell
         /// <summary>法术引用的表现轨道。</summary>
         public BlobArray<SpellPresentationTrackDefinition> Tracks;
 
-        /// <summary>表现轨道和收集条件的参数字节。</summary>
+        /// <summary>表现轨道的参数字节。</summary>
         public BlobArray<byte> Parameters;
-
-        /// <summary>事件收集引用的条件。</summary>
-        public BlobArray<SpellConditionDefinition> ConditionChecks;
     }
 
     /// <summary>
@@ -171,13 +152,15 @@ namespace RebornFrame.Spell
         /// <param name="definitions">待构建的定义。</param>
         /// <param name="buffs">这些法术可以引用的 Buff。</param>
         /// <param name="allocator">BlobAsset 的持久分配器。</param>
+        /// <param name="conditions">与事件里的条件下标对应的公式。空公式不占位置。</param>
         /// <returns>冻结后的法术目录。</returns>
         /// <exception cref="ArgumentNullException">定义列表或 Buff 列表为 null。</exception>
         /// <exception cref="ArgumentException">定义非法，或引用了未知 Buff。</exception>
         public static BlobAssetReference<SpellCatalogBlob> Build(
             IReadOnlyList<SpellDefinitionData> definitions,
             IReadOnlyList<BuffId> buffs,
-            Allocator allocator)
+            Allocator allocator,
+            out FormulaProgram[] conditions)
         {
             if (definitions == null) throw new ArgumentNullException(nameof(definitions));
 
@@ -215,14 +198,14 @@ namespace RebornFrame.Spell
             var referenced = new List<BuffId>();
             var tracks = new List<SpellPresentationTrackDefinition>();
             var parameters = new List<byte>();
-            var conditions = new List<SpellConditionDefinition>();
+            var programs = new List<FormulaProgram>();
             var built = new List<SpellDefinition>(unique.Count);
             var schema = FnvOffset;
             for (var index = 0; index < unique.Count; index++)
             {
                 var definition = unique[index];
                 schema = Mix(schema, hashes[index]);
-                built.Add(Pack(definition, tags, events, referenced, tracks, parameters, conditions));
+                built.Add(Pack(definition, tags, events, referenced, tracks, parameters, programs));
             }
 
             using var builder = new BlobBuilder(Allocator.Temp);
@@ -246,9 +229,7 @@ namespace RebornFrame.Spell
             var parameterBlob = builder.Allocate(ref root.Parameters, parameters.Count);
             for (var index = 0; index < parameters.Count; index++) parameterBlob[index] = parameters[index];
 
-            var conditionBlob = builder.Allocate(ref root.ConditionChecks, conditions.Count);
-            for (var index = 0; index < conditions.Count; index++) conditionBlob[index] = conditions[index];
-
+            conditions = programs.ToArray();
             return builder.CreateBlobAssetReference<SpellCatalogBlob>(allocator);
         }
 
@@ -432,10 +413,7 @@ namespace RebornFrame.Spell
 
         private static void ValidateCollection(SpellId spell, SpellEventAuthoring evt)
         {
-            if (evt.TargetConditions == null)
-                throw new ArgumentException($"法术 {spell} 的收集条件不能为 null。");
-
-            if (evt.Match != TagMatch.None && !ConditionTagParameters.IsHierarchy(evt.Match))
+            if (evt.Match != TagMatch.None && !TagCatalog.IsHierarchy(evt.Match))
                 throw new ArgumentException($"法术 {spell} 的标签匹配方式无效。");
 
             if (evt.IgnoreCastMask != 0 && evt.IgnoreCastMask != 1)
@@ -447,34 +425,10 @@ namespace RebornFrame.Spell
                 if (evt.Tags[index] == LibraryTags.None)
                     throw new ArgumentException($"法术 {spell} 的收集 Tag 无效。");
 
-            for (var index = 0; index < evt.TargetConditions.Count; index++)
-                ValidateCondition(spell, evt.TargetConditions[index]);
-        }
+            if (string.IsNullOrWhiteSpace(evt.TargetCondition)) return;
 
-        private static void ValidateCondition(SpellId spell, SpellConditionAuthoring condition)
-        {
-            if (condition == null) throw new ArgumentException($"法术 {spell} 的收集条件不能为 null。");
-
-            if (condition.Type.Value == 0)
-                throw new ArgumentException($"法术 {spell} 的收集条件类型无效。");
-
-            if (LibraryCondition.IsReserved(condition.Type) && !LibraryCondition.IsDefined(condition.Type))
-                throw new ArgumentException($"法术 {spell} 使用了未知的库条件 {condition.Type}。");
-
-            var bytes = condition.Parameters ?? Array.Empty<byte>();
-            if (bytes.Length > LibraryCondition.MaxParameterBytes)
-                throw new ArgumentException($"法术 {spell} 的收集条件参数超出范围。");
-
-            if (LibraryCondition.IsParameterless(condition.Type))
-            {
-                if (bytes.Length != 0)
-                    throw new ArgumentException($"法术 {spell} 的条件 {condition.Type} 不接受参数。");
-
-                return;
-            }
-
-            if (condition.Type == LibraryCondition.Tag && !ConditionTagParameters.IsValid(bytes))
-                throw new ArgumentException($"法术 {spell} 的 Tag 条件参数无效。");
+            if (!FormulaProgram.TryCompile(evt.TargetCondition, out _, out var error))
+                throw new ArgumentException($"法术 {spell} 的收集条件无法编译：{error}");
         }
 
         private static SpellDefinition Pack(
@@ -484,7 +438,7 @@ namespace RebornFrame.Spell
             List<BuffId> buffs,
             List<SpellPresentationTrackDefinition> tracks,
             List<byte> parameters,
-            List<SpellConditionDefinition> conditions)
+            List<FormulaProgram> conditions)
         {
             var definition = new SpellDefinition
             {
@@ -538,7 +492,7 @@ namespace RebornFrame.Spell
             List<TagId> tags,
             List<BuffId> buffs,
             List<byte> parameters,
-            List<SpellConditionDefinition> conditions)
+            List<FormulaProgram> conditions)
         {
             var evt = new SpellEventDefinition
             {
@@ -553,33 +507,24 @@ namespace RebornFrame.Spell
                 TagCount = AddTags(tags, source.Tags),
                 Match = NormalizeMatch(source),
                 IgnoreCastMask = (byte)source.IgnoreCastMask,
-                TargetConditionStart = conditions.Count,
-                TargetConditionCount = source.TargetConditions.Count,
+                TargetCondition = CompileCondition(source.TargetCondition, conditions),
                 BuffStart = buffs.Count,
                 BuffCount = source.Buffs.Count
             };
-            for (var index = 0; index < source.TargetConditions.Count; index++)
-                conditions.Add(PackCondition(source.TargetConditions[index], parameters));
 
             for (var index = 0; index < source.Buffs.Count; index++) buffs.Add(source.Buffs[index]);
 
             return evt;
         }
 
-        private static SpellConditionDefinition PackCondition(
-            SpellConditionAuthoring source,
-            List<byte> parameters)
+        private static int CompileCondition(string source, List<FormulaProgram> conditions)
         {
-            var bytes = source.Parameters ?? Array.Empty<byte>();
-            var condition = new SpellConditionDefinition
-            {
-                Type = source.Type,
-                ParameterStart = parameters.Count,
-                ParameterCount = bytes.Length
-            };
-            for (var index = 0; index < bytes.Length; index++) parameters.Add(bytes[index]);
+            if (string.IsNullOrWhiteSpace(source)) return -1;
 
-            return condition;
+            if (!FormulaProgram.TryCompile(source, out var program, out _)) return -1;
+
+            conditions.Add(program);
+            return conditions.Count - 1;
         }
 
         private static TagMatch NormalizeMatch(SpellEventAuthoring evt)
@@ -638,21 +583,19 @@ namespace RebornFrame.Spell
             hash = HashTags(hash, evt.Tags);
             hash = Mix(hash, (byte)NormalizeMatch(evt));
             hash = Mix(hash, (byte)evt.IgnoreCastMask);
-            hash = Mix(hash, (uint)evt.TargetConditions.Count);
-            for (var index = 0; index < evt.TargetConditions.Count; index++)
-                hash = HashCondition(hash, evt.TargetConditions[index]);
+            hash = HashText(hash, evt.TargetCondition);
 
             for (var index = 0; index < evt.Buffs.Count; index++) hash = Mix(hash, evt.Buffs[index].Value);
 
             return hash;
         }
 
-        private static ulong HashCondition(ulong hash, SpellConditionAuthoring condition)
+        private static ulong HashText(ulong hash, string text)
         {
-            hash = Mix(hash, condition.Type.Value);
-            var bytes = condition.Parameters ?? Array.Empty<byte>();
-            hash = Mix(hash, (uint)bytes.Length);
-            for (var index = 0; index < bytes.Length; index++) hash = Mix(hash, bytes[index]);
+            if (string.IsNullOrEmpty(text)) return Mix(hash, 0);
+
+            hash = Mix(hash, (uint)text.Length);
+            for (var index = 0; index < text.Length; index++) hash = Mix(hash, text[index]);
 
             return hash;
         }

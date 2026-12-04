@@ -146,6 +146,10 @@ namespace RebornFrame.Spell
             BuffCreateRequest request,
             int logicTick)
         {
+            var bodyStart = SpellDebug.Clock();
+            var enqueueStart = SpellDebug.StructureEnqueue;
+            try
+            {
             var instances =
                 entityManager.GetBuffer<BuffInstanceElement>(entity);
             var instance = instances[instanceIndex];
@@ -211,6 +215,11 @@ namespace RebornFrame.Spell
                 instance.StackCount,
                 0,
                 definition.DurationSteps);
+            }
+            finally
+            {
+                SpellDebug.StructureCreateBody += ExcludingEnqueue(bodyStart, enqueueStart);
+            }
         }
 
         /// <summary>把实例和它的每一层剩余都写回定义时长。</summary>
@@ -307,6 +316,10 @@ namespace RebornFrame.Spell
             BuffCreateRequest request,
             int logicTick)
         {
+            var bodyStart = SpellDebug.Clock();
+            var enqueueStart = SpellDebug.StructureEnqueue;
+            try
+            {
             ref var definition = ref catalog.Value.Definitions[definitionIndex];
             if (!TryResolveClock(
                     definition.DurationScope,
@@ -382,6 +395,11 @@ namespace RebornFrame.Spell
                 NewStack = 1,
                 NewRemain = definition.DurationSteps
             });
+            }
+            finally
+            {
+                SpellDebug.StructureCreateBody += ExcludingEnqueue(bodyStart, enqueueStart);
+            }
         }
 
         /// <summary>为新实例写入周期和信号触发状态。周期剩余从完整间隔开始，信号冷却从 0 开始。</summary>

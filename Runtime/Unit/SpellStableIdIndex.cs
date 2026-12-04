@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -36,6 +35,39 @@ namespace RebornFrame.Spell
     /// <summary>稳定 ID 字典的查找、登记和重建。</summary>
     internal static class SpellStableIdIndex
     {
+        static int _generation;
+        static int _lookupDepth;
+        static ulong _lookupWorld;
+        static int _lookupGeneration;
+        static NativeHashMap<ulong, Entity> _lookupMap;
+        static byte _lookupReady;
+
+        /// <summary>
+        ///     打开一次查找。这一段里字典没被登记或摘除改过时，直接用已经打开的表。
+        /// </summary>
+        /// <param name="entityManager">目标 World 的实体管理器。</param>
+        public static void BeginLookup(EntityManager entityManager)
+        {
+            _lookupDepth++;
+            if (_lookupDepth != 1) return;
+
+            _lookupWorld = entityManager.World.SequenceNumber;
+            ref var index = ref Resolve(entityManager);
+            Ensure(entityManager, ref index);
+            _lookupMap = index.Map;
+            _lookupGeneration = _generation;
+            _lookupReady = 1;
+        }
+
+        /// <summary>结束一次查找。嵌套的开始和结束按层数配对。</summary>
+        public static void EndLookup()
+        {
+            if (_lookupDepth == 0) return;
+
+            _lookupDepth--;
+            if (_lookupDepth == 0) _lookupReady = 0;
+        }
+
         /// <summary>
         ///     按稳定 ID 取实体。0 视为不存在。
         /// </summary>
@@ -51,12 +83,29 @@ namespace RebornFrame.Spell
                 return false;
             }
 
+            SpellDebug.StableIdCalls++;
+            if (_lookupReady != 0
+                && _lookupGeneration == _generation
+                && entityManager.World.SequenceNumber == _lookupWorld)
+            {
+                var openStart = SpellDebug.Clock();
+                var openFound = _lookupMap.TryGetValue(stableId, out entity);
+                SpellDebug.StableIdScan += SpellDebug.Clock() - openStart;
+                return openFound;
+            }
+
             ref var index = ref Resolve(entityManager);
             Ensure(entityManager, ref index);
-            SpellDebug.StableIdCalls++;
-            var lookupStart = Stopwatch.GetTimestamp();
+            if (_lookupDepth > 0 && entityManager.World.SequenceNumber == _lookupWorld)
+            {
+                _lookupMap = index.Map;
+                _lookupGeneration = _generation;
+                _lookupReady = 1;
+            }
+
+            var lookupStart = SpellDebug.Clock();
             var found = index.Map.TryGetValue(stableId, out entity);
-            SpellDebug.StableIdScan += Stopwatch.GetTimestamp() - lookupStart;
+            SpellDebug.StableIdScan += SpellDebug.Clock() - lookupStart;
             return found;
         }
 
@@ -89,6 +138,7 @@ namespace RebornFrame.Spell
             if (!index.Map.ContainsKey(stableId)) index.Map.Add(stableId, entity);
 
             index.OrderVersion = entityManager.GetComponentOrderVersion<SpellStableId>();
+            _generation++;
         }
 
         /// <summary>
@@ -107,6 +157,7 @@ namespace RebornFrame.Spell
 
             index.Map.Remove(stableId);
             index.OrderVersion = entityManager.GetComponentOrderVersion<SpellStableId>();
+            _generation++;
         }
 
         /// <summary>
@@ -141,16 +192,16 @@ namespace RebornFrame.Spell
 
         private static void Rebuild(EntityManager entityManager, ref SpellStableIdIndexSystem index, int version)
         {
-            var queryStart = Stopwatch.GetTimestamp();
+            var queryStart = SpellDebug.Clock();
             using var query =
                 entityManager.CreateEntityQuery(ComponentType.ReadOnly<SpellStableId>());
             using var chunks = query.ToArchetypeChunkArray(Allocator.Temp);
             var entityType = entityManager.GetEntityTypeHandle();
             var idType = entityManager.GetComponentTypeHandle<SpellStableId>(true);
             var count = query.CalculateEntityCount();
-            SpellDebug.StableIdQuery += Stopwatch.GetTimestamp() - queryStart;
+            SpellDebug.StableIdQuery += SpellDebug.Clock() - queryStart;
 
-            var fillStart = Stopwatch.GetTimestamp();
+            var fillStart = SpellDebug.Clock();
             index.Map.Clear();
             if (index.Map.Capacity < count) index.Map.Capacity = count;
 
@@ -171,7 +222,8 @@ namespace RebornFrame.Spell
 
             index.OrderVersion = version;
             index.HasVersion = 1;
-            SpellDebug.StableIdCopy += Stopwatch.GetTimestamp() - fillStart;
+            _generation++;
+            SpellDebug.StableIdCopy += SpellDebug.Clock() - fillStart;
         }
 
         private static ref SpellStableIdIndexSystem Resolve(EntityManager entityManager)

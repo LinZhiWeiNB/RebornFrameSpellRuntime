@@ -35,62 +35,61 @@ namespace RebornFrame.Spell {
             "ASgFEhYKDmFkbWlzc2lvbl90YWdzGAYgAygEEiEKBmV2ZW50cxgHIAMoCzIR",
             "LlNwZWxsRXZlbnRDb25maWcSJAoJZW5kX2V2ZW50GAggASgLMhEuU3BlbGxF",
             "dmVudENvbmZpZxI0ChNwcmVzZW50YXRpb25fdHJhY2tzGAkgAygLMhcuU3Bl",
-            "bGxQcmVzZW50YXRpb25UcmFjayJrChZTcGVsbFByZXNlbnRhdGlvblRyYWNr",
-            "Eg8KB3R5cGVfaWQYASABKAQSEwoLc3RhcnRfZnJhbWUYAiABKAUSFwoPZHVy",
-            "YXRpb25fZnJhbWVzGAMgASgFEhIKCnBhcmFtZXRlcnMYBCABKAwi5wIKEFNw",
-            "ZWxsRXZlbnRDb25maWcSDwoHdHJpZ2dlchgBIAEoBRINCgVmcmFtZRgCIAEo",
-            "BRIRCglzaWduYWxfaWQYAyABKAQSFwoPY29vbGRvd25fZnJhbWVzGAQgASgF",
-            "EhEKCWNvbmRpdGlvbhgFIAEoBRIWCg5jb25kaXRpb25fdGFncxgGIAMoBBIM",
-            "CgR0YWdzGAggAygEEhAKCGJ1ZmZfaWRzGAogAygEEg0KBW1hdGNoGAsgASgF",
-            "EhgKEGlnbm9yZV9jYXN0X21hc2sYDSABKAUSNgoRdGFyZ2V0X2NvbmRpdGlv",
-            "bnMYDCADKAsyGy5TcGVsbFRhcmdldENvbmRpdGlvbkNvbmZpZ0oECAcQCEoE",
-            "CAkQClINdGFyZ2V0X2ZpbHRlclISdGFyZ2V0X2ZpbHRlcl90YWdzUgRwaWNr",
-            "UgpwaWNrX21hdGNoUg9waWNrX2NvbmRpdGlvbnNSCWNhc3RfbWFzayI+ChpT",
-            "cGVsbFRhcmdldENvbmRpdGlvbkNvbmZpZxIMCgR0eXBlGAEgASgEEhIKCnBh",
-            "cmFtZXRlcnMYAiABKAwigwEKGUF0dHJpYnV0ZURlZmluaXRpb25Db25maWcS",
-            "CgoCaWQYASABKAQSEgoKdmFsdWVfa2luZBgCIAEoBRIQCghiZWhhdmlvchgD",
-            "IAEoBRIUCgxub25fbmVnYXRpdmUYBCABKAgSHgoWc2NhbGVfY3VycmVudF93",
-            "aXRoX21heBgFIAEoCCJTChpVbml0QXR0cmlidXRlRGVmYXVsdENvbmZpZxIU",
-            "CgxhdHRyaWJ1dGVfaWQYASABKAQSEgoKdmFsdWVfa2luZBgCIAEoBRILCgNy",
-            "YXcYAyABKAMiNAoTVGFnRGVmaW5pdGlvbkNvbmZpZxIKCgJpZBgBIAEoBBIR",
-            "CglwYXJlbnRfaWQYAiABKAQi/AQKFEJ1ZmZEZWZpbml0aW9uQ29uZmlnEgoK",
-            "AmlkGAEgASgEEhcKD2R1cmF0aW9uX3BvbGljeRgCIAEoBRIQCghpZGVudGl0",
-            "eRgDIAEoBRISCgptYXhfc3RhY2tzGAQgASgFEhAKCG92ZXJmbG93GAUgASgF",
-            "EhUKDWR1cmF0aW9uX21vZGUYBiABKAUSFgoOcmVmcmVzaF9wb2xpY3kYByAB",
-            "KAUSFAoMcGVyaW9kX3Jlc2V0GAggASgFEhcKD2V4Y2x1c2l2ZV9ncm91cBgJ",
-            "IAEoBBIaChJleGNsdXNpdmVfcHJpb3JpdHkYCiABKAUSFgoOZHVyYXRpb25f",
-            "c2NvcGUYCyABKAUSGQoRZHVyYXRpb25faXRlcmF0b3IYDCABKAQSFgoOZHVy",
-            "YXRpb25fc3RlcHMYDSABKAUSEwoLcmVxdWlyZW1lbnQYDiABKAUSFQoNcmVx",
-            "dWlyZWRfdGFncxgPIAMoBBIVCg1pbW11bml0eV90YWdzGBAgAygEEhQKDGdy",
-            "YW50ZWRfdGFncxgRIAMoBBIpCg5jcmVhdGVfZWZmZWN0cxgSIAMoCzIRLkJ1",
-            "ZmZFZmZlY3RDb25maWcSKQoOdXBkYXRlX2VmZmVjdHMYEyADKAsyES5CdWZm",
-            "RWZmZWN0Q29uZmlnEikKDnJlbW92ZV9lZmZlY3RzGBQgAygLMhEuQnVmZkVm",
-            "ZmVjdENvbmZpZxI1ChFwZXJpb2RpY190cmlnZ2VycxgVIAMoCzIaLkJ1ZmZQ",
-            "ZXJpb2RpY1RyaWdnZXJDb25maWcSMQoPc2lnbmFsX3RyaWdnZXJzGBYgAygL",
-            "MhguQnVmZlNpZ25hbFRyaWdnZXJDb25maWciSgoQQnVmZkVmZmVjdENvbmZp",
-            "ZxIRCgllZmZlY3RfaWQYASABKAQSDwoHdmVyc2lvbhgCIAEoDRISCgpwYXJh",
-            "bWV0ZXJzGAMgASgMInUKGUJ1ZmZQZXJpb2RpY1RyaWdnZXJDb25maWcSDQoF",
-            "c2NvcGUYASABKAUSEwoLaXRlcmF0b3JfaWQYAiABKAQSEAoIaW50ZXJ2YWwY",
-            "AyABKAUSIgoHZWZmZWN0cxgEIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcifwoX",
-            "QnVmZlNpZ25hbFRyaWdnZXJDb25maWcSEQoJc2lnbmFsX2lkGAEgASgEEhAK",
-            "CGludGVydmFsGAIgASgFEg0KBXF1ZXJ5GAMgASgFEgwKBHRhZ3MYBCADKAQS",
-            "IgoHZWZmZWN0cxgFIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcikgEKG0FkZE1v",
-            "ZGlmaWVyQnVmZkVmZmVjdENvbmZpZxIRCglhdHRyaWJ1dGUYASABKAQSDwoH",
-            "Y2hhbm5lbBgCIAEoBRIRCglvcGVyYXRpb24YAyABKAUSDQoFb3JkZXIYBCAB",
-            "KAUSGQoRbW9kaWZpZXJfbG9jYWxfaWQYBSABKAUSEgoKdmFsdWVfYml0cxgG",
-            "IAEoAyJMCiNSZXF1ZXN0Q3VycmVudFZhbHVlQnVmZkVmZmVjdENvbmZpZxIR",
-            "CglhdHRyaWJ1dGUYASABKAQSEgoKZGVsdGFfYml0cxgCIAEoAyInChhHcmFu",
-            "dFRhZ0J1ZmZFZmZlY3RDb25maWcSCwoDdGFnGAEgASgEIigKGVJlbW92ZVRh",
-            "Z0J1ZmZFZmZlY3RDb25maWcSCwoDdGFnGAEgASgEQhSqAhFSZWJvcm5GcmFt",
-            "ZS5TcGVsbGIGcHJvdG8z"));
+            "bGxQcmVzZW50YXRpb25UcmFjayKcAQoWU3BlbGxQcmVzZW50YXRpb25UcmFj",
+            "axIPCgd0eXBlX2lkGAEgASgEEhMKC3N0YXJ0X2ZyYW1lGAIgASgFEhcKD2R1",
+            "cmF0aW9uX2ZyYW1lcxgDIAEoBRISCgpwYXJhbWV0ZXJzGAQgASgMEhUKDXN0",
+            "YXJ0X3NlY29uZHMYBSABKAISGAoQZHVyYXRpb25fc2Vjb25kcxgGIAEoAiLc",
+            "AgoQU3BlbGxFdmVudENvbmZpZxIPCgd0cmlnZ2VyGAEgASgFEg0KBWZyYW1l",
+            "GAIgASgFEhEKCXNpZ25hbF9pZBgDIAEoBBIXCg9jb29sZG93bl9mcmFtZXMY",
+            "BCABKAUSEQoJY29uZGl0aW9uGAUgASgFEhYKDmNvbmRpdGlvbl90YWdzGAYg",
+            "AygEEgwKBHRhZ3MYCCADKAQSEAoIYnVmZl9pZHMYCiADKAQSDQoFbWF0Y2gY",
+            "CyABKAUSGAoQaWdub3JlX2Nhc3RfbWFzaxgNIAEoBRIYChB0YXJnZXRfY29u",
+            "ZGl0aW9uGAwgASgJSgQIBxAISgQICRAKUg10YXJnZXRfZmlsdGVyUhJ0YXJn",
+            "ZXRfZmlsdGVyX3RhZ3NSBHBpY2tSCnBpY2tfbWF0Y2hSD3BpY2tfY29uZGl0",
+            "aW9uc1IJY2FzdF9tYXNrUhF0YXJnZXRfY29uZGl0aW9ucyKDAQoZQXR0cmli",
+            "dXRlRGVmaW5pdGlvbkNvbmZpZxIKCgJpZBgBIAEoBBISCgp2YWx1ZV9raW5k",
+            "GAIgASgFEhAKCGJlaGF2aW9yGAMgASgFEhQKDG5vbl9uZWdhdGl2ZRgEIAEo",
+            "CBIeChZzY2FsZV9jdXJyZW50X3dpdGhfbWF4GAUgASgIIlMKGlVuaXRBdHRy",
+            "aWJ1dGVEZWZhdWx0Q29uZmlnEhQKDGF0dHJpYnV0ZV9pZBgBIAEoBBISCgp2",
+            "YWx1ZV9raW5kGAIgASgFEgsKA3JhdxgDIAEoAyI0ChNUYWdEZWZpbml0aW9u",
+            "Q29uZmlnEgoKAmlkGAEgASgEEhEKCXBhcmVudF9pZBgCIAEoBCL8BAoUQnVm",
+            "ZkRlZmluaXRpb25Db25maWcSCgoCaWQYASABKAQSFwoPZHVyYXRpb25fcG9s",
+            "aWN5GAIgASgFEhAKCGlkZW50aXR5GAMgASgFEhIKCm1heF9zdGFja3MYBCAB",
+            "KAUSEAoIb3ZlcmZsb3cYBSABKAUSFQoNZHVyYXRpb25fbW9kZRgGIAEoBRIW",
+            "Cg5yZWZyZXNoX3BvbGljeRgHIAEoBRIUCgxwZXJpb2RfcmVzZXQYCCABKAUS",
+            "FwoPZXhjbHVzaXZlX2dyb3VwGAkgASgEEhoKEmV4Y2x1c2l2ZV9wcmlvcml0",
+            "eRgKIAEoBRIWCg5kdXJhdGlvbl9zY29wZRgLIAEoBRIZChFkdXJhdGlvbl9p",
+            "dGVyYXRvchgMIAEoBBIWCg5kdXJhdGlvbl9zdGVwcxgNIAEoBRITCgtyZXF1",
+            "aXJlbWVudBgOIAEoBRIVCg1yZXF1aXJlZF90YWdzGA8gAygEEhUKDWltbXVu",
+            "aXR5X3RhZ3MYECADKAQSFAoMZ3JhbnRlZF90YWdzGBEgAygEEikKDmNyZWF0",
+            "ZV9lZmZlY3RzGBIgAygLMhEuQnVmZkVmZmVjdENvbmZpZxIpCg51cGRhdGVf",
+            "ZWZmZWN0cxgTIAMoCzIRLkJ1ZmZFZmZlY3RDb25maWcSKQoOcmVtb3ZlX2Vm",
+            "ZmVjdHMYFCADKAsyES5CdWZmRWZmZWN0Q29uZmlnEjUKEXBlcmlvZGljX3Ry",
+            "aWdnZXJzGBUgAygLMhouQnVmZlBlcmlvZGljVHJpZ2dlckNvbmZpZxIxCg9z",
+            "aWduYWxfdHJpZ2dlcnMYFiADKAsyGC5CdWZmU2lnbmFsVHJpZ2dlckNvbmZp",
+            "ZyJKChBCdWZmRWZmZWN0Q29uZmlnEhEKCWVmZmVjdF9pZBgBIAEoBBIPCgd2",
+            "ZXJzaW9uGAIgASgNEhIKCnBhcmFtZXRlcnMYAyABKAwidQoZQnVmZlBlcmlv",
+            "ZGljVHJpZ2dlckNvbmZpZxINCgVzY29wZRgBIAEoBRITCgtpdGVyYXRvcl9p",
+            "ZBgCIAEoBBIQCghpbnRlcnZhbBgDIAEoBRIiCgdlZmZlY3RzGAQgAygLMhEu",
+            "QnVmZkVmZmVjdENvbmZpZyJ/ChdCdWZmU2lnbmFsVHJpZ2dlckNvbmZpZxIR",
+            "CglzaWduYWxfaWQYASABKAQSEAoIaW50ZXJ2YWwYAiABKAUSDQoFcXVlcnkY",
+            "AyABKAUSDAoEdGFncxgEIAMoBBIiCgdlZmZlY3RzGAUgAygLMhEuQnVmZkVm",
+            "ZmVjdENvbmZpZyKjAQobQWRkTW9kaWZpZXJCdWZmRWZmZWN0Q29uZmlnEhEK",
+            "CWF0dHJpYnV0ZRgBIAEoBBIPCgdjaGFubmVsGAIgASgFEhEKCW9wZXJhdGlv",
+            "bhgDIAEoBRINCgVvcmRlchgEIAEoBRIZChFtb2RpZmllcl9sb2NhbF9pZBgF",
+            "IAEoBRISCgp2YWx1ZV9iaXRzGAYgASgDEg8KB2Zvcm11bGEYByABKAkiXQoj",
+            "UmVxdWVzdEN1cnJlbnRWYWx1ZUJ1ZmZFZmZlY3RDb25maWcSEQoJYXR0cmli",
+            "dXRlGAEgASgEEhIKCmRlbHRhX2JpdHMYAiABKAMSDwoHZm9ybXVsYRgDIAEo",
+            "CSInChhHcmFudFRhZ0J1ZmZFZmZlY3RDb25maWcSCwoDdGFnGAEgASgEIigK",
+            "GVJlbW92ZVRhZ0J1ZmZFZmZlY3RDb25maWcSCwoDdGFnGAEgASgEQhSqAhFS",
+            "ZWJvcm5GcmFtZS5TcGVsbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellModuleData), global::RebornFrame.Spell.SpellModuleData.Parser, new[]{ "Attributes", "Tags", "Buffs", "Spells", "AttributeLayout" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellData), global::RebornFrame.Spell.SpellData.Parser, new[]{ "Id", "Activation", "DurationFrames", "CooldownFrames", "Admission", "AdmissionTags", "Events", "EndEvent", "PresentationTracks" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellPresentationTrack), global::RebornFrame.Spell.SpellPresentationTrack.Parser, new[]{ "TypeId", "StartFrame", "DurationFrames", "Parameters" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellEventConfig), global::RebornFrame.Spell.SpellEventConfig.Parser, new[]{ "Trigger", "Frame", "SignalId", "CooldownFrames", "Condition", "ConditionTags", "Tags", "BuffIds", "Match", "IgnoreCastMask", "TargetConditions" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellTargetConditionConfig), global::RebornFrame.Spell.SpellTargetConditionConfig.Parser, new[]{ "Type", "Parameters" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellPresentationTrack), global::RebornFrame.Spell.SpellPresentationTrack.Parser, new[]{ "TypeId", "StartFrame", "DurationFrames", "Parameters", "StartSeconds", "DurationSeconds" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SpellEventConfig), global::RebornFrame.Spell.SpellEventConfig.Parser, new[]{ "Trigger", "Frame", "SignalId", "CooldownFrames", "Condition", "ConditionTags", "Tags", "BuffIds", "Match", "IgnoreCastMask", "TargetCondition" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.AttributeDefinitionConfig), global::RebornFrame.Spell.AttributeDefinitionConfig.Parser, new[]{ "Id", "ValueKind", "Behavior", "NonNegative", "ScaleCurrentWithMax" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.UnitAttributeDefaultConfig), global::RebornFrame.Spell.UnitAttributeDefaultConfig.Parser, new[]{ "AttributeId", "ValueKind", "Raw" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.TagDefinitionConfig), global::RebornFrame.Spell.TagDefinitionConfig.Parser, new[]{ "Id", "ParentId" }, null, null, null, null),
@@ -879,6 +878,7 @@ namespace RebornFrame.Spell {
 
   /// <summary>
   /// 一条表现轨道。参数字节由 type_id 对应的轨道包解析。
+  /// 起点和时长用秒。start_frame、duration_frames 只留给旧数据，新数据写 start_seconds、duration_seconds。
   /// </summary>
   public sealed partial class SpellPresentationTrack : pb::IMessage<SpellPresentationTrack>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -957,7 +957,7 @@ namespace RebornFrame.Spell {
     public const int DurationFramesFieldNumber = 3;
     private int durationFrames_;
     /// <summary>
-    /// 0 表示跟着法术实例，直到实例结束。
+    /// 0 表示跟着法术实例，直到实例结束。旧数据用帧数。
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -983,23 +983,31 @@ namespace RebornFrame.Spell {
     /// <summary>Field number for the "start_seconds" field.</summary>
     public const int StartSecondsFieldNumber = 5;
     private float startSeconds_;
-    /// <summary>相对施法开始的秒数。</summary>
+    /// <summary>
+    /// 相对施法开始的秒数。
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public float StartSeconds {
       get { return startSeconds_; }
-      set { startSeconds_ = value; }
+      set {
+        startSeconds_ = value;
+      }
     }
 
     /// <summary>Field number for the "duration_seconds" field.</summary>
     public const int DurationSecondsFieldNumber = 6;
     private float durationSeconds_;
-    /// <summary>持续秒数。0 表示跟着法术实例，直到实例结束。</summary>
+    /// <summary>
+    /// 0 表示跟着法术实例，直到实例结束。
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public float DurationSeconds {
       get { return durationSeconds_; }
-      set { durationSeconds_ = value; }
+      set {
+        durationSeconds_ = value;
+      }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1021,8 +1029,8 @@ namespace RebornFrame.Spell {
       if (StartFrame != other.StartFrame) return false;
       if (DurationFrames != other.DurationFrames) return false;
       if (Parameters != other.Parameters) return false;
-      if (StartSeconds != other.StartSeconds) return false;
-      if (DurationSeconds != other.DurationSeconds) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(StartSeconds, other.StartSeconds)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(DurationSeconds, other.DurationSeconds)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1034,8 +1042,8 @@ namespace RebornFrame.Spell {
       if (StartFrame != 0) hash ^= StartFrame.GetHashCode();
       if (DurationFrames != 0) hash ^= DurationFrames.GetHashCode();
       if (Parameters.Length != 0) hash ^= Parameters.GetHashCode();
-      if (StartSeconds != 0F) hash ^= StartSeconds.GetHashCode();
-      if (DurationSeconds != 0F) hash ^= DurationSeconds.GetHashCode();
+      if (StartSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(StartSeconds);
+      if (DurationSeconds != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(DurationSeconds);
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1302,7 +1310,7 @@ namespace RebornFrame.Spell {
       buffIds_ = other.buffIds_.Clone();
       match_ = other.match_;
       ignoreCastMask_ = other.ignoreCastMask_;
-      targetConditions_ = other.targetConditions_.Clone();
+      targetCondition_ = other.targetCondition_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1441,18 +1449,19 @@ namespace RebornFrame.Spell {
       }
     }
 
-    /// <summary>Field number for the "target_conditions" field.</summary>
-    public const int TargetConditionsFieldNumber = 12;
-    private static readonly pb::FieldCodec<global::RebornFrame.Spell.SpellTargetConditionConfig> _repeated_targetConditions_codec
-        = pb::FieldCodec.ForMessage(98, global::RebornFrame.Spell.SpellTargetConditionConfig.Parser);
-    private readonly pbc::RepeatedField<global::RebornFrame.Spell.SpellTargetConditionConfig> targetConditions_ = new pbc::RepeatedField<global::RebornFrame.Spell.SpellTargetConditionConfig>();
+    /// <summary>Field number for the "target_condition" field.</summary>
+    public const int TargetConditionFieldNumber = 12;
+    private string targetCondition_ = "";
     /// <summary>
-    /// 收集到单位后附加的条件。同一个目标上的多条条件全部通过才保留该目标。
+    /// 收集后的公式条件。空表示不筛选。结果大于 0 才保留目标。公式无法运行时视为假。
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::RebornFrame.Spell.SpellTargetConditionConfig> TargetConditions {
-      get { return targetConditions_; }
+    public string TargetCondition {
+      get { return targetCondition_; }
+      set {
+        targetCondition_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1480,7 +1489,7 @@ namespace RebornFrame.Spell {
       if(!buffIds_.Equals(other.buffIds_)) return false;
       if (Match != other.Match) return false;
       if (IgnoreCastMask != other.IgnoreCastMask) return false;
-      if(!targetConditions_.Equals(other.targetConditions_)) return false;
+      if (TargetCondition != other.TargetCondition) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1498,7 +1507,7 @@ namespace RebornFrame.Spell {
       hash ^= buffIds_.GetHashCode();
       if (Match != 0) hash ^= Match.GetHashCode();
       if (IgnoreCastMask != 0) hash ^= IgnoreCastMask.GetHashCode();
-      hash ^= targetConditions_.GetHashCode();
+      if (TargetCondition.Length != 0) hash ^= TargetCondition.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1544,7 +1553,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(88);
         output.WriteInt32(Match);
       }
-      targetConditions_.WriteTo(output, _repeated_targetConditions_codec);
+      if (TargetCondition.Length != 0) {
+        output.WriteRawTag(98);
+        output.WriteString(TargetCondition);
+      }
       if (IgnoreCastMask != 0) {
         output.WriteRawTag(104);
         output.WriteInt32(IgnoreCastMask);
@@ -1586,7 +1598,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(88);
         output.WriteInt32(Match);
       }
-      targetConditions_.WriteTo(ref output, _repeated_targetConditions_codec);
+      if (TargetCondition.Length != 0) {
+        output.WriteRawTag(98);
+        output.WriteString(TargetCondition);
+      }
       if (IgnoreCastMask != 0) {
         output.WriteRawTag(104);
         output.WriteInt32(IgnoreCastMask);
@@ -1625,7 +1640,9 @@ namespace RebornFrame.Spell {
       if (IgnoreCastMask != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(IgnoreCastMask);
       }
-      size += targetConditions_.CalculateSize(_repeated_targetConditions_codec);
+      if (TargetCondition.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetCondition);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1662,7 +1679,9 @@ namespace RebornFrame.Spell {
       if (other.IgnoreCastMask != 0) {
         IgnoreCastMask = other.IgnoreCastMask;
       }
-      targetConditions_.Add(other.targetConditions_);
+      if (other.TargetCondition.Length != 0) {
+        TargetCondition = other.TargetCondition;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1718,7 +1737,7 @@ namespace RebornFrame.Spell {
             break;
           }
           case 98: {
-            targetConditions_.AddEntriesFrom(input, _repeated_targetConditions_codec);
+            TargetCondition = input.ReadString();
             break;
           }
           case 104: {
@@ -1780,240 +1799,11 @@ namespace RebornFrame.Spell {
             break;
           }
           case 98: {
-            targetConditions_.AddEntriesFrom(ref input, _repeated_targetConditions_codec);
+            TargetCondition = input.ReadString();
             break;
           }
           case 104: {
             IgnoreCastMask = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// 一次收集上的一条条件。parameters 由 type 对应的条件系统解析。
-  /// </summary>
-  public sealed partial class SpellTargetConditionConfig : pb::IMessage<SpellTargetConditionConfig>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<SpellTargetConditionConfig> _parser = new pb::MessageParser<SpellTargetConditionConfig>(() => new SpellTargetConditionConfig());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<SpellTargetConditionConfig> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[4]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SpellTargetConditionConfig() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SpellTargetConditionConfig(SpellTargetConditionConfig other) : this() {
-      type_ = other.type_;
-      parameters_ = other.parameters_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SpellTargetConditionConfig Clone() {
-      return new SpellTargetConditionConfig(this);
-    }
-
-    /// <summary>Field number for the "type" field.</summary>
-    public const int TypeFieldNumber = 1;
-    private ulong type_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public ulong Type {
-      get { return type_; }
-      set {
-        type_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "parameters" field.</summary>
-    public const int ParametersFieldNumber = 2;
-    private pb::ByteString parameters_ = pb::ByteString.Empty;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pb::ByteString Parameters {
-      get { return parameters_; }
-      set {
-        parameters_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as SpellTargetConditionConfig);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(SpellTargetConditionConfig other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (Type != other.Type) return false;
-      if (Parameters != other.Parameters) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (Type != 0UL) hash ^= Type.GetHashCode();
-      if (Parameters.Length != 0) hash ^= Parameters.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (Type != 0UL) {
-        output.WriteRawTag(8);
-        output.WriteUInt64(Type);
-      }
-      if (Parameters.Length != 0) {
-        output.WriteRawTag(18);
-        output.WriteBytes(Parameters);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (Type != 0UL) {
-        output.WriteRawTag(8);
-        output.WriteUInt64(Type);
-      }
-      if (Parameters.Length != 0) {
-        output.WriteRawTag(18);
-        output.WriteBytes(Parameters);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (Type != 0UL) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Type);
-      }
-      if (Parameters.Length != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeBytesSize(Parameters);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(SpellTargetConditionConfig other) {
-      if (other == null) {
-        return;
-      }
-      if (other.Type != 0UL) {
-        Type = other.Type;
-      }
-      if (other.Parameters.Length != 0) {
-        Parameters = other.Parameters;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-        switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            Type = input.ReadUInt64();
-            break;
-          }
-          case 18: {
-            Parameters = input.ReadBytes();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-        switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            Type = input.ReadUInt64();
-            break;
-          }
-          case 18: {
-            Parameters = input.ReadBytes();
             break;
           }
         }
@@ -2040,7 +1830,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[5]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2386,7 +2176,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[6]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2652,7 +2442,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[7]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2881,7 +2671,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[8]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3768,7 +3558,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[9]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4034,7 +3824,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[10]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4326,7 +4116,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[11]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4646,7 +4436,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[12]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4757,6 +4547,9 @@ namespace RebornFrame.Spell {
     /// <summary>Field number for the "formula" field.</summary>
     public const int FormulaFieldNumber = 7;
     private string formula_ = "";
+    /// <summary>
+    /// 公式源码。非空时运行时计算，结果写入修改器；空则沿用 value_bits。
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Formula {
@@ -5060,7 +4853,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[13]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5119,6 +4912,9 @@ namespace RebornFrame.Spell {
     /// <summary>Field number for the "formula" field.</summary>
     public const int FormulaFieldNumber = 3;
     private string formula_ = "";
+    /// <summary>
+    /// 公式源码。非空时运行时计算，结果作为变化量；空则沿用 delta_bits。
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Formula {
@@ -5326,7 +5122,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[14]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5518,7 +5314,7 @@ namespace RebornFrame.Spell {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[15]; }
+      get { return global::RebornFrame.Spell.SpellModuleDataReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

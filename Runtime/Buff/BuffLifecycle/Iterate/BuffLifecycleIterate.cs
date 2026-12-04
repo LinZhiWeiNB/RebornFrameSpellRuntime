@@ -29,20 +29,21 @@ namespace RebornFrame.Spell
                 for (var unitIndex = 0; unitIndex < _units.Length; unitIndex++)
                 {
                     var entity = _units[unitIndex].Entity;
+                    // 入队和到期都不增删实例行，这一拍的周期和扣时长共用这两份缓冲。
                     var instances =
                         entityManager.GetBuffer<BuffInstanceElement>(entity);
+                    var triggers =
+                        entityManager.GetBuffer<BuffTriggerStateElement>(entity);
                     for (var instanceIndex = 0; instanceIndex < instances.Length; instanceIndex++)
                     {
-                        var instance = instances[instanceIndex];
-                        if (instance.Alive == 0) continue;
+                        if (instances[instanceIndex].Alive == 0) continue;
 
                         // 本 tick 新建的实例也在这份表里，会参加本次步进。
                         for (var step = 0; step < request.Steps; step++)
                         {
-                            instances = entityManager.GetBuffer<BuffInstanceElement>(entity);
                             if ((uint)instanceIndex >= (uint)instances.Length) break;
 
-                            instance = instances[instanceIndex];
+                            var instance = instances[instanceIndex];
                             if (instance.Alive == 0) break;
 
                             Step(
@@ -50,7 +51,10 @@ namespace RebornFrame.Spell
                                 singleton,
                                 catalog,
                                 entity,
+                                instances,
+                                triggers,
                                 instanceIndex,
+                                instance,
                                 request);
                         }
                     }
@@ -64,15 +68,27 @@ namespace RebornFrame.Spell
             Entity singleton,
             BlobAssetReference<BuffCatalogBlob> catalog,
             Entity entity,
+            DynamicBuffer<BuffInstanceElement> instances,
+            DynamicBuffer<BuffTriggerStateElement> triggers,
             int instanceIndex,
+            BuffInstanceElement instance,
             BuffIterateRequest request)
         {
-            var instances =
-                entityManager.GetBuffer<BuffInstanceElement>(entity);
-            var instance = instances[instanceIndex];
-            FirePeriodics(entityManager, singleton, catalog, entity, instance, request);
-            // 周期效果可能已经把实例结束，缓冲句柄也要重新取。
-            instances = entityManager.GetBuffer<BuffInstanceElement>(entity);
+            var periodicStart = SpellDebug.Clock();
+            var enqueueStart = SpellDebug.StructureEnqueue;
+            FirePeriodics(
+                entityManager,
+                singleton,
+                catalog,
+                entity,
+                triggers,
+                instance,
+                request);
+            SpellDebug.StructurePeriodic += ExcludingEnqueue(periodicStart, enqueueStart);
+            var durationStart = SpellDebug.Clock();
+            enqueueStart = SpellDebug.StructureEnqueue;
+            try
+            {
             instance = instances[instanceIndex];
             if (instance.Alive == 0
                 || instance.DurationPolicy != BuffDurationPolicy.Duration
@@ -122,6 +138,11 @@ namespace RebornFrame.Spell
                 entity,
                 instanceIndex,
                 request);
+            }
+            finally
+            {
+                SpellDebug.StructureDuration += ExcludingEnqueue(durationStart, enqueueStart);
+            }
         }
 
         /// <summary>按层 ID 顺序扣独立时长。前面的层到期只退层，最后一层才结束整个实例。</summary>
@@ -228,12 +249,13 @@ namespace RebornFrame.Spell
             Entity singleton,
             BlobAssetReference<BuffCatalogBlob> catalog,
             Entity entity,
+            DynamicBuffer<BuffTriggerStateElement> triggers,
             BuffInstanceElement instance,
             BuffIterateRequest request)
         {
             ref var definition = ref catalog.Value.Definitions[instance.DefinitionIndex];
-            var triggers =
-                entityManager.GetBuffer<BuffTriggerStateElement>(entity);
+            if (definition.PeriodicCount == 0) return;
+
             for (var index = 0; index < triggers.Length; index++)
             {
                 var trigger = triggers[index];
@@ -273,8 +295,6 @@ namespace RebornFrame.Spell
                             Instance = instance,
                             TriggerOrdinal = trigger.TriggerOrdinal
                         });
-                    // 入队效果可能改过单位缓冲，句柄要重新取。
-                    triggers = entityManager.GetBuffer<BuffTriggerStateElement>(entity);
                 }
                 else
                 {

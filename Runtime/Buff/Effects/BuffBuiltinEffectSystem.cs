@@ -8,6 +8,7 @@ namespace RebornFrame.Spell
     public partial struct BuffBuiltinEffectSystem : ISystem
     {
         private int _dispatcherId;
+        private EntityQuery _catalog;
 
         /// <summary>
         ///     登记模组 ID 0、本地编号 1 到 100 的内置效果。
@@ -20,6 +21,7 @@ namespace RebornFrame.Spell
                 LibraryBuff.AuthorId,
                 1,
                 LibraryBuff.ReservedLocalIdCount);
+            _catalog = state.GetEntityQuery(ComponentType.ReadOnly<BuffCatalogReference>());
         }
 
         /// <summary>
@@ -35,35 +37,42 @@ namespace RebornFrame.Spell
                 || indices.Length == 0)
                 return;
 
+            var loopStart = SpellDebug.Clock();
             var entityManager = state.EntityManager;
-            using var query =
-                entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuffCatalogReference>());
-            if (query.CalculateEntityCount() != 1) return;
+            if (_catalog.CalculateEntityCount() != 1)
+            {
+                SpellDebug.Accumulate(ref SpellDebug.DispatchLoop, loopStart);
+                return;
+            }
 
-            var singleton = query.GetSingletonEntity();
-            var effects =
-                entityManager.GetBuffer<BuffEffectRequest>(singleton);
+            var singleton = _catalog.GetSingletonEntity();
+            if (!entityManager.HasComponent<BuffRuntimeEffects>(singleton))
+            {
+                SpellDebug.Accumulate(ref SpellDebug.DispatchLoop, loopStart);
+                return;
+            }
+
+            var items = entityManager.GetComponentData<BuffRuntimeEffects>(singleton).Items;
+            var effects = entityManager.GetBuffer<BuffEffectRequest>(singleton);
             for (var index = 0; index < indices.Length; index++)
             {
                 var effectIndex = indices[index];
                 var request = effects[effectIndex];
                 if (request.Handled != 0) continue;
 
-                if (!entityManager.HasComponent<BuffRuntimeEffects>(singleton)) continue;
-
-                var runtime = entityManager.GetComponentData<BuffRuntimeEffects>(singleton);
                 var bindingIndex = request.BindingIndex;
-                if (runtime.Items == null
-                    || (uint)bindingIndex >= (uint)runtime.Items.Length)
-                    continue;
+                if (items == null || (uint)bindingIndex >= (uint)items.Length) continue;
 
                 var effect = BuffEffectBase.Create(request.EffectId);
                 if (effect == null) continue;
 
-                effect.Execute(new BuffEffectContext(entityManager, request), runtime.Items[bindingIndex]);
-                request.Handled = 1;
-                effects[effectIndex] = request;
+                SpellDebug.Accumulate(ref SpellDebug.DispatchLoop, loopStart);
+                effect.Execute(new BuffEffectContext(entityManager, request), items[bindingIndex]);
+                loopStart = SpellDebug.Clock();
+                effects.ElementAt(effectIndex).Handled = 1;
             }
+
+            SpellDebug.Accumulate(ref SpellDebug.DispatchLoop, loopStart);
         }
     }
 }

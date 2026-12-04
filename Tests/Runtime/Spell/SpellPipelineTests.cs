@@ -449,7 +449,7 @@ namespace RebornFrame.Spell.Tests
             evt.Tags.Clear();
             evt.Match = TagMatch.Exact;
             evt.Tags.Add(Marked);
-            evt.TargetConditions.Add(new SpellConditionAuthoring { Type = LibraryCondition.IsNotSource });
+            evt.TargetCondition = "目标 != 来源";
             Manual(Active(Fireball, 0, evt), Marked);
             ManualUnit(1);
             ManualUnit(2);
@@ -468,8 +468,7 @@ namespace RebornFrame.Spell.Tests
             var evt = OnOwner(SpellEventTrigger.OnStart, 0, Shield);
             evt.Tags.Clear();
             evt.Tags.Add(Marked);
-            evt.TargetConditions.Add(new SpellConditionAuthoring { Type = LibraryCondition.Always });
-            evt.TargetConditions.Add(new SpellConditionAuthoring { Type = LibraryCondition.Never });
+            evt.TargetCondition = "1 & 0";
             Manual(Active(Fireball, 0, evt), Marked);
             ManualUnit(1);
             var mark = Prepare((1UL, Marked));
@@ -480,22 +479,16 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
-        ///     项目放进条件系统组的检查会参与这次收集。
+        ///     公式里的标签匹配参与这次收集。
         /// </summary>
         [Test]
-        public void TagPick_ProjectCondition_KeepsPassingTargets()
+        public void TagPick_FormulaTag_KeepsMatchingTargets()
         {
             var evt = OnOwner(SpellEventTrigger.OnStart, 0, Shield);
             evt.Tags.Clear();
             evt.Tags.Add(Marked);
-            evt.TargetConditions.Add(new SpellConditionAuthoring { Type = LibraryCondition.Always });
-            evt.TargetConditions.Add(new SpellConditionAuthoring
-            {
-                Type = ProjectPassByteConditionSystem.Type,
-                Parameters = new byte[] { 1 }
-            });
+            evt.TargetCondition = "标签(目标, 1:1, 精确)";
             Manual(Active(Fireball, 0, evt), Marked);
-            InstallProjectCondition();
             ManualUnit(1);
             ManualUnit(2);
             var mark = Prepare((2UL, Marked));
@@ -629,10 +622,7 @@ namespace RebornFrame.Spell.Tests
                                 Trigger = (int)SpellEventTrigger.OnStart,
                                 Match = (int)TagMatch.Exact,
                                 Tags = { Marked.Value },
-                                TargetConditions =
-                                {
-                                    new SpellTargetConditionConfig { Type = LibraryCondition.Never.Value }
-                                },
+                                TargetCondition = "0",
                                 BuffIds = { Shield.Value }
                             }
                         }
@@ -688,17 +678,14 @@ namespace RebornFrame.Spell.Tests
             AttributeAccess.CreateTagCatalogSingleton(entityManager, _tags);
             _buffCatalog = BuffCatalog.Build(new[] { Infinite(Shield) }, Allocator.Persistent, out var effects);
             BuffAccess.CreateCatalogSingleton(entityManager, _buffCatalog, effects);
-            _spellCatalog = SpellCatalog.Build(new[] { spell }, new[] { Shield }, Allocator.Persistent);
-            SpellAccess.CreateCatalogSingleton(entityManager, _spellCatalog);
+            _spellCatalog = SpellCatalog.Build(
+                new[] { spell },
+                new[] { Shield },
+                Allocator.Persistent,
+                out var conditions);
+            SpellAccess.CreateCatalogSingleton(entityManager, _spellCatalog, conditions);
             _manual = SpellPipeline.Create(_world);
             InstallCapture();
-        }
-
-        private void InstallProjectCondition()
-        {
-            var group = _world.GetExistingSystemManaged<ConditionCheckSystemGroup>();
-            group.AddSystemToUpdateList(_world.GetOrCreateSystem<ProjectPassByteConditionSystem>());
-            group.SortSystems();
         }
 
         private long Prepare(params (ulong stableId, TagId tag)[] targets)
@@ -783,7 +770,7 @@ namespace RebornFrame.Spell.Tests
             SpellDefinitionData[] spells,
             params BuffId[] buffs)
         {
-            return SpellCatalog.Build(spells, buffs, Allocator.Persistent);
+            return SpellCatalog.Build(spells, buffs, Allocator.Persistent, out _);
         }
 
         private static BuffDefinitionData Infinite(BuffId id)

@@ -36,29 +36,23 @@ namespace RebornFrame.Spell
         /// <returns>内置效果；不是内置效果时为 null。</returns>
         internal static BuffEffectBase Create(BuffEffectId effectId)
         {
-            if (effectId == LibraryBuff.AddModifierEffect) return AddModifier;
+            if (effectId.AuthorId != LibraryBuff.AuthorId) return null;
 
-            if (effectId == LibraryBuff.RequestCurrentValueEffect) return RequestCurrentValue;
-
-            if (effectId == LibraryBuff.GrantTagEffect) return GrantTag;
-
-            if (effectId == LibraryBuff.RemoveTagEffect) return RemoveTag;
-
-            if (effectId == LibraryBuff.ApplyBuffEffect) return ApplyBuff;
-
-            if (effectId == LibraryBuff.RemoveBuffEffect) return RemoveBuff;
-
-            if (effectId == LibraryBuff.DispelByTagEffect) return DispelByTag;
-
-            if (effectId == LibraryBuff.ChangeStacksEffect) return ChangeStacks;
-
-            if (effectId == LibraryBuff.RefreshDurationEffect) return RefreshDuration;
-
-            if (effectId == LibraryBuff.SummonUnitEffect) return SummonUnit;
-
-            if (effectId == LibraryBuff.CastSpellEffect) return CastSpell;
-
-            return null;
+            switch (effectId.LocalId)
+            {
+                case 1: return AddModifier;
+                case 2: return RequestCurrentValue;
+                case 3: return GrantTag;
+                case 4: return RemoveTag;
+                case 5: return ApplyBuff;
+                case 6: return RemoveBuff;
+                case 7: return DispelByTag;
+                case 8: return ChangeStacks;
+                case 9: return RefreshDuration;
+                case 10: return SummonUnit;
+                case 11: return CastSpell;
+                default: return null;
+            }
         }
 
         /// <summary>

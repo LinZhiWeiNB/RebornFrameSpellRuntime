@@ -137,13 +137,21 @@ namespace RebornFrame.Spell
         /// <param name="query">配置里的查询 Tag。</param>
         /// <param name="mode">精确、向上、向下或任意。</param>
         /// <returns>命中时为 true。</returns>
+        internal static bool IsHierarchy(TagMatch mode)
+        {
+            return mode == TagMatch.Exact
+                   || mode == TagMatch.Upward
+                   || mode == TagMatch.Downward
+                   || mode == TagMatch.Any;
+        }
+
         public static bool Matches(
             BlobAssetReference<TagCatalogBlob> catalog,
             TagId present,
             TagId query,
             TagMatch mode)
         {
-            if (!ConditionTagParameters.IsHierarchy(mode)) return false;
+            if (!IsHierarchy(mode)) return false;
 
             if (present == query) return true;
 

@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using Unity.Entities;
 
 namespace RebornFrame.Spell
@@ -35,13 +34,13 @@ namespace RebornFrame.Spell
         {
             if (!TryFindTarget(out var target)) return false;
 
-            var writeStart = Stopwatch.GetTimestamp();
+            var writeStart = SpellDebug.Clock();
             var wrote = AttributeAccess.TryRequestCurrentValueChange(
                 _entityManager,
                 target,
                 attributeId,
                 deltaBits);
-            SpellDebug.CurrentValueWrite += Stopwatch.GetTimestamp() - writeStart;
+            SpellDebug.CurrentValueWrite += SpellDebug.Clock() - writeStart;
             if (!wrote) return false;
 
             SpellDebug.Report(new SpellDebugNotice
@@ -71,23 +70,29 @@ namespace RebornFrame.Spell
             long valueBits,
             int weight = 0)
         {
+            var lookupBefore = SpellDebug.LookupTicks();
+            var start = SpellDebug.Clock();
+            try
+            {
             if (Request.InstanceId <= 0
                 || !TryFindTarget(out var target)
-                || !AttributeAccess.TrySetModifier(
+                || !AttributeModifierAccess.TrySetModifier(
                     _entityManager,
                     target,
                     attributeId,
                     Request.InstanceId,
                     channel,
                     valueBits,
-                    weight))
+                    weight,
+                    out var alreadyApplied))
                 return false;
 
-            BuffEffectSystems.RememberOwnedTarget(
-                _entityManager,
-                target,
-                Request.InstanceId,
-                Request.TargetStableId);
+            if (!alreadyApplied)
+                BuffEffectSystems.RememberOwnedTarget(
+                    _entityManager,
+                    target,
+                    Request.InstanceId,
+                    Request.TargetStableId);
             SpellDebug.Report(new SpellDebugNotice
             {
                 Step = SpellDebugStep.EffectModifier,
@@ -100,6 +105,11 @@ namespace RebornFrame.Spell
                 Count = weight
             });
             return true;
+            }
+            finally
+            {
+                SpellDebug.AccumulateExceptLookup(ref SpellDebug.EffectModifier, start, lookupBefore);
+            }
         }
 
         /// <summary>
@@ -109,6 +119,10 @@ namespace RebornFrame.Spell
         /// <returns>实例和目标有效时为 true。</returns>
         public bool TryGrantTag(TagId tag)
         {
+            var lookupBefore = SpellDebug.LookupTicks();
+            var start = SpellDebug.Clock();
+            try
+            {
             if (Request.InstanceId <= 0 || !TryFindTarget(out var target)) return false;
 
             var tags =
@@ -130,6 +144,11 @@ namespace RebornFrame.Spell
                 Reason = (byte)GameplayTagSourceKind.Buff
             });
             return true;
+            }
+            finally
+            {
+                SpellDebug.AccumulateExceptLookup(ref SpellDebug.EffectTag, start, lookupBefore);
+            }
         }
 
         /// <summary>
@@ -139,6 +158,10 @@ namespace RebornFrame.Spell
         /// <returns>找到并移除时为 true。</returns>
         public bool TryRemoveGrantedTag(TagId tag)
         {
+            var lookupBefore = SpellDebug.LookupTicks();
+            var start = SpellDebug.Clock();
+            try
+            {
             if (Request.InstanceId <= 0 || !TryFindTarget(out var target)) return false;
 
             var tags =
@@ -166,6 +189,11 @@ namespace RebornFrame.Spell
             }
 
             return false;
+            }
+            finally
+            {
+                SpellDebug.AccumulateExceptLookup(ref SpellDebug.EffectTag, start, lookupBefore);
+            }
         }
 
         /// <summary>
@@ -270,9 +298,62 @@ namespace RebornFrame.Spell
             return AttributeAccess.TryRead(_entityManager, entity, attributeId, out value);
         }
 
+        /// <summary>
+        ///     按布局槽位读数值。单位初始化时已经有这条缓冲。
+        /// </summary>
+        /// <param name="entity">已经解析的单位。</param>
+        /// <param name="slot">布局下标。</param>
+        /// <param name="mode">0 当前，1 基础，2 最大。</param>
+        /// <returns>该槽位上的原始位。</returns>
+        internal long ReadAttributeBits(Entity entity, int slot, int mode)
+        {
+            var value = _entityManager.GetBuffer<AttributeValueSlot>(entity, true)[slot];
+            if (mode == 1) return value.BaseBits;
+
+            if (mode == 2) return value.MaxBits;
+
+            return value.CurrentBits;
+        }
+
+        /// <summary>
+        ///     按单位自己的布局取属性槽位。这套布局第一次被读到时才建立缓存。
+        /// </summary>
+        /// <param name="attributeId">属性标识。</param>
+        /// <param name="entity">已经解析的单位。</param>
+        /// <param name="slot">布局下标。</param>
+        /// <param name="kind">值类型。</param>
+        /// <returns>这套布局里有这个属性时为 true。</returns>
+        internal bool TryAttributeSlot(
+            ulong attributeId,
+            Entity entity,
+            out int slot,
+            out AttributeValueKind kind)
+        {
+            slot = -1;
+            kind = default;
+            if (!UnitLayoutIndex.TryGet(_entityManager, entity, out var layout))
+            {
+                if (!_entityManager.HasComponent<AttributeLayoutReference>(entity)) return false;
+
+                layout = _entityManager.GetComponentData<AttributeLayoutReference>(entity).Value;
+                UnitLayoutIndex.Remember(_entityManager, entity, layout);
+            }
+
+            return AttributeLayoutIndex.TryGet(layout, attributeId, out slot, out kind, out _);
+        }
+
         internal bool UnitHasTag(Entity entity, TagId query, BlobAssetReference<TagCatalogBlob> catalog)
         {
             return BuffAccess.HasTag(_entityManager, entity, query, catalog);
+        }
+
+        internal bool UnitMatchesTag(
+            Entity entity,
+            TagId query,
+            TagMatch mode,
+            BlobAssetReference<TagCatalogBlob> catalog)
+        {
+            return BuffAccess.MatchesTag(_entityManager, entity, query, mode, catalog);
         }
 
         bool TryGetTagCatalog(out BlobAssetReference<TagCatalogBlob> catalog)

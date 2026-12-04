@@ -63,14 +63,9 @@ message SpellEventConfig {
   // 0 核对这次施法标记，1 不核对。
   int32 ignore_cast_mask = 13;
   reserved "cast_mask";
-  // 收集到单位后附加的条件。同一个目标上的多条条件全部通过才保留该目标。
-  repeated SpellTargetConditionConfig target_conditions = 12;
-}
-
-// 一次收集上的一条条件。parameters 由 type 对应的条件系统解析。
-message SpellTargetConditionConfig {
-  uint64 type = 1;
-  bytes parameters = 2;
+  // 收集后的公式条件。空表示不筛选。结果大于 0 才保留目标。公式无法运行时视为假。
+  string target_condition = 12;
+  reserved "target_conditions";
 }
 
 // 自定义属性。单位拥有哪些属性写在 attribute_layout，数值由调用方另行写入。
