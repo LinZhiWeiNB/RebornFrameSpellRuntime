@@ -16,7 +16,7 @@ namespace RebornFrame.Spell
         /// <param name="entityManager">目标 World 的实体管理器。</param>
         /// <param name="catalog">冻结 Buff 目录。</param>
         /// <param name="effects">与目录效果数组顺序一致的已解析实例。</param>
-        /// <param name="conditions">施加条件和信号条件编译好的公式。</param>
+        /// <param name="conditions">施加条件和事件条件编译好的公式。</param>
         /// <returns>承载目录和请求的实体。</returns>
         /// <exception cref="ArgumentException">目录尚未创建。</exception>
         /// <exception cref="InvalidOperationException">World 中已经存在 Buff 目录。</exception>
@@ -51,10 +51,11 @@ namespace RebornFrame.Spell
             entityManager.AddBuffer<BuffDestroyRequest>(entity);
             entityManager.AddBuffer<PendingBuffIterateRequest>(entity);
             entityManager.AddBuffer<BuffIterateRequest>(entity);
-            entityManager.AddBuffer<PendingBuffSignalRequest>(entity);
-            entityManager.AddBuffer<BuffSignalRequest>(entity);
-            entityManager.AddBuffer<PendingBuffSignalByte>(entity);
-            entityManager.AddBuffer<BuffSignalByte>(entity);
+            entityManager.AddBuffer<PendingBuffEventRequest>(entity);
+            entityManager.AddBuffer<BuffEventRequest>(entity);
+            entityManager.AddBuffer<PendingBuffEventValue>(entity);
+            entityManager.AddBuffer<BuffEventValue>(entity);
+            entityManager.AddBuffer<WorldBuffEventSubscription>(entity);
             entityManager.AddBuffer<BuffEffectRequest>(entity);
             entityManager.AddBuffer<BuffTombstone>(entity);
             entityManager.AddBuffer<BuffResolvedEvent>(entity);
@@ -65,7 +66,7 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     开始一个阶段的 Buff 命令批次。这一阶段里的创建、销毁、步进、信号、改层、刷新和召唤共用缓冲和序号。
+        ///     开始一个阶段的 Buff 命令批次。这一阶段里的创建、销毁、步进、事件、改层、刷新和召唤共用缓冲和序号。
         /// </summary>
         /// <param name="entityManager">目录所在 World。</param>
         public static void BeginCommandBatch(EntityManager entityManager)
@@ -105,6 +106,7 @@ namespace RebornFrame.Spell
             entityManager.AddBuffer<BuffInstanceElement>(entity);
             entityManager.AddBuffer<BuffLayerStateElement>(entity);
             entityManager.AddBuffer<BuffTriggerStateElement>(entity);
+            entityManager.AddBuffer<BuffEventSubscriptionElement>(entity);
             entityManager.AddBuffer<GameplayTagContribution>(entity);
             entityManager.AddBuffer<BuffOwnedAttributeTarget>(entity);
             entityManager.AddBuffer<BuffResolvedEvent>(entity);
@@ -303,71 +305,9 @@ namespace RebornFrame.Spell
                 Value = new BuffIterateRequest
                 {
                     RequestId = requestId,
-                    Kind = 1,
                     ClockTag = clockTag,
                     UnitStableId = unitStableId,
                     Steps = steps
-                }
-            });
-            SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
-            return true;
-        }
-
-        /// <summary>
-        ///     提交一条外部信号。载荷按调用方已经写好的字节保存，热路径不解析字段名。
-        ///     请求进入 Pending，由下一次尚未执行的信号收集处理。
-        /// </summary>
-        /// <param name="entityManager">目标 World 的实体管理器。</param>
-        /// <param name="signalId">信号标识。</param>
-        /// <param name="sourceStableId">来源稳定 ID。</param>
-        /// <param name="subjectStableId">主体稳定 ID。</param>
-        /// <param name="payload">固定格式载荷，可以为 null。</param>
-        /// <returns>请求成功入队时为 true。</returns>
-        public static bool TrySignal(
-            EntityManager entityManager,
-            BuffSignalId signalId,
-            ulong sourceStableId,
-            ulong subjectStableId,
-            byte[] payload)
-        {
-            var length = payload == null ? 0 : payload.Length;
-            if (signalId.Value == 0
-                || subjectStableId == 0
-                || length > LibraryBuff.MaxSignalPayloadBytes
-                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
-                return false;
-
-            var writeStart = SpellDebug.Clock();
-            if (BuffCommandBatch.IsActive(entityManager))
-            {
-                BuffCommandBatch.AppendSignal(
-                    entityManager,
-                    requestId,
-                    signalId,
-                    sourceStableId,
-                    subjectStableId,
-                    payload,
-                    length);
-                SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
-                return true;
-            }
-
-            var bytes =
-                entityManager.GetBuffer<PendingBuffSignalByte>(singleton);
-            var offset = bytes.Length;
-            for (var index = 0; index < length; index++)
-                bytes.Add(new PendingBuffSignalByte { Value = payload[index] });
-
-            entityManager.GetBuffer<PendingBuffSignalRequest>(singleton).Add(new PendingBuffSignalRequest
-            {
-                Value = new BuffSignalRequest
-                {
-                    RequestId = requestId,
-                    SignalId = signalId,
-                    SourceStableId = sourceStableId,
-                    SubjectStableId = subjectStableId,
-                    PayloadOffset = offset,
-                    PayloadLength = length
                 }
             });
             SpellDebug.Accumulate(ref SpellDebug.BuffCommandWrite, writeStart);
@@ -625,7 +565,7 @@ namespace RebornFrame.Spell
             return true;
         }
 
-        private static bool TryPrepareCommand(
+        internal static bool TryPrepareCommand(
             EntityManager entityManager,
             out ulong requestId,
             out Entity singleton)
@@ -647,7 +587,7 @@ namespace RebornFrame.Spell
             return true;
         }
 
-        private static bool TryGetSingleton(EntityManager entityManager, out Entity entity)
+        internal static bool TryGetSingleton(EntityManager entityManager, out Entity entity)
         {
             var start = SpellDebug.Clock();
             using var query =

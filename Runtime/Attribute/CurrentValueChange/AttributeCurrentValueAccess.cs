@@ -45,13 +45,15 @@ namespace RebornFrame.Spell
         /// <param name="attributeId">资源属性。</param>
         /// <param name="deltaBits">符合属性类型的原始变化量。</param>
         /// <param name="tags">已注册的原因 Tag；未创建则不附带。</param>
+        /// <param name="sourceStableId">提交者的稳定编号。0 表示没有来源。</param>
         /// <returns>请求通过同步校验并进入待封存缓冲时为 true。</returns>
         internal static bool TryRequest(
             EntityManager entityManager,
             Entity entity,
             AttributeId attributeId,
             long deltaBits,
-            NativeArray<TagId> tags)
+            NativeArray<TagId> tags,
+            ulong sourceStableId)
         {
             AttributeValueKind kind;
             AttributeBehavior behavior;
@@ -97,7 +99,7 @@ namespace RebornFrame.Spell
             if (AttributeValueBatch.IsActive(entityManager))
             {
                 requestId = AttributeValueBatch.Append(
-                    entityManager, entity, attributeId, slot, deltaBits);
+                    entityManager, entity, attributeId, slot, deltaBits, sourceStableId);
             }
             else
             {
@@ -115,7 +117,8 @@ namespace RebornFrame.Spell
                     requestId,
                     attributeId,
                     slot,
-                    deltaBits);
+                    deltaBits,
+                    sourceStableId);
                 SpellDebug.Accumulate(ref SpellDebug.ValueRequestWrite, writeStart);
             }
 
@@ -192,7 +195,8 @@ namespace RebornFrame.Spell
             Entity entity,
             AttributeId attributeId,
             int slot,
-            long deltaBits)
+            long deltaBits,
+            ulong sourceStableId)
         {
             if (entity != _entity || entityManager.EntityOrderVersion != _version)
             {
@@ -213,7 +217,8 @@ namespace RebornFrame.Spell
                 requestId,
                 attributeId,
                 slot,
-                deltaBits);
+                deltaBits,
+                sourceStableId);
             SpellDebug.Accumulate(ref SpellDebug.ValueRequestWrite, writeStart);
             return requestId;
         }

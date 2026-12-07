@@ -19,16 +19,28 @@ message SpellData {
   int32 activation = 2;
   // 被动必须为 0。
   int32 duration_frames = 3;
-  // 被动必须为 0。
+  // 冷却步数。被动必须为 0。cooldown_steps 为空时用这个整数。
+  // 没有 cooldown_event 时，施法一开始就进入冷却，每个法术更新减一步。
+  // 有 cooldown_event 时，冷却帧执行后才开始，再按 cooldown_clock_tag 递减。时钟为空则仍按法术更新递减。
   int32 cooldown_frames = 4;
   reserved 5, 6;
   reserved "admission", "admission_tags";
   repeated SpellEventConfig events = 7;
-  // trigger 为 0 表示没有结束事件。
+  // trigger 为 0 表示没有结束事件。施法不论如何结束都会走一次。
   SpellEventConfig end_event = 8;
   repeated SpellPresentationTrack presentation_tracks = 9;
   // 准入公式。空表示不筛选。结果大于 0 才允许开始。目标和来源都是准备施法的单位。
   string admission_condition = 10;
+  // 冷却帧。trigger 为 0 表示没有。frame 是施法时间轴上执行它的位置。
+  SpellEventConfig cooldown_event = 11;
+  // 冷却时钟 Tag。0 表示按法术更新帧递减。
+  uint64 cooldown_clock_tag = 12;
+  // TagMatch：0 未设置，视为向下；1 精确，2 向上，3 向下，4 任意。
+  int32 cooldown_match = 13;
+  // 打断帧。trigger 为 0 表示没有。只有冷却帧已经执行过，并且这次是打断，才会走。
+  SpellEventConfig interrupt_event = 14;
+  // 冷却步数公式。空则使用 cooldown_frames。目标和来源都是施法者。结果截成整数步，小于 0 视为 0。
+  string cooldown_steps = 15;
 }
 
 // 一条表现轨道。参数字节由 type_id 对应的轨道包解析。
@@ -116,7 +128,7 @@ message BuffDefinitionConfig {
   repeated BuffEffectConfig update_effects = 19;
   repeated BuffEffectConfig remove_effects = 20;
   repeated BuffPeriodicTriggerConfig periodic_triggers = 21;
-  repeated BuffSignalTriggerConfig signal_triggers = 22;
+  repeated BuffEventTriggerConfig event_triggers = 22;
   // 自定义施加公式。只在 requirement_mode 为自定义时使用。结果大于 0 才创建。目标是被施加的单位，来源是给出效果的单位。
   string requirement_condition = 23;
   // BuffGateMode：0 未设置；1 命中任意；2 命中全部；3 自定义。未设置时，施加公式不是空也不是 1 则视为自定义，否则视为命中任意。
@@ -132,10 +144,16 @@ message BuffDefinitionConfig {
 }
 
 // Buff 上的一条效果。parameters 是该 effect_id 自己的 message 字节。
+// target_party、source_party：0 沿用这条效果原本的目标或来源，1 改成此 buff 的目标，2 改成此 buff 的来源。
+// target、source 非空时，公式结果的原始位是单位，盖过对应的 party。
 message BuffEffectConfig {
   uint64 effect_id = 1;
   uint32 version = 2;
   bytes parameters = 3;
+  int32 target_party = 4;
+  int32 source_party = 5;
+  string target = 6;
+  string source = 7;
 }
 
 // 周期触发器。时钟由项目的时钟系统按 Tag 步进，并自己决定哪些单位参加。
@@ -152,15 +170,21 @@ message BuffPeriodicTriggerConfig {
   int32 match = 7;
 }
 
-// 外部信号触发器。
-message BuffSignalTriggerConfig {
-  uint64 signal_id = 1;
-  int32 interval = 2;
-  reserved 3, 4;
-  reserved "query", "tags";
-  repeated BuffEffectConfig effects = 5;
-  // 信号公式。空表示不筛选。结果大于 0 才触发。目标是收到信号的单位，来源是发出信号的单位。
-  string condition = 6;
+// 事件订阅。事件由项目的事件类定义。条件和效果公式都读这次事件的数值字段。
+message BuffEventTriggerConfig {
+  uint64 event_id = 1;
+  string condition = 2;
+  repeated BuffEffectConfig effects = 3;
+}
+
+// 把公式结果写入当前事件的可写字段。每个可写字段一条公式，空公式不改这个字段。
+message WriteEventFieldEntry {
+  string field = 1;
+  string formula = 2;
+}
+
+message WriteEventFieldBuffEffectConfig {
+  repeated WriteEventFieldEntry entries = 1;
 }
 
 // 登记属性修改器的参数。

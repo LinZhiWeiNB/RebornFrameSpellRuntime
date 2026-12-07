@@ -27,9 +27,7 @@ namespace RebornFrame.Spell
             for (var requestIndex = 0; requestIndex < _iterates.Length; requestIndex++)
             {
                 var request = _iterates[requestIndex];
-                if (request.Kind == 1)
-                {
-                    var unitIndex = IndexOf(request.UnitStableId);
+                var unitIndex = IndexOf(request.UnitStableId);
                     if (unitIndex < 0) continue;
 
                     var entity = _units[unitIndex].Entity;
@@ -75,7 +73,8 @@ namespace RebornFrame.Spell
                             }
                         }
                     }
-                }
+
+                    SpellCooldownClock.Advance(entityManager, entity, tags, request.ClockTag, request.Steps);
             }
         }
 

@@ -28,15 +28,6 @@ namespace RebornFrame.Spell
         /// <summary>内置载荷版本。</summary>
         public const ushort BuiltinPayloadVersion = 1;
 
-        /// <summary>无效迭代器。</summary>
-        public static BuffIteratorId NoneIterator => BuffIteratorId.Combine(AuthorId, 0);
-
-        /// <summary>逻辑帧时钟。</summary>
-        public static BuffIteratorId FrameIterator => BuffIteratorId.Combine(AuthorId, 1);
-
-        /// <summary>回合时钟。</summary>
-        public static BuffIteratorId RoundIterator => BuffIteratorId.Combine(AuthorId, 2);
-
         /// <summary>登记属性修改器。</summary>
         public static BuffEffectId AddModifierEffect => BuffEffectId.Combine(AuthorId, 1);
 
@@ -69,6 +60,18 @@ namespace RebornFrame.Spell
 
         /// <summary>让一方施放一条法术。</summary>
         public static BuffEffectId CastSpellEffect => BuffEffectId.Combine(AuthorId, 11);
+
+        /// <summary>把公式结果写入当前事件字段。</summary>
+        public static BuffEffectId WriteEventFieldEffect => BuffEffectId.Combine(AuthorId, 12);
+
+        /// <summary>打断一名单位当前的主动施法。</summary>
+        public static BuffEffectId InterruptCastEffect => BuffEffectId.Combine(AuthorId, 13);
+
+        /// <summary>资源当前值写回之前。</summary>
+        public static BuffEventId CurrentValueChangingEvent => BuffEventId.Combine(AuthorId, 1);
+
+        /// <summary>资源当前值已经写回。</summary>
+        public static BuffEventId CurrentValueChangedEvent => BuffEventId.Combine(AuthorId, 2);
 
         /// <summary>一次改层数效果允许的最大变化量。</summary>
         public const int MaxStackDelta = 256;

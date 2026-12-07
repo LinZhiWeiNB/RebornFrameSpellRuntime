@@ -115,7 +115,7 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     开始一次 Buff 批次。先移出上一拍留在列表里的实例行，再跑时钟组，然后处理创建、信号和步进。
+        ///     开始一次 Buff 批次。先移出上一拍留在列表里的实例行，再跑时钟组，然后处理创建、事件和步进。
         ///     销毁、清理和清空留到属性结算之后。
         /// </summary>
         /// <param name="logicTick">当前逻辑 tick，必须大于等于 0。</param>
@@ -152,7 +152,7 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     属性结算完成后，处理销毁、最后一轮信号，再清理墓碑并清空本 tick 缓冲。
+        ///     属性结算完成后，处理销毁、最后一轮事件，再清理墓碑并清空本 tick 缓冲。
         /// </summary>
         /// <exception cref="ObjectDisposedException">流水线或其 World 已被释放。</exception>
         /// <exception cref="InvalidOperationException">尚未调用 <see cref="BeginUpdate" />。</exception>

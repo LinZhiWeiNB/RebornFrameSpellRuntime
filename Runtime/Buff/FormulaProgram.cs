@@ -34,6 +34,9 @@ namespace RebornFrame.Spell
         const byte OpOr = 18;
         const byte OpNot = 19;
         const byte OpSame = 20;
+        const byte OpEvent = 21;
+        const byte OpStable = 22;
+        const int UnitStack = 2;
 
         static readonly Dictionary<string, FormulaProgram> Cache =
             new Dictionary<string, FormulaProgram>(StringComparer.Ordinal);
@@ -62,18 +65,30 @@ namespace RebornFrame.Spell
         /// <returns>可以计算时为 true。</returns>
         public static bool TryCompile(string source, out FormulaProgram program, out string error)
         {
+            return TryCompile(source, BuffEventScope.FieldNames, out program, out error);
+        }
+
+        /// <summary>按给出的事件字段编译公式。</summary>
+        public static bool TryCompile(
+            string source,
+            string[] eventFields,
+            out FormulaProgram program,
+            out string error)
+        {
             program = null;
             var text = source ?? string.Empty;
-            if (Cache.TryGetValue(text, out program))
+            var fields = eventFields ?? System.Array.Empty<string>();
+            var key = text + "\n" + string.Join("\u001f", fields);
+            if (Cache.TryGetValue(key, out program))
             {
                 error = null;
                 return true;
             }
 
             FormulaElements.CollectLoaded();
-            if (!Compiler.TryCompile(text, out program, out error)) return false;
+            if (!Compiler.TryCompile(text, fields, out program, out error)) return false;
 
-            Cache[text] = program;
+            Cache[key] = program;
             return true;
         }
 
@@ -137,6 +152,26 @@ namespace RebornFrame.Spell
                         stack[top - 1] /= stack[top];
                         break;
                     case OpAttr:
+                        if ((instruction.Arg >> 8) == UnitStack)
+                        {
+                            if (top <= 0) return false;
+
+                            var id = stack[--top];
+                            if (!TryReadAttributeId(
+                                    in context,
+                                    id.m_rawValue,
+                                    instruction.Id,
+                                    instruction.Arg & 0xFF,
+                                    out var read))
+                            {
+                                value = default;
+                                return true;
+                            }
+
+                            stack[top++] = read;
+                            break;
+                        }
+
                         stack[top++] = ReadAttribute(
                             in context,
                             in units,
@@ -145,13 +180,36 @@ namespace RebornFrame.Spell
                             kinds[index]);
                         break;
                     case OpTag:
+                        if ((instruction.Arg >> 8) == UnitStack)
+                        {
+                            if (top <= 0) return false;
+
+                            var id = stack[--top];
+                            stack[top++] = ReadTagId(
+                                in context,
+                                in units,
+                                id.m_rawValue,
+                                instruction.Arg,
+                                instruction.Id);
+                            break;
+                        }
+
                         stack[top++] = ReadTag(in context, in units, instruction.Arg, instruction.Id);
+                        break;
+                    case OpStable:
+                        var party = instruction.Arg == 0
+                            ? context.Request.TargetStableId
+                            : context.Request.SourceStableId;
+                        stack[top++] = Fixed64.FromRaw(unchecked((long)party));
                         break;
                     case OpBuff:
                         stack[top++] = (Fixed64)BuffNumber(context.Request, instruction.Arg);
                         break;
                     case OpSame:
                         stack[top++] = UnitsMatch(in units, instruction.Arg) ? Fixed64.One : Fixed64.Zero;
+                        break;
+                    case OpEvent:
+                        stack[top++] = Fixed64.FromRaw(BuffEventScope.Get(instruction.Arg));
                         break;
                     case OpGt:
                     case OpGe:
@@ -222,6 +280,28 @@ namespace RebornFrame.Spell
                 SourceStableId = source
             };
             return programs[index].TryPass(new BuffEffectContext(entityManager, request));
+        }
+
+        /// <summary>
+        ///     按下标计算公式。下标无效或这次算不出来时返回 false。
+        /// </summary>
+        public static bool TryValue(
+            FormulaProgram[] programs,
+            int index,
+            EntityManager entityManager,
+            ulong target,
+            ulong source,
+            out Fixed64 value)
+        {
+            value = default;
+            if (programs == null || index < 0 || (uint)index >= (uint)programs.Length) return false;
+
+            var request = new BuffEffectRequest
+            {
+                TargetStableId = target,
+                SourceStableId = source
+            };
+            return programs[index].Evaluate(new BuffEffectContext(entityManager, request), out value);
         }
 
         static bool Truth(Fixed64 value)
@@ -431,7 +511,7 @@ namespace RebornFrame.Spell
             for (var index = 0; index < _code.Length; index++)
             {
                 slots[index] = -1;
-                if (_code[index].Op != OpAttr) continue;
+                if (_code[index].Op != OpAttr || (_code[index].Arg >> 8) == UnitStack) continue;
 
                 if (!TrySlot(in units, _code[index].Arg >> 8, out var entity)) continue;
 
@@ -463,8 +543,40 @@ namespace RebornFrame.Spell
             var readStart = SpellDebug.Clock();
             var bits = context.ReadAttributeBits(entity, slot, instruction.Arg & 0xFF);
             SpellDebug.Accumulate(ref SpellDebug.AttributeRead, readStart);
-            var kind = (AttributeValueKind)kindBits;
+            return DecodeAttribute(bits, (AttributeValueKind)kindBits);
+        }
 
+        /// <summary>
+        ///     用稳定编号的原始位找单位再读属性。单位不在时这一项是 0。
+        ///     单位在、布局里没有该属性时返回 false，整段公式为 0。
+        /// </summary>
+        static bool TryReadAttributeId(
+            in BuffEffectContext context,
+            long rawId,
+            ulong attributeId,
+            int mode,
+            out Fixed64 value)
+        {
+            value = Fixed64.Zero;
+            var stableId = unchecked((ulong)rawId);
+            if (stableId == 0 || !context.TryFindUnit(stableId, out var entity)) return true;
+
+            var readStart = SpellDebug.Clock();
+            var found = context.TryAttributeSlot(attributeId, entity, out var slot, out var kind);
+            if (!found)
+            {
+                SpellDebug.Accumulate(ref SpellDebug.AttributeRead, readStart);
+                return false;
+            }
+
+            var bits = context.ReadAttributeBits(entity, slot, mode);
+            SpellDebug.Accumulate(ref SpellDebug.AttributeRead, readStart);
+            value = DecodeAttribute(bits, kind);
+            return true;
+        }
+
+        static Fixed64 DecodeAttribute(long bits, AttributeValueKind kind)
+        {
             switch (kind)
             {
                 case AttributeValueKind.Int32:
@@ -489,6 +601,28 @@ namespace RebornFrame.Spell
 
             if (!TrySlot(in units, unit >> 8, out var entity)) return Fixed64.Zero;
             var mode = (TagMatch)(unit & 0xFF);
+            if (!TagCatalog.IsHierarchy(mode)) mode = TagMatch.Downward;
+
+            var tagStart = SpellDebug.Clock();
+            var hasTag = context.UnitMatchesTag(entity, new TagId(id), mode, units.Tags);
+            SpellDebug.Accumulate(ref SpellDebug.FormulaTag, tagStart);
+            return hasTag ? Fixed64.One : Fixed64.Zero;
+        }
+
+        /// <summary>用稳定编号的原始位找单位再查标签。单位不在或没有目录时为 0。</summary>
+        static Fixed64 ReadTagId(
+            in BuffEffectContext context,
+            in BuffEffectContext.FormulaUnits units,
+            long rawId,
+            int arg,
+            ulong id)
+        {
+            if (!units.HasTags) return Fixed64.Zero;
+
+            var stableId = unchecked((ulong)rawId);
+            if (stableId == 0 || !context.TryFindUnit(stableId, out var entity)) return Fixed64.Zero;
+
+            var mode = (TagMatch)(arg & 0xFF);
             if (!TagCatalog.IsHierarchy(mode)) mode = TagMatch.Downward;
 
             var tagStart = SpellDebug.Clock();
@@ -526,10 +660,15 @@ namespace RebornFrame.Spell
             int _stack;
             byte _units;
             bool _tags;
+            string[] _eventFields = System.Array.Empty<string>();
 
-            public static bool TryCompile(string source, out FormulaProgram program, out string error)
+            public static bool TryCompile(
+                string source,
+                string[] eventFields,
+                out FormulaProgram program,
+                out string error)
             {
-                var compiler = new Compiler();
+                var compiler = new Compiler { _eventFields = eventFields ?? System.Array.Empty<string>() };
                 if (!compiler.Compile(source ?? string.Empty))
                 {
                     program = null;
@@ -618,21 +757,20 @@ namespace RebornFrame.Spell
                 if (TryReadUnitOperand(out var left))
                 {
                     Skip();
-                    if (!TryCompare(out var op))
+                    if (TryCompare(out var op))
                     {
-                        _pos = start;
-                        return Fail("单位要写在 == 或 != 两边");
+                        if (op != OpEq && op != OpNe) return Fail("单位只能用 == 或 != 比较");
+
+                        if (!TryReadUnitOperand(out var right)) return Fail("单位只能和单位比较");
+
+                        _units |= (byte)((1 << left) | (1 << right));
+                        Emit(OpSame, (ushort)(left | (right << 8)), 0);
+                        if (op == OpNe) Emit(OpNot, 0, 0);
+
+                        return true;
                     }
 
-                    if (op != OpEq && op != OpNe) return Fail("单位只能用 == 或 != 比较");
-
-                    if (!TryReadUnitOperand(out var right)) return Fail("单位只能和单位比较");
-
-                    _units |= (byte)((1 << left) | (1 << right));
-                    Emit(OpSame, (ushort)(left | (right << 8)), 0);
-                    if (op == OpNe) Emit(OpNot, 0, 0);
-
-                    return true;
+                    _pos = start;
                 }
 
                 if (!ParseSum()) return false;
@@ -785,6 +923,10 @@ namespace RebornFrame.Spell
                 if (!FormulaElements.IsNameStart(current)) return Fail("这里需要数字、属性、标签或元素");
 
                 var name = ReadName();
+                if (name == "事件" || name == "event") return ParseEventField();
+
+                if (name == "属性编号" || name == "attrId") return ParseAttributeId();
+
                 if (name == "attr" || name == "属性") return ParseId(OpAttr);
 
                 if (name == "tag" || name == "标签") return ParseId(OpTag);
@@ -792,6 +934,12 @@ namespace RebornFrame.Spell
                 if (TryBuff(name, out var field))
                 {
                     Emit(OpBuff, field, 0);
+                    return true;
+                }
+
+                if (TryUnit(name, out var party))
+                {
+                    Emit(OpStable, party, 0);
                     return true;
                 }
 
@@ -837,6 +985,56 @@ namespace RebornFrame.Spell
                 return true;
             }
 
+            bool ParseEventField()
+            {
+                Skip();
+                if (Peek() != '.') return Fail("事件字段要写成 事件.字段");
+
+                _pos++;
+                Skip();
+                if (!FormulaElements.IsNameStart(Peek())) return Fail("事件字段要写成 事件.字段");
+
+                var field = ReadName();
+                var index = -1;
+                for (var i = 0; i < _eventFields.Length; i++)
+                {
+                    if (_eventFields[i] != field) continue;
+
+                    index = i;
+                    break;
+                }
+
+                if (index < 0) return Fail("没有事件字段 " + field);
+
+                Emit(OpEvent, (ushort)index, 0);
+                return true;
+            }
+
+            bool ParseAttributeId()
+            {
+                Skip();
+                if (Peek() != '(') return Fail("缺少左括号");
+
+                _pos++;
+                Skip();
+                if (!TryUint(out var author)) return Fail("属性编号要写成 模组:本地");
+
+                Skip();
+                if (Peek() != ':') return Fail("属性编号要写成 模组:本地");
+
+                _pos++;
+                Skip();
+                if (!TryUint(out var local)) return Fail("缺少本地编号");
+
+                Skip();
+                if (Peek() != ')') return Fail("缺少右括号");
+
+                _pos++;
+                var id = ((ulong)author << 32) | local;
+                Emit(OpConst, AddConstant(Fixed64.FromRaw(unchecked((long)id))), 0);
+                return true;
+            }
+
             bool ParseNumber()
             {
                 var start = _pos;
@@ -873,12 +1071,11 @@ namespace RebornFrame.Spell
 
                 _pos++;
                 Skip();
-                if (!FormulaElements.IsNameStart(Peek())) return Fail("缺少单位");
-
-                if (!TryUnit(ReadName(), out var unit)) return Fail("单位要写目标或来源");
+                var fromStack = !TryKeywordUnit(out var unit);
+                if (fromStack && !ParseOr()) return false;
 
                 Skip();
-                if (Peek() != ',') return Fail("单位后面要有逗号");
+                if (Peek() != ',') return Fail(fromStack ? "稳定编号后面要有逗号" : "单位后面要有逗号");
 
                 _pos++;
                 Skip();
@@ -914,11 +1111,38 @@ namespace RebornFrame.Spell
                 if (Peek() != ')') return Fail("缺少右括号");
 
                 _pos++;
-                _units |= (byte)(1 << unit);
+                if (fromStack) unit = UnitStack;
+                else _units |= (byte)(1 << unit);
+
                 if (op == OpTag) _tags = true;
 
                 Emit(op, (ushort)((unit << 8) | mode), ((ulong)author << 32) | local);
-                return true;
+                if (fromStack && _error == null) _stack--;
+
+                return _error == null;
+            }
+
+            /// <summary>目标或来源单独占第一个参数时走原来的单位位。后面不是逗号就交给式子。</summary>
+            bool TryKeywordUnit(out ushort unit)
+            {
+                unit = 0;
+                Skip();
+                if (!FormulaElements.IsNameStart(Peek())) return false;
+
+                var saved = _pos;
+                var name = ReadName();
+                if (!TryUnit(name, out unit))
+                {
+                    _pos = saved;
+                    return false;
+                }
+
+                Skip();
+                if (Peek() == ',') return true;
+
+                _pos = saved;
+                unit = 0;
+                return false;
             }
 
             bool TryReadUnitOperand(out ushort unit)
@@ -1130,7 +1354,8 @@ namespace RebornFrame.Spell
                     Arg = arg,
                     Id = id
                 });
-                if (op == OpConst || op == OpAttr || op == OpTag || op == OpBuff || op == OpSame)
+                if (op == OpConst || op == OpAttr || op == OpTag || op == OpBuff || op == OpSame || op == OpEvent
+                    || op == OpStable)
                 {
                     _stack++;
                     if (_stack > _maxStack) _maxStack = _stack;

@@ -13,6 +13,8 @@ namespace RebornFrame.Spell
     public sealed class AttributePipeline : IDisposable
     {
         private readonly SystemHandle _currentValueApplySystem;
+        private readonly SystemHandle _currentValueChanged;
+        private readonly SystemHandle _currentValueChanging;
         private readonly AttributeEventConsumerSystemGroup _eventConsumerGroup;
         private readonly SystemHandle _eventPublishSystem;
         private readonly SystemHandle _inputSealSystem;
@@ -55,6 +57,12 @@ namespace RebornFrame.Spell
                 world.GetOrCreateSystem<AttributeEventPublishSystem>();
             _resolvedEventClearSystem =
                 world.GetOrCreateSystem<AttributeResolvedEventClearSystem>();
+            _currentValueChanging = world.GetOrCreateSystem<BuffCurrentValueChangingSystem>();
+            _currentValueChanged = world.GetOrCreateSystem<BuffCurrentValueChangedSystem>();
+            _requestListenerGroup.AddSystemToUpdateList(_currentValueChanging);
+            _requestListenerGroup.SortSystems();
+            _eventConsumerGroup.AddSystemToUpdateList(_currentValueChanged);
+            _eventConsumerGroup.SortSystems();
 
             _modifierGroup.AddSystemToUpdateList(_modifierCalcSystem);
             _modifierGroup.SortSystems();
@@ -89,6 +97,8 @@ namespace RebornFrame.Spell
             _world.DestroySystem(_currentValueApplySystem);
             _world.DestroySystem(_modifierCalcSystem);
             _world.DestroySystem(_inputSealSystem);
+            _world.DestroySystem(_currentValueChanging);
+            _world.DestroySystem(_currentValueChanged);
 #if DEBUG
             if (_debugRelay != default)
                 _world.DestroySystem(_debugRelay);

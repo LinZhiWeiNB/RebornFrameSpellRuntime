@@ -24,33 +24,39 @@ namespace RebornFrame.Spell {
     static BuffCommandEffectsReflection() {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
-            "ChhCdWZmQ29tbWFuZEVmZmVjdHMucHJvdG8iVAoVQXBwbHlCdWZmRWZmZWN0",
+            "ChhCdWZmQ29tbWFuZEVmZmVjdHMucHJvdG8idAoVQXBwbHlCdWZmRWZmZWN0",
             "Q29uZmlnEg8KB2J1ZmZfaWQYASABKAQSFAoMdGFyZ2V0X3BhcnR5GAIgASgF",
-            "EhQKDHNvdXJjZV9wYXJ0eRgDIAEoBSJXChZSZW1vdmVCdWZmRWZmZWN0Q29u",
-            "ZmlnEg8KB2J1ZmZfaWQYASABKAQSFQoNc3ViamVjdF9wYXJ0eRgCIAEoBRIV",
-            "Cg1zb3VyY2VfZmlsdGVyGAMgASgFIlAKG0Rpc3BlbEJ5VGFnQnVmZkVmZmVj",
-            "dENvbmZpZxILCgN0YWcYASABKAQSFQoNc3ViamVjdF9wYXJ0eRgCIAEoBRIN",
-            "CgVsaW1pdBgDIAEoBSJmChxDaGFuZ2VTdGFja3NCdWZmRWZmZWN0Q29uZmln",
-            "Eg8KB2J1ZmZfaWQYASABKAQSFQoNc3ViamVjdF9wYXJ0eRgCIAEoBRIPCgdm",
-            "b3JtdWxhGAMgASgJEg0KBWRlbHRhGAQgASgDIkkKH1JlZnJlc2hEdXJhdGlv",
-            "bkJ1ZmZFZmZlY3RDb25maWcSDwoHYnVmZl9pZBgBIAEoBBIVCg1zdWJqZWN0",
-            "X3BhcnR5GAIgASgFIngKGlN1bW1vblVuaXRCdWZmRWZmZWN0Q29uZmlnEg8K",
-            "B3VuaXRfaWQYASABKAQSEwoLb3duZXJfcGFydHkYAiABKAUSFAoMYW5jaG9y",
-            "X3BhcnR5GAMgASgFEg0KBWNvdW50GAQgASgFEg8KB2Zvcm11bGEYBSABKAki",
-            "bQoZQ2FzdFNwZWxsQnVmZkVmZmVjdENvbmZpZxIQCghzcGVsbF9pZBgBIAEo",
-            "BBIUCgxjYXN0ZXJfcGFydHkYAiABKAUSFAoMdGFyZ2V0X3BhcnR5GAMgASgF",
-            "EhIKCnRhcmdldF90YWcYBCABKARCFKoCEVJlYm9ybkZyYW1lLlNwZWxsYgZw",
-            "cm90bzM="));
+            "EhQKDHNvdXJjZV9wYXJ0eRgDIAEoBRIOCgZ0YXJnZXQYBCABKAkSDgoGc291",
+            "cmNlGAUgASgJImgKFlJlbW92ZUJ1ZmZFZmZlY3RDb25maWcSDwoHYnVmZl9p",
+            "ZBgBIAEoBBIVCg1zdWJqZWN0X3BhcnR5GAIgASgFEhUKDXNvdXJjZV9maWx0",
+            "ZXIYAyABKAUSDwoHc3ViamVjdBgEIAEoCSJhChtEaXNwZWxCeVRhZ0J1ZmZF",
+            "ZmZlY3RDb25maWcSCwoDdGFnGAEgASgEEhUKDXN1YmplY3RfcGFydHkYAiAB",
+            "KAUSDQoFbGltaXQYAyABKAUSDwoHc3ViamVjdBgEIAEoCSJ3ChxDaGFuZ2VT",
+            "dGFja3NCdWZmRWZmZWN0Q29uZmlnEg8KB2J1ZmZfaWQYASABKAQSFQoNc3Vi",
+            "amVjdF9wYXJ0eRgCIAEoBRIPCgdmb3JtdWxhGAMgASgJEg0KBWRlbHRhGAQg",
+            "ASgDEg8KB3N1YmplY3QYBSABKAkiWgofUmVmcmVzaER1cmF0aW9uQnVmZkVm",
+            "ZmVjdENvbmZpZxIPCgdidWZmX2lkGAEgASgEEhUKDXN1YmplY3RfcGFydHkY",
+            "AiABKAUSDwoHc3ViamVjdBgDIAEoCSKXAQoaU3VtbW9uVW5pdEJ1ZmZFZmZl",
+            "Y3RDb25maWcSDwoHdW5pdF9pZBgBIAEoBBITCgtvd25lcl9wYXJ0eRgCIAEo",
+            "BRIUCgxhbmNob3JfcGFydHkYAyABKAUSDQoFY291bnQYBCABKAUSDwoHZm9y",
+            "bXVsYRgFIAEoCRINCgVvd25lchgGIAEoCRIOCgZhbmNob3IYByABKAkifQoZ",
+            "Q2FzdFNwZWxsQnVmZkVmZmVjdENvbmZpZxIQCghzcGVsbF9pZBgBIAEoBBIU",
+            "CgxjYXN0ZXJfcGFydHkYAiABKAUSFAoMdGFyZ2V0X3BhcnR5GAMgASgFEhIK",
+            "CnRhcmdldF90YWcYBCABKAQSDgoGY2FzdGVyGAUgASgJIkcKHUludGVycnVw",
+            "dENhc3RCdWZmRWZmZWN0Q29uZmlnEhUKDXN1YmplY3RfcGFydHkYASABKAUS",
+            "DwoHc3ViamVjdBgCIAEoCUIUqgIRUmVib3JuRnJhbWUuU3BlbGxiBnByb3Rv",
+            "Mw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.ApplyBuffEffectConfig), global::RebornFrame.Spell.ApplyBuffEffectConfig.Parser, new[]{ "BuffId", "TargetParty", "SourceParty" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RemoveBuffEffectConfig), global::RebornFrame.Spell.RemoveBuffEffectConfig.Parser, new[]{ "BuffId", "SubjectParty", "SourceFilter" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.DispelByTagBuffEffectConfig), global::RebornFrame.Spell.DispelByTagBuffEffectConfig.Parser, new[]{ "Tag", "SubjectParty", "Limit" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.ChangeStacksBuffEffectConfig), global::RebornFrame.Spell.ChangeStacksBuffEffectConfig.Parser, new[]{ "BuffId", "SubjectParty", "Formula", "Delta" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RefreshDurationBuffEffectConfig), global::RebornFrame.Spell.RefreshDurationBuffEffectConfig.Parser, new[]{ "BuffId", "SubjectParty" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SummonUnitBuffEffectConfig), global::RebornFrame.Spell.SummonUnitBuffEffectConfig.Parser, new[]{ "UnitId", "OwnerParty", "AnchorParty", "Count", "Formula" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.CastSpellBuffEffectConfig), global::RebornFrame.Spell.CastSpellBuffEffectConfig.Parser, new[]{ "SpellId", "CasterParty", "TargetParty", "TargetTag" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.ApplyBuffEffectConfig), global::RebornFrame.Spell.ApplyBuffEffectConfig.Parser, new[]{ "BuffId", "TargetParty", "SourceParty", "Target", "Source" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RemoveBuffEffectConfig), global::RebornFrame.Spell.RemoveBuffEffectConfig.Parser, new[]{ "BuffId", "SubjectParty", "SourceFilter", "Subject" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.DispelByTagBuffEffectConfig), global::RebornFrame.Spell.DispelByTagBuffEffectConfig.Parser, new[]{ "Tag", "SubjectParty", "Limit", "Subject" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.ChangeStacksBuffEffectConfig), global::RebornFrame.Spell.ChangeStacksBuffEffectConfig.Parser, new[]{ "BuffId", "SubjectParty", "Formula", "Delta", "Subject" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.RefreshDurationBuffEffectConfig), global::RebornFrame.Spell.RefreshDurationBuffEffectConfig.Parser, new[]{ "BuffId", "SubjectParty", "Subject" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.SummonUnitBuffEffectConfig), global::RebornFrame.Spell.SummonUnitBuffEffectConfig.Parser, new[]{ "UnitId", "OwnerParty", "AnchorParty", "Count", "Formula", "Owner", "Anchor" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.CastSpellBuffEffectConfig), global::RebornFrame.Spell.CastSpellBuffEffectConfig.Parser, new[]{ "SpellId", "CasterParty", "TargetParty", "TargetTag", "Caster" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::RebornFrame.Spell.InterruptCastBuffEffectConfig), global::RebornFrame.Spell.InterruptCastBuffEffectConfig.Parser, new[]{ "SubjectParty", "Subject" }, null, null, null, null)
           }));
     }
     #endregion
@@ -58,7 +64,9 @@ namespace RebornFrame.Spell {
   }
   #region Messages
   /// <summary>
-  /// 施加另一条 Buff。target_party、source_party：0 本次目标，1 本次来源。
+  /// 施加另一条 Buff。
+  /// target、source 非空时，公式结果的原始位是稳定编号。空则用对应的 party。
+  /// target_party、source_party：0 当前 Buff 的目标，1 当前 Buff 的来源。
   /// </summary>
   public sealed partial class ApplyBuffEffectConfig : pb::IMessage<ApplyBuffEffectConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -97,6 +105,8 @@ namespace RebornFrame.Spell {
       buffId_ = other.buffId_;
       targetParty_ = other.targetParty_;
       sourceParty_ = other.sourceParty_;
+      target_ = other.target_;
+      source_ = other.source_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -142,6 +152,30 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "target" field.</summary>
+    public const int TargetFieldNumber = 4;
+    private string target_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Target {
+      get { return target_; }
+      set {
+        target_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "source" field.</summary>
+    public const int SourceFieldNumber = 5;
+    private string source_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Source {
+      get { return source_; }
+      set {
+        source_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -160,6 +194,8 @@ namespace RebornFrame.Spell {
       if (BuffId != other.BuffId) return false;
       if (TargetParty != other.TargetParty) return false;
       if (SourceParty != other.SourceParty) return false;
+      if (Target != other.Target) return false;
+      if (Source != other.Source) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -170,6 +206,8 @@ namespace RebornFrame.Spell {
       if (BuffId != 0UL) hash ^= BuffId.GetHashCode();
       if (TargetParty != 0) hash ^= TargetParty.GetHashCode();
       if (SourceParty != 0) hash ^= SourceParty.GetHashCode();
+      if (Target.Length != 0) hash ^= Target.GetHashCode();
+      if (Source.Length != 0) hash ^= Source.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -200,6 +238,14 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(24);
         output.WriteInt32(SourceParty);
       }
+      if (Target.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Target);
+      }
+      if (Source.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Source);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -222,6 +268,14 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(24);
         output.WriteInt32(SourceParty);
       }
+      if (Target.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Target);
+      }
+      if (Source.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Source);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -240,6 +294,12 @@ namespace RebornFrame.Spell {
       }
       if (SourceParty != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(SourceParty);
+      }
+      if (Target.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Target);
+      }
+      if (Source.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Source);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -261,6 +321,12 @@ namespace RebornFrame.Spell {
       }
       if (other.SourceParty != 0) {
         SourceParty = other.SourceParty;
+      }
+      if (other.Target.Length != 0) {
+        Target = other.Target;
+      }
+      if (other.Source.Length != 0) {
+        Source = other.Source;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -287,6 +353,14 @@ namespace RebornFrame.Spell {
           }
           case 24: {
             SourceParty = input.ReadInt32();
+            break;
+          }
+          case 34: {
+            Target = input.ReadString();
+            break;
+          }
+          case 42: {
+            Source = input.ReadString();
             break;
           }
         }
@@ -316,6 +390,14 @@ namespace RebornFrame.Spell {
             SourceParty = input.ReadInt32();
             break;
           }
+          case 34: {
+            Target = input.ReadString();
+            break;
+          }
+          case 42: {
+            Source = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -324,8 +406,9 @@ namespace RebornFrame.Spell {
   }
 
   /// <summary>
-  /// 按定义移除。subject_party：0 本次目标，1 本次来源。
-  /// source_filter：0 不看来源，1 只拆来源是本次来源的，2 只拆来源是本次目标的。
+  /// 按定义移除。subject 非空时公式结果的原始位是单位。空则用 subject_party。
+  /// subject_party：0 此 Buff 的目标，1 此 Buff 的来源。
+  /// source_filter：0 不看来源，1 只拆来源是此 Buff 来源的，2 只拆来源是此 Buff 目标的。
   /// </summary>
   public sealed partial class RemoveBuffEffectConfig : pb::IMessage<RemoveBuffEffectConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -364,6 +447,7 @@ namespace RebornFrame.Spell {
       buffId_ = other.buffId_;
       subjectParty_ = other.subjectParty_;
       sourceFilter_ = other.sourceFilter_;
+      subject_ = other.subject_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -409,6 +493,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "subject" field.</summary>
+    public const int SubjectFieldNumber = 4;
+    private string subject_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Subject {
+      get { return subject_; }
+      set {
+        subject_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -427,6 +523,7 @@ namespace RebornFrame.Spell {
       if (BuffId != other.BuffId) return false;
       if (SubjectParty != other.SubjectParty) return false;
       if (SourceFilter != other.SourceFilter) return false;
+      if (Subject != other.Subject) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -437,6 +534,7 @@ namespace RebornFrame.Spell {
       if (BuffId != 0UL) hash ^= BuffId.GetHashCode();
       if (SubjectParty != 0) hash ^= SubjectParty.GetHashCode();
       if (SourceFilter != 0) hash ^= SourceFilter.GetHashCode();
+      if (Subject.Length != 0) hash ^= Subject.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -467,6 +565,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(24);
         output.WriteInt32(SourceFilter);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -489,6 +591,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(24);
         output.WriteInt32(SourceFilter);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -507,6 +613,9 @@ namespace RebornFrame.Spell {
       }
       if (SourceFilter != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(SourceFilter);
+      }
+      if (Subject.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Subject);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -528,6 +637,9 @@ namespace RebornFrame.Spell {
       }
       if (other.SourceFilter != 0) {
         SourceFilter = other.SourceFilter;
+      }
+      if (other.Subject.Length != 0) {
+        Subject = other.Subject;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -554,6 +666,10 @@ namespace RebornFrame.Spell {
           }
           case 24: {
             SourceFilter = input.ReadInt32();
+            break;
+          }
+          case 34: {
+            Subject = input.ReadString();
             break;
           }
         }
@@ -583,6 +699,10 @@ namespace RebornFrame.Spell {
             SourceFilter = input.ReadInt32();
             break;
           }
+          case 34: {
+            Subject = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -592,6 +712,7 @@ namespace RebornFrame.Spell {
 
   /// <summary>
   /// 按标签驱散。limit 为 0 表示在上限内能拆多少拆多少。
+  /// subject 非空时公式结果的原始位是单位。空则用 subject_party。
   /// </summary>
   public sealed partial class DispelByTagBuffEffectConfig : pb::IMessage<DispelByTagBuffEffectConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -630,6 +751,7 @@ namespace RebornFrame.Spell {
       tag_ = other.tag_;
       subjectParty_ = other.subjectParty_;
       limit_ = other.limit_;
+      subject_ = other.subject_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -675,6 +797,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "subject" field.</summary>
+    public const int SubjectFieldNumber = 4;
+    private string subject_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Subject {
+      get { return subject_; }
+      set {
+        subject_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -693,6 +827,7 @@ namespace RebornFrame.Spell {
       if (Tag != other.Tag) return false;
       if (SubjectParty != other.SubjectParty) return false;
       if (Limit != other.Limit) return false;
+      if (Subject != other.Subject) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -703,6 +838,7 @@ namespace RebornFrame.Spell {
       if (Tag != 0UL) hash ^= Tag.GetHashCode();
       if (SubjectParty != 0) hash ^= SubjectParty.GetHashCode();
       if (Limit != 0) hash ^= Limit.GetHashCode();
+      if (Subject.Length != 0) hash ^= Subject.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -733,6 +869,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(24);
         output.WriteInt32(Limit);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -755,6 +895,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(24);
         output.WriteInt32(Limit);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -773,6 +917,9 @@ namespace RebornFrame.Spell {
       }
       if (Limit != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Limit);
+      }
+      if (Subject.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Subject);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -794,6 +941,9 @@ namespace RebornFrame.Spell {
       }
       if (other.Limit != 0) {
         Limit = other.Limit;
+      }
+      if (other.Subject.Length != 0) {
+        Subject = other.Subject;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -820,6 +970,10 @@ namespace RebornFrame.Spell {
           }
           case 24: {
             Limit = input.ReadInt32();
+            break;
+          }
+          case 34: {
+            Subject = input.ReadString();
             break;
           }
         }
@@ -849,6 +1003,10 @@ namespace RebornFrame.Spell {
             Limit = input.ReadInt32();
             break;
           }
+          case 34: {
+            Subject = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -859,6 +1017,7 @@ namespace RebornFrame.Spell {
   /// <summary>
   /// 改层数。buff_id 为 0 表示当前实例。正数加层，负数减层。
   /// formula 非空时运行时计算，空则用 delta。
+  /// subject 非空时公式结果的原始位是单位。空则用 subject_party。
   /// </summary>
   public sealed partial class ChangeStacksBuffEffectConfig : pb::IMessage<ChangeStacksBuffEffectConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -898,6 +1057,7 @@ namespace RebornFrame.Spell {
       subjectParty_ = other.subjectParty_;
       formula_ = other.formula_;
       delta_ = other.delta_;
+      subject_ = other.subject_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -955,6 +1115,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "subject" field.</summary>
+    public const int SubjectFieldNumber = 5;
+    private string subject_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Subject {
+      get { return subject_; }
+      set {
+        subject_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -974,6 +1146,7 @@ namespace RebornFrame.Spell {
       if (SubjectParty != other.SubjectParty) return false;
       if (Formula != other.Formula) return false;
       if (Delta != other.Delta) return false;
+      if (Subject != other.Subject) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -985,6 +1158,7 @@ namespace RebornFrame.Spell {
       if (SubjectParty != 0) hash ^= SubjectParty.GetHashCode();
       if (Formula.Length != 0) hash ^= Formula.GetHashCode();
       if (Delta != 0L) hash ^= Delta.GetHashCode();
+      if (Subject.Length != 0) hash ^= Subject.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1019,6 +1193,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteInt64(Delta);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1045,6 +1223,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteInt64(Delta);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1066,6 +1248,9 @@ namespace RebornFrame.Spell {
       }
       if (Delta != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(Delta);
+      }
+      if (Subject.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Subject);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1090,6 +1275,9 @@ namespace RebornFrame.Spell {
       }
       if (other.Delta != 0L) {
         Delta = other.Delta;
+      }
+      if (other.Subject.Length != 0) {
+        Subject = other.Subject;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1120,6 +1308,10 @@ namespace RebornFrame.Spell {
           }
           case 32: {
             Delta = input.ReadInt64();
+            break;
+          }
+          case 42: {
+            Subject = input.ReadString();
             break;
           }
         }
@@ -1153,6 +1345,10 @@ namespace RebornFrame.Spell {
             Delta = input.ReadInt64();
             break;
           }
+          case 42: {
+            Subject = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -1162,6 +1358,7 @@ namespace RebornFrame.Spell {
 
   /// <summary>
   /// 刷新持续。buff_id 为 0 表示当前实例。
+  /// subject 非空时公式结果的原始位是单位。空则用 subject_party。
   /// </summary>
   public sealed partial class RefreshDurationBuffEffectConfig : pb::IMessage<RefreshDurationBuffEffectConfig>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1199,6 +1396,7 @@ namespace RebornFrame.Spell {
     public RefreshDurationBuffEffectConfig(RefreshDurationBuffEffectConfig other) : this() {
       buffId_ = other.buffId_;
       subjectParty_ = other.subjectParty_;
+      subject_ = other.subject_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1232,6 +1430,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "subject" field.</summary>
+    public const int SubjectFieldNumber = 3;
+    private string subject_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Subject {
+      get { return subject_; }
+      set {
+        subject_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1249,6 +1459,7 @@ namespace RebornFrame.Spell {
       }
       if (BuffId != other.BuffId) return false;
       if (SubjectParty != other.SubjectParty) return false;
+      if (Subject != other.Subject) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1258,6 +1469,7 @@ namespace RebornFrame.Spell {
       int hash = 1;
       if (BuffId != 0UL) hash ^= BuffId.GetHashCode();
       if (SubjectParty != 0) hash ^= SubjectParty.GetHashCode();
+      if (Subject.Length != 0) hash ^= Subject.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1284,6 +1496,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(16);
         output.WriteInt32(SubjectParty);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1302,6 +1518,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(16);
         output.WriteInt32(SubjectParty);
       }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Subject);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1317,6 +1537,9 @@ namespace RebornFrame.Spell {
       }
       if (SubjectParty != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(SubjectParty);
+      }
+      if (Subject.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Subject);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1335,6 +1558,9 @@ namespace RebornFrame.Spell {
       }
       if (other.SubjectParty != 0) {
         SubjectParty = other.SubjectParty;
+      }
+      if (other.Subject.Length != 0) {
+        Subject = other.Subject;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1357,6 +1583,10 @@ namespace RebornFrame.Spell {
           }
           case 16: {
             SubjectParty = input.ReadInt32();
+            break;
+          }
+          case 26: {
+            Subject = input.ReadString();
             break;
           }
         }
@@ -1382,6 +1612,10 @@ namespace RebornFrame.Spell {
             SubjectParty = input.ReadInt32();
             break;
           }
+          case 26: {
+            Subject = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -1391,7 +1625,7 @@ namespace RebornFrame.Spell {
 
   /// <summary>
   /// 召唤单位。运行时只记下请求，单位由外面在事件窗口里创建。
-  /// owner_party、anchor_party：0 本次目标，1 本次来源。
+  /// owner、anchor 非空时公式结果的原始位是单位。空则用对应的 party。
   /// formula 非空时作为个数，空则用 count。
   /// </summary>
   public sealed partial class SummonUnitBuffEffectConfig : pb::IMessage<SummonUnitBuffEffectConfig>
@@ -1433,6 +1667,8 @@ namespace RebornFrame.Spell {
       anchorParty_ = other.anchorParty_;
       count_ = other.count_;
       formula_ = other.formula_;
+      owner_ = other.owner_;
+      anchor_ = other.anchor_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1502,6 +1738,30 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "owner" field.</summary>
+    public const int OwnerFieldNumber = 6;
+    private string owner_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Owner {
+      get { return owner_; }
+      set {
+        owner_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "anchor" field.</summary>
+    public const int AnchorFieldNumber = 7;
+    private string anchor_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Anchor {
+      get { return anchor_; }
+      set {
+        anchor_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1522,6 +1782,8 @@ namespace RebornFrame.Spell {
       if (AnchorParty != other.AnchorParty) return false;
       if (Count != other.Count) return false;
       if (Formula != other.Formula) return false;
+      if (Owner != other.Owner) return false;
+      if (Anchor != other.Anchor) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1534,6 +1796,8 @@ namespace RebornFrame.Spell {
       if (AnchorParty != 0) hash ^= AnchorParty.GetHashCode();
       if (Count != 0) hash ^= Count.GetHashCode();
       if (Formula.Length != 0) hash ^= Formula.GetHashCode();
+      if (Owner.Length != 0) hash ^= Owner.GetHashCode();
+      if (Anchor.Length != 0) hash ^= Anchor.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1572,6 +1836,14 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(42);
         output.WriteString(Formula);
       }
+      if (Owner.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(Owner);
+      }
+      if (Anchor.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(Anchor);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1602,6 +1874,14 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(42);
         output.WriteString(Formula);
       }
+      if (Owner.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(Owner);
+      }
+      if (Anchor.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(Anchor);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1626,6 +1906,12 @@ namespace RebornFrame.Spell {
       }
       if (Formula.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Formula);
+      }
+      if (Owner.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Owner);
+      }
+      if (Anchor.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Anchor);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1653,6 +1939,12 @@ namespace RebornFrame.Spell {
       }
       if (other.Formula.Length != 0) {
         Formula = other.Formula;
+      }
+      if (other.Owner.Length != 0) {
+        Owner = other.Owner;
+      }
+      if (other.Anchor.Length != 0) {
+        Anchor = other.Anchor;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1687,6 +1979,14 @@ namespace RebornFrame.Spell {
           }
           case 42: {
             Formula = input.ReadString();
+            break;
+          }
+          case 50: {
+            Owner = input.ReadString();
+            break;
+          }
+          case 58: {
+            Anchor = input.ReadString();
             break;
           }
         }
@@ -1724,6 +2024,14 @@ namespace RebornFrame.Spell {
             Formula = input.ReadString();
             break;
           }
+          case 50: {
+            Owner = input.ReadString();
+            break;
+          }
+          case 58: {
+            Anchor = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -1732,8 +2040,8 @@ namespace RebornFrame.Spell {
   }
 
   /// <summary>
-  /// 使用技能。caster_party：0 本次目标，1 本次来源。
-  /// target_party：0 不指定目标，1 本次目标，2 本次来源。
+  /// 使用技能。caster 非空时公式结果的原始位是施法者。空则用 caster_party。
+  /// target_party：0 不指定目标，1 此 Buff 的目标，2 此 Buff 的来源。
   /// 指定了目标时，target_tag 挂到那个单位上，供法术收集。
   /// </summary>
   public sealed partial class CastSpellBuffEffectConfig : pb::IMessage<CastSpellBuffEffectConfig>
@@ -1774,6 +2082,7 @@ namespace RebornFrame.Spell {
       casterParty_ = other.casterParty_;
       targetParty_ = other.targetParty_;
       targetTag_ = other.targetTag_;
+      caster_ = other.caster_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1831,6 +2140,18 @@ namespace RebornFrame.Spell {
       }
     }
 
+    /// <summary>Field number for the "caster" field.</summary>
+    public const int CasterFieldNumber = 5;
+    private string caster_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Caster {
+      get { return caster_; }
+      set {
+        caster_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1850,6 +2171,7 @@ namespace RebornFrame.Spell {
       if (CasterParty != other.CasterParty) return false;
       if (TargetParty != other.TargetParty) return false;
       if (TargetTag != other.TargetTag) return false;
+      if (Caster != other.Caster) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1861,6 +2183,7 @@ namespace RebornFrame.Spell {
       if (CasterParty != 0) hash ^= CasterParty.GetHashCode();
       if (TargetParty != 0) hash ^= TargetParty.GetHashCode();
       if (TargetTag != 0UL) hash ^= TargetTag.GetHashCode();
+      if (Caster.Length != 0) hash ^= Caster.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1895,6 +2218,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteUInt64(TargetTag);
       }
+      if (Caster.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Caster);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1921,6 +2248,10 @@ namespace RebornFrame.Spell {
         output.WriteRawTag(32);
         output.WriteUInt64(TargetTag);
       }
+      if (Caster.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Caster);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1942,6 +2273,9 @@ namespace RebornFrame.Spell {
       }
       if (TargetTag != 0UL) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(TargetTag);
+      }
+      if (Caster.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Caster);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1966,6 +2300,9 @@ namespace RebornFrame.Spell {
       }
       if (other.TargetTag != 0UL) {
         TargetTag = other.TargetTag;
+      }
+      if (other.Caster.Length != 0) {
+        Caster = other.Caster;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1998,6 +2335,10 @@ namespace RebornFrame.Spell {
             TargetTag = input.ReadUInt64();
             break;
           }
+          case 42: {
+            Caster = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -2027,6 +2368,239 @@ namespace RebornFrame.Spell {
           }
           case 32: {
             TargetTag = input.ReadUInt64();
+            break;
+          }
+          case 42: {
+            Caster = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// 打断一名单位当前正在施放的主动法术。subject 非空时公式结果的原始位是单位。空则用 subject_party。
+  /// </summary>
+  public sealed partial class InterruptCastBuffEffectConfig : pb::IMessage<InterruptCastBuffEffectConfig>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<InterruptCastBuffEffectConfig> _parser = new pb::MessageParser<InterruptCastBuffEffectConfig>(() => new InterruptCastBuffEffectConfig());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<InterruptCastBuffEffectConfig> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::RebornFrame.Spell.BuffCommandEffectsReflection.Descriptor.MessageTypes[7]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InterruptCastBuffEffectConfig() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InterruptCastBuffEffectConfig(InterruptCastBuffEffectConfig other) : this() {
+      subjectParty_ = other.subjectParty_;
+      subject_ = other.subject_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public InterruptCastBuffEffectConfig Clone() {
+      return new InterruptCastBuffEffectConfig(this);
+    }
+
+    /// <summary>Field number for the "subject_party" field.</summary>
+    public const int SubjectPartyFieldNumber = 1;
+    private int subjectParty_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SubjectParty {
+      get { return subjectParty_; }
+      set {
+        subjectParty_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "subject" field.</summary>
+    public const int SubjectFieldNumber = 2;
+    private string subject_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Subject {
+      get { return subject_; }
+      set {
+        subject_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as InterruptCastBuffEffectConfig);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(InterruptCastBuffEffectConfig other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (SubjectParty != other.SubjectParty) return false;
+      if (Subject != other.Subject) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (SubjectParty != 0) hash ^= SubjectParty.GetHashCode();
+      if (Subject.Length != 0) hash ^= Subject.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (SubjectParty != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(SubjectParty);
+      }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Subject);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (SubjectParty != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(SubjectParty);
+      }
+      if (Subject.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Subject);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (SubjectParty != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SubjectParty);
+      }
+      if (Subject.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Subject);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(InterruptCastBuffEffectConfig other) {
+      if (other == null) {
+        return;
+      }
+      if (other.SubjectParty != 0) {
+        SubjectParty = other.SubjectParty;
+      }
+      if (other.Subject.Length != 0) {
+        Subject = other.Subject;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            SubjectParty = input.ReadInt32();
+            break;
+          }
+          case 18: {
+            Subject = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+        switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            SubjectParty = input.ReadInt32();
+            break;
+          }
+          case 18: {
+            Subject = input.ReadString();
             break;
           }
         }

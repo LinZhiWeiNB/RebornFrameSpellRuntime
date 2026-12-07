@@ -18,16 +18,16 @@ namespace RebornFrame.Spell
         private static int _createCapacity;
         private static int _destroyCapacity;
         private static int _iterateCapacity;
-        private static int _signalCapacity;
-        private static int _signalByteCapacity;
+        private static int _eventCapacity;
+        private static int _eventValueCapacity;
         private static int _stackCapacity;
         private static int _refreshCapacity;
         private static int _summonCapacity;
         private static DynamicBuffer<PendingBuffCreateRequest> _creates;
         private static DynamicBuffer<PendingBuffDestroyRequest> _destroys;
         private static DynamicBuffer<PendingBuffIterateRequest> _iterates;
-        private static DynamicBuffer<PendingBuffSignalRequest> _signals;
-        private static DynamicBuffer<PendingBuffSignalByte> _signalBytes;
+        private static DynamicBuffer<PendingBuffEventRequest> _events;
+        private static DynamicBuffer<PendingBuffEventValue> _eventValues;
         private static DynamicBuffer<PendingBuffStackRequest> _stacks;
         private static DynamicBuffer<PendingBuffRefreshRequest> _refreshes;
         private static DynamicBuffer<BuffSummonRequest> _summons;
@@ -87,8 +87,8 @@ namespace RebornFrame.Spell
             _creates = default;
             _destroys = default;
             _iterates = default;
-            _signals = default;
-            _signalBytes = default;
+            _events = default;
+            _eventValues = default;
             _stacks = default;
             _refreshes = default;
             _summons = default;
@@ -165,7 +165,6 @@ namespace RebornFrame.Spell
             slot.Value = new BuffIterateRequest
             {
                 RequestId = requestId,
-                Kind = 1,
                 ClockTag = clockTag,
                 UnitStableId = unitStableId,
                 Steps = steps
@@ -173,38 +172,38 @@ namespace RebornFrame.Spell
             Note(_iterates.Capacity, ref _iterateCapacity);
         }
 
-        /// <summary>追加信号载荷和一条信号请求。</summary>
-        public static void AppendSignal(
+        /// <summary>追加一条事件和它的数值。</summary>
+        public static void AppendEvent(
             EntityManager entityManager,
             ulong requestId,
-            BuffSignalId signalId,
+            ulong eventId,
             ulong sourceStableId,
             ulong subjectStableId,
-            byte[] payload,
-            int length)
+            long[] values,
+            int count)
         {
             Prepare(entityManager);
-            var offset = _signalBytes.Length;
-            if (length > 0)
+            var offset = _eventValues.Length;
+            if (count > 0)
             {
-                _signalBytes.ResizeUninitialized(offset + length);
-                for (var index = 0; index < length; index++)
-                    _signalBytes.ElementAt(offset + index).Value = payload[index];
+                _eventValues.ResizeUninitialized(offset + count);
+                for (var index = 0; index < count; index++)
+                    _eventValues.ElementAt(offset + index).Value = values[index];
 
-                Note(_signalBytes.Capacity, ref _signalByteCapacity);
+                Note(_eventValues.Capacity, ref _eventValueCapacity);
             }
 
-            ref var slot = ref RequestSlots.Reserve(ref _signals);
-            slot.Value = new BuffSignalRequest
+            ref var slot = ref RequestSlots.Reserve(ref _events);
+            slot.Value = new BuffEventRequest
             {
                 RequestId = requestId,
-                SignalId = signalId,
+                EventId = eventId,
                 SourceStableId = sourceStableId,
                 SubjectStableId = subjectStableId,
-                PayloadOffset = offset,
-                PayloadLength = length
+                ValueOffset = offset,
+                ValueCount = count
             };
-            Note(_signals.Capacity, ref _signalCapacity);
+            Note(_events.Capacity, ref _eventCapacity);
         }
 
         /// <summary>追加一条改层请求。</summary>
@@ -283,11 +282,11 @@ namespace RebornFrame.Spell
             _iterates = entityManager.GetBuffer<PendingBuffIterateRequest>(_singleton);
             if (_iterates.Capacity < _iterateCapacity) _iterates.EnsureCapacity(_iterateCapacity);
 
-            _signals = entityManager.GetBuffer<PendingBuffSignalRequest>(_singleton);
-            if (_signals.Capacity < _signalCapacity) _signals.EnsureCapacity(_signalCapacity);
+            _events = entityManager.GetBuffer<PendingBuffEventRequest>(_singleton);
+            if (_events.Capacity < _eventCapacity) _events.EnsureCapacity(_eventCapacity);
 
-            _signalBytes = entityManager.GetBuffer<PendingBuffSignalByte>(_singleton);
-            if (_signalBytes.Capacity < _signalByteCapacity) _signalBytes.EnsureCapacity(_signalByteCapacity);
+            _eventValues = entityManager.GetBuffer<PendingBuffEventValue>(_singleton);
+            if (_eventValues.Capacity < _eventValueCapacity) _eventValues.EnsureCapacity(_eventValueCapacity);
 
             _stacks = entityManager.GetBuffer<PendingBuffStackRequest>(_singleton);
             if (_stacks.Capacity < _stackCapacity) _stacks.EnsureCapacity(_stackCapacity);

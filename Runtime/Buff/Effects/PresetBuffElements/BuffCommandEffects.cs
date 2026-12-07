@@ -2,20 +2,20 @@ using Google.Protobuf;
 
 namespace RebornFrame.Spell
 {
-    /// <summary>给这次效果的一方施加另一条 Buff。</summary>
+    /// <summary>给一个单位施加另一条 Buff。接收者由公式算出稳定编号。</summary>
     [BuffEffect(LibraryBuff.AuthorId, 5, displayKey: "buff.effect.applyBuff", name: "施加 Buff")]
     public sealed class ApplyBuffEffect : BuffEffectBase
     {
         /// <summary>要施加的 Buff。</summary>
-        [EditorTool(EditorToolType.InputField)]
+        [EditorTool(EditorToolType.Buff)]
         public BuffId Buff;
 
-        /// <summary>新 Buff 挂到谁身上。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        /// <summary>接收者。此 Buff 的目标、来源，或事件里的其他单位。</summary>
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Target;
 
-        /// <summary>新 Buff 的来源记成谁。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        /// <summary>新 Buff 的来源。此 Buff 的目标、来源，或事件里的其他单位。</summary>
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Source;
 
         /// <summary>
@@ -26,7 +26,11 @@ namespace RebornFrame.Spell
         public override void Execute(in BuffEffectContext context, IMessage parameters)
         {
             var message = (ApplyBuffEffectConfig)parameters;
-            context.TryApplyBuff(new BuffId(message.BuffId), message.TargetParty, message.SourceParty);
+            if (!context.TryResolveUnit(message.Target, message.TargetParty, out var target)
+                || !context.TryResolveUnit(message.Source, message.SourceParty, out var source))
+                return;
+
+            context.TryEnqueueCreate(new BuffId(message.BuffId), target, source);
         }
     }
 
@@ -39,7 +43,7 @@ namespace RebornFrame.Spell
         public BuffId Buff;
 
         /// <summary>在谁身上找。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Subject;
 
         /// <summary>按实例来源过滤。</summary>
@@ -54,10 +58,9 @@ namespace RebornFrame.Spell
         public override void Execute(in BuffEffectContext context, IMessage parameters)
         {
             var message = (RemoveBuffEffectConfig)parameters;
-            context.TryRemoveBuff(
-                new BuffId(message.BuffId),
-                message.SubjectParty,
-                message.SourceFilter);
+            if (!context.TryResolveUnit(message.Subject, message.SubjectParty, out var subject)) return;
+
+            context.TryRemoveBuff(new BuffId(message.BuffId), subject, message.SourceFilter);
         }
     }
 
@@ -70,7 +73,7 @@ namespace RebornFrame.Spell
         public TagId Tag;
 
         /// <summary>在谁身上找。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Subject;
 
         /// <summary>最多拆几条。0 表示用库上限。</summary>
@@ -85,7 +88,9 @@ namespace RebornFrame.Spell
         public override void Execute(in BuffEffectContext context, IMessage parameters)
         {
             var message = (DispelByTagBuffEffectConfig)parameters;
-            context.TryDispel(new TagId(message.Tag), message.SubjectParty, message.Limit);
+            if (!context.TryResolveUnit(message.Subject, message.SubjectParty, out var subject)) return;
+
+            context.TryDispel(new TagId(message.Tag), subject, message.Limit);
         }
     }
 
@@ -98,7 +103,7 @@ namespace RebornFrame.Spell
         public BuffId Buff;
 
         /// <summary>实例在谁身上。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Subject;
 
         /// <summary>层数变化。正数加层，负数减层。</summary>
@@ -126,7 +131,9 @@ namespace RebornFrame.Spell
 
             if (bits < -LibraryBuff.MaxStackDelta) bits = -LibraryBuff.MaxStackDelta;
 
-            context.TryChangeStacks(new BuffId(message.BuffId), message.SubjectParty, (int)bits);
+            if (!context.TryResolveUnit(message.Subject, message.SubjectParty, out var subject)) return;
+
+            context.TryChangeStacks(new BuffId(message.BuffId), subject, (int)bits);
         }
     }
 
@@ -139,7 +146,7 @@ namespace RebornFrame.Spell
         public BuffId Buff;
 
         /// <summary>实例在谁身上。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Subject;
 
         /// <summary>
@@ -150,7 +157,9 @@ namespace RebornFrame.Spell
         public override void Execute(in BuffEffectContext context, IMessage parameters)
         {
             var message = (RefreshDurationBuffEffectConfig)parameters;
-            context.TryRefreshDuration(new BuffId(message.BuffId), message.SubjectParty);
+            if (!context.TryResolveUnit(message.Subject, message.SubjectParty, out var subject)) return;
+
+            context.TryRefreshDuration(new BuffId(message.BuffId), subject);
         }
     }
 
@@ -163,11 +172,11 @@ namespace RebornFrame.Spell
         public ulong Unit;
 
         /// <summary>召唤物归谁。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Owner;
 
         /// <summary>召唤位置参照谁。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Anchor;
 
         /// <summary>召唤个数。</summary>
@@ -192,7 +201,11 @@ namespace RebornFrame.Spell
                 return;
 
             var count = bits > int.MaxValue ? int.MaxValue : (int)bits;
-            context.TrySummon(message.UnitId, message.OwnerParty, message.AnchorParty, count);
+            if (!context.TryResolveUnit(message.Owner, message.OwnerParty, out var owner)
+                || !context.TryResolveUnit(message.Anchor, message.AnchorParty, out var anchor))
+                return;
+
+            context.TrySummon(message.UnitId, owner, anchor, count);
         }
     }
 
@@ -205,7 +218,7 @@ namespace RebornFrame.Spell
         public SpellId Spell;
 
         /// <summary>谁来施放。</summary>
-        [EditorTool(EditorToolType.Dropdown, typeof(BuffEffectParty))]
+        [EditorTool(EditorToolType.Party)]
         public BuffEffectParty Caster;
 
         /// <summary>施法目标。不指定时不挂标记。</summary>
@@ -224,11 +237,35 @@ namespace RebornFrame.Spell
         public override void Execute(in BuffEffectContext context, IMessage parameters)
         {
             var message = (CastSpellBuffEffectConfig)parameters;
+            if (!context.TryResolveUnit(message.Caster, message.CasterParty, out var caster)) return;
+
             context.TryCastSpell(
                 new SpellId(message.SpellId),
-                message.CasterParty,
+                caster,
                 message.TargetParty,
                 new TagId(message.TargetTag));
+        }
+    }
+
+    /// <summary>打断一名单位当前正在施放的主动法术。</summary>
+    [BuffEffect(LibraryBuff.AuthorId, 13, displayKey: "buff.effect.interruptCast", name: "打断施法")]
+    public sealed class InterruptCastBuffEffect : BuffEffectBase
+    {
+        /// <summary>打断谁的施法。</summary>
+        [EditorTool(EditorToolType.Party)]
+        public BuffEffectParty Subject;
+
+        /// <summary>
+        ///     把参数当成 <see cref="InterruptCastBuffEffectConfig" /> 并提交打断。
+        /// </summary>
+        /// <param name="context">本次效果的读写入口。</param>
+        /// <param name="parameters">打断参数。</param>
+        public override void Execute(in BuffEffectContext context, IMessage parameters)
+        {
+            var message = (InterruptCastBuffEffectConfig)parameters;
+            if (!context.TryResolveUnit(message.Subject, message.SubjectParty, out var subject)) return;
+
+            context.TryInterruptCast(subject);
         }
     }
 }

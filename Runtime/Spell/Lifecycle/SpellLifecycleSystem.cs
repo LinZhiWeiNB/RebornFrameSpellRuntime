@@ -172,6 +172,8 @@ namespace RebornFrame.Spell
             for (var index = cooldowns.Length - 1; index >= 0; index--)
             {
                 var cooldown = cooldowns[index];
+                if (cooldown.ClockTag.Value != 0) continue;
+
                 if (cooldown.RemainFrames <= 1)
                 {
                     cooldowns.RemoveAt(index);
@@ -360,7 +362,12 @@ namespace RebornFrame.Spell
                     Value = _aim[aimOffset + index]
                 });
 
-            if (definition.CooldownFrames > 0) SetCooldown(entityManager, entity, spellId, definition.CooldownFrames);
+            if (definition.HasCooldownEvent == 0)
+            {
+                var steps = CooldownStepCount(definition, entityManager, singleton, ownerStableId);
+                if (steps > 0)
+                    SetCooldown(entityManager, entity, spellId, steps, default, TagMatch.None);
+            }
 
             var instance = FindInstance(entityManager, entity, instanceId);
             Publish(entityManager, entity, singleton, new SpellResolvedEvent
@@ -402,7 +409,7 @@ namespace RebornFrame.Spell
                     && (evt.Trigger != SpellEventTrigger.Frame || evt.Frame != 0))
                     continue;
 
-                RunEvent(
+                    RunEvent(
                     entityManager,
                     singleton,
                     entity,
@@ -413,6 +420,8 @@ namespace RebornFrame.Spell
                     eventIndex,
                     requestId);
             }
+
+            FireCooldown(entityManager, singleton, entity, catalog, tags, instance, requestId);
         }
 
         private void DrainCancels(EntityManager entityManager, Entity singleton)
@@ -545,6 +554,50 @@ namespace RebornFrame.Spell
                     && evt.CooldownFrames > 0)
                     SetEventCooldown(entityManager, entity, instance.InstanceId, eventIndex, evt.CooldownFrames);
             }
+
+            FireCooldown(entityManager, singleton, entity, catalog, tags, instance, 0);
+        }
+
+        private void FireCooldown(
+            EntityManager entityManager,
+            Entity singleton,
+            Entity entity,
+            BlobAssetReference<SpellCatalogBlob> catalog,
+            BlobAssetReference<TagCatalogBlob> tags,
+            SpellInstanceElement instance,
+            ulong requestId)
+        {
+            var definition = catalog.Value.Definitions[instance.DefinitionIndex];
+            if (definition.HasCooldownEvent == 0
+                || instance.CooldownExecuted != 0
+                || instance.ElapsedFrames != definition.CooldownFrame)
+                return;
+
+            RunEvent(
+                entityManager,
+                singleton,
+                entity,
+                catalog,
+                tags,
+                instance,
+                definition.CooldownEvent,
+                LibrarySpell.CooldownEventIndex,
+                requestId);
+            if (!TryFindInstance(entityManager, entity, instance.InstanceId, out var bufferIndex, out var stored))
+                return;
+
+            stored.CooldownExecuted = 1;
+            var instances = entityManager.GetBuffer<SpellInstanceElement>(entity);
+            instances[bufferIndex] = stored;
+            var steps = CooldownStepCount(definition, entityManager, singleton, instance.OwnerStableId);
+            if (steps > 0)
+                SetCooldown(
+                    entityManager,
+                    entity,
+                    instance.SpellId,
+                    steps,
+                    definition.CooldownClockTag,
+                    definition.CooldownMatch);
         }
 
         private void DrainSignals(EntityManager entityManager, Entity singleton)
@@ -868,6 +921,20 @@ namespace RebornFrame.Spell
                     LibrarySpell.EndEventIndex,
                     requestId);
 
+            if (reason == SpellEndReason.Interrupted
+                && instance.CooldownExecuted != 0
+                && definition.HasInterruptEvent != 0)
+                RunEvent(
+                    entityManager,
+                    singleton,
+                    entity,
+                    catalog,
+                    tags,
+                    instance,
+                    definition.InterruptEvent,
+                    LibrarySpell.InterruptEventIndex,
+                    requestId);
+
             Publish(entityManager, entity, singleton, new SpellResolvedEvent
             {
                 RequestId = requestId,
@@ -982,7 +1049,13 @@ namespace RebornFrame.Spell
             return 0;
         }
 
-        private static void SetCooldown(EntityManager entityManager, Entity entity, SpellId spellId, int frames)
+        private static void SetCooldown(
+            EntityManager entityManager,
+            Entity entity,
+            SpellId spellId,
+            int frames,
+            TagId clockTag,
+            TagMatch match)
         {
             var cooldowns = entityManager.GetBuffer<SpellCooldownElement>(entity);
             for (var index = 0; index < cooldowns.Length; index++)
@@ -991,11 +1064,19 @@ namespace RebornFrame.Spell
                 if (cooldown.SpellId != spellId) continue;
 
                 cooldown.RemainFrames = frames;
+                cooldown.ClockTag = clockTag;
+                cooldown.Match = match;
                 cooldowns[index] = cooldown;
                 return;
             }
 
-            cooldowns.Add(new SpellCooldownElement { SpellId = spellId, RemainFrames = frames });
+            cooldowns.Add(new SpellCooldownElement
+            {
+                SpellId = spellId,
+                RemainFrames = frames,
+                ClockTag = clockTag,
+                Match = match
+            });
         }
 
         private static bool EventReady(EntityManager entityManager, Entity entity, long instanceId, int eventIndex)
@@ -1098,6 +1179,32 @@ namespace RebornFrame.Spell
             for (var index = buffer.Length - 1; index >= 0; index--)
                 if (buffer[index].InstanceId == instanceId)
                     buffer.RemoveAt(index);
+        }
+
+        private static int CooldownStepCount(
+            SpellDefinition definition,
+            EntityManager entityManager,
+            Entity singleton,
+            ulong owner)
+        {
+            if (definition.CooldownSteps >= 0)
+            {
+                if (!FormulaProgram.TryValue(
+                        Programs(entityManager, singleton),
+                        definition.CooldownSteps,
+                        entityManager,
+                        owner,
+                        owner,
+                        out var value))
+                    return 0;
+
+                var steps = (long)value;
+                if (steps < 0) return 0;
+                if (steps > LibrarySpell.MaxFrames) return LibrarySpell.MaxFrames;
+                return (int)steps;
+            }
+
+            return definition.CooldownFrames > 0 ? definition.CooldownFrames : 0;
         }
 
         private static FormulaProgram[] Programs(EntityManager entityManager, Entity singleton)

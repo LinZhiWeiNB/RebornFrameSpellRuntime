@@ -20,6 +20,18 @@ namespace RebornFrame.Spell
 
         /// <summary>载荷字节数。</summary>
         public int PayloadLength;
+
+        /// <summary>施加给谁。0 沿用，1 此 buff 的目标，2 此 buff 的来源。</summary>
+        public int TargetParty;
+
+        /// <summary>施加来源。0 沿用，1 此 buff 的目标，2 此 buff 的来源。</summary>
+        public int SourceParty;
+
+        /// <summary>施加目标公式在程序表中的下标。-1 表示没有公式。</summary>
+        public int TargetFormula;
+
+        /// <summary>施加来源公式在程序表中的下标。-1 表示没有公式。</summary>
+        public int SourceFormula;
     }
 
     /// <summary>目录中的一条周期触发器。</summary>
@@ -44,16 +56,13 @@ namespace RebornFrame.Spell
         public int EffectCount;
     }
 
-    /// <summary>目录中的一条外部信号触发器。</summary>
-    public struct BuffSignalTriggerDefinition
+    /// <summary>目录中的一条事件订阅。</summary>
+    public struct BuffEventTriggerDefinition
     {
-        /// <summary>信号标识。</summary>
-        public BuffSignalId SignalId;
+        /// <summary>事件标识。</summary>
+        public BuffEventId EventId;
 
-        /// <summary>触发间隔。</summary>
-        public int Interval;
-
-        /// <summary>信号公式在程序表中的下标。-1 表示不筛选。</summary>
+        /// <summary>条件公式在程序表中的下标。-1 表示不筛选。</summary>
         public int Condition;
 
         /// <summary>效果在目录效果数组中的起点。</summary>
@@ -159,11 +168,11 @@ namespace RebornFrame.Spell
         /// <summary>周期触发器数量。</summary>
         public int PeriodicCount;
 
-        /// <summary>信号触发器起点。</summary>
-        public int SignalStart;
+        /// <summary>事件订阅起点。</summary>
+        public int EventStart;
 
-        /// <summary>信号触发器数量。</summary>
-        public int SignalCount;
+        /// <summary>事件订阅数量。</summary>
+        public int EventCount;
     }
 
     /// <summary>冻结后的 Buff 目录。</summary>
@@ -184,8 +193,8 @@ namespace RebornFrame.Spell
         /// <summary>周期触发器区间。</summary>
         public BlobArray<BuffPeriodicTriggerDefinition> PeriodicTriggers;
 
-        /// <summary>信号触发器区间。</summary>
-        public BlobArray<BuffSignalTriggerDefinition> SignalTriggers;
+        /// <summary>事件订阅区间。</summary>
+        public BlobArray<BuffEventTriggerDefinition> EventTriggers;
 
         /// <summary>效果参数的 protobuf 字节。</summary>
         public BlobArray<byte> Payloads;
@@ -205,7 +214,7 @@ namespace RebornFrame.Spell
         /// <param name="definitions">待构建的定义。</param>
         /// <param name="allocator">BlobAsset 的持久分配器。</param>
         /// <param name="effects">与目录效果数组顺序一致的参数消息。没有参数时为 null。</param>
-        /// <param name="conditions">施加条件和信号条件编译好的公式。空公式不占位置。</param>
+        /// <param name="conditions">施加条件和事件条件编译好的公式。空公式不占位置。</param>
         /// <returns>冻结后的 Buff 目录。</returns>
         /// <exception cref="ArgumentNullException">定义列表为 null。</exception>
         /// <exception cref="ArgumentException">定义非法。</exception>
@@ -245,7 +254,8 @@ namespace RebornFrame.Spell
             var effectBindings = new List<BuffEffectBinding>();
             var runtimeEffects = new List<IMessage>();
             var periodic = new List<BuffPeriodicTriggerDefinition>();
-            var signals = new List<BuffSignalTriggerDefinition>();
+            BuffEvents.CollectLoaded();
+            var events = new List<BuffEventTriggerDefinition>();
             var payloads = new List<byte>();
             var conditionPrograms = new List<FormulaProgram>();
             var built = new List<BuffDefinition>(unique.Count);
@@ -258,7 +268,7 @@ namespace RebornFrame.Spell
                     effectBindings,
                     runtimeEffects,
                     periodic,
-                    signals,
+                    events,
                     payloads,
                     conditionPrograms));
                 schema = Mix(schema, hashes[index]);
@@ -280,9 +290,9 @@ namespace RebornFrame.Spell
                 builder.Allocate(ref root.PeriodicTriggers, periodic.Count);
             for (var index = 0; index < periodic.Count; index++) periodicArray[index] = periodic[index];
 
-            var signalArray =
-                builder.Allocate(ref root.SignalTriggers, signals.Count);
-            for (var index = 0; index < signals.Count; index++) signalArray[index] = signals[index];
+            var eventArray =
+                builder.Allocate(ref root.EventTriggers, events.Count);
+            for (var index = 0; index < events.Count; index++) eventArray[index] = events[index];
 
             var payloadArray = builder.Allocate(ref root.Payloads, payloads.Count);
             for (var index = 0; index < payloads.Count; index++) payloadArray[index] = payloads[index];
@@ -348,7 +358,7 @@ namespace RebornFrame.Spell
             List<BuffEffectBinding> effects,
             List<IMessage> runtimeEffects,
             List<BuffPeriodicTriggerDefinition> periodic,
-            List<BuffSignalTriggerDefinition> signals,
+            List<BuffEventTriggerDefinition> events,
             List<byte> payloads,
             List<FormulaProgram> conditions)
         {
@@ -388,20 +398,20 @@ namespace RebornFrame.Spell
             AddTags(tags, source.GrantedTags);
             definition.GrantedTagCount = tags.Count - definition.GrantedTagStart;
             definition.CreateEffectStart = effects.Count;
-            AddEffects(effects, runtimeEffects, payloads, source.CreateEffects);
+            AddEffects(effects, runtimeEffects, payloads, source.CreateEffects, conditions, Array.Empty<string>());
             definition.CreateEffectCount = effects.Count - definition.CreateEffectStart;
             definition.UpdateEffectStart = effects.Count;
-            AddEffects(effects, runtimeEffects, payloads, source.UpdateEffects);
+            AddEffects(effects, runtimeEffects, payloads, source.UpdateEffects, conditions, Array.Empty<string>());
             definition.UpdateEffectCount = effects.Count - definition.UpdateEffectStart;
             definition.RemoveEffectStart = effects.Count;
-            AddEffects(effects, runtimeEffects, payloads, source.RemoveEffects);
+            AddEffects(effects, runtimeEffects, payloads, source.RemoveEffects, conditions, Array.Empty<string>());
             definition.RemoveEffectCount = effects.Count - definition.RemoveEffectStart;
             definition.PeriodicStart = periodic.Count;
-            AddPeriodic(source.PeriodicTriggers, effects, runtimeEffects, payloads, periodic);
+            AddPeriodic(source.PeriodicTriggers, effects, runtimeEffects, payloads, periodic, conditions);
             definition.PeriodicCount = periodic.Count - definition.PeriodicStart;
-            definition.SignalStart = signals.Count;
-            AddSignals(source.SignalTriggers, effects, runtimeEffects, payloads, signals, conditions);
-            definition.SignalCount = signals.Count - definition.SignalStart;
+            definition.EventStart = events.Count;
+            AddEvents(source.EventTriggers, effects, runtimeEffects, payloads, events, conditions);
+            definition.EventCount = events.Count - definition.EventStart;
             return definition;
         }
 
@@ -416,7 +426,9 @@ namespace RebornFrame.Spell
             List<BuffEffectBinding> effects,
             List<IMessage> runtimeEffects,
             List<byte> payloads,
-            List<BuffEffectAuthoring> source)
+            List<BuffEffectAuthoring> source,
+            List<FormulaProgram> conditions,
+            string[] fields)
         {
             if (source == null) return;
 
@@ -429,7 +441,11 @@ namespace RebornFrame.Spell
                     EffectId = effect.EffectId,
                     Version = effect.Version,
                     PayloadOffset = payloads.Count,
-                    PayloadLength = payload.Length
+                    PayloadLength = payload.Length,
+                    TargetParty = effect.TargetParty,
+                    SourceParty = effect.SourceParty,
+                    TargetFormula = CompileCondition(effect.Target, conditions, fields),
+                    SourceFormula = CompileCondition(effect.Source, conditions, fields)
                 });
                 runtimeEffects.Add(effect.Payload);
                 for (var byteIndex = 0; byteIndex < payload.Length; byteIndex++) payloads.Add(payload[byteIndex]);
@@ -441,7 +457,8 @@ namespace RebornFrame.Spell
             List<BuffEffectBinding> effects,
             List<IMessage> runtimeEffects,
             List<byte> payloads,
-            List<BuffPeriodicTriggerDefinition> periodic)
+            List<BuffPeriodicTriggerDefinition> periodic,
+            List<FormulaProgram> conditions)
         {
             if (source == null) return;
 
@@ -449,7 +466,7 @@ namespace RebornFrame.Spell
             {
                 var trigger = source[index];
                 var start = effects.Count;
-                AddEffects(effects, runtimeEffects, payloads, trigger.Effects);
+                AddEffects(effects, runtimeEffects, payloads, trigger.Effects, conditions, Array.Empty<string>());
                 periodic.Add(new BuffPeriodicTriggerDefinition
                 {
                     ClockTag = trigger.ClockTag,
@@ -462,12 +479,12 @@ namespace RebornFrame.Spell
             }
         }
 
-        private static void AddSignals(
-            List<BuffSignalTriggerAuthoring> source,
+        private static void AddEvents(
+            List<BuffEventTriggerAuthoring> source,
             List<BuffEffectBinding> effects,
             List<IMessage> runtimeEffects,
             List<byte> payloads,
-            List<BuffSignalTriggerDefinition> signals,
+            List<BuffEventTriggerDefinition> eventTriggers,
             List<FormulaProgram> conditions)
         {
             if (source == null) return;
@@ -476,23 +493,39 @@ namespace RebornFrame.Spell
             {
                 var trigger = source[index];
                 var effectStart = effects.Count;
-                AddEffects(effects, runtimeEffects, payloads, trigger.Effects);
-                signals.Add(new BuffSignalTriggerDefinition
+                var definition = BuffEvents.Find(trigger.EventId);
+                var fields = definition == null ? Array.Empty<string>() : FieldNames(definition.Fields);
+                AddEffects(effects, runtimeEffects, payloads, trigger.Effects, conditions, fields);
+                eventTriggers.Add(new BuffEventTriggerDefinition
                 {
-                    SignalId = trigger.SignalId,
-                    Interval = trigger.Interval,
-                    Condition = CompileCondition(trigger.Condition, conditions),
+                    EventId = trigger.EventId,
+                    Condition = CompileCondition(trigger.Condition, conditions, fields),
                     EffectStart = effectStart,
                     EffectCount = effects.Count - effectStart
                 });
             }
         }
 
+        private static string[] FieldNames(BuffEventField[] fields)
+        {
+            if (fields == null || fields.Length == 0) return Array.Empty<string>();
+
+            var names = new string[fields.Length];
+            for (var index = 0; index < fields.Length; index++) names[index] = fields[index].Name;
+
+            return names;
+        }
+
         private static int CompileCondition(string source, List<FormulaProgram> conditions)
+        {
+            return CompileCondition(source, conditions, Array.Empty<string>());
+        }
+
+        private static int CompileCondition(string source, List<FormulaProgram> conditions, string[] fields)
         {
             if (string.IsNullOrWhiteSpace(source)) return -1;
 
-            if (!FormulaProgram.TryCompile(source, out var program, out _)) return -1;
+            if (!FormulaProgram.TryCompile(source, fields, out var program, out _)) return -1;
 
             conditions.Add(program);
             return conditions.Count - 1;
@@ -536,8 +569,14 @@ namespace RebornFrame.Spell
                 definition.DurationPolicy == BuffDurationPolicy.Instant);
             ValidateEffects(definition.Id, definition.UpdateEffects, false);
             ValidateEffects(definition.Id, definition.RemoveEffects, false);
+            ValidateApplyFormulas(definition.Id, definition.CreateEffects, Array.Empty<string>());
+            ValidateApplyFormulas(definition.Id, definition.UpdateEffects, Array.Empty<string>());
+            ValidateApplyFormulas(definition.Id, definition.RemoveEffects, Array.Empty<string>());
+            ValidateAim(definition.Id, definition.CreateEffects, Array.Empty<string>());
+            ValidateAim(definition.Id, definition.UpdateEffects, Array.Empty<string>());
+            ValidateAim(definition.Id, definition.RemoveEffects, Array.Empty<string>());
             ValidatePeriodic(definition);
-            ValidateSignals(definition);
+            ValidateEvents(definition);
         }
 
         private static void ValidateInstant(BuffDefinitionData definition)
@@ -546,20 +585,10 @@ namespace RebornFrame.Spell
                 || definition.DurationSteps != 0
                 || (definition.GrantedTags != null && definition.GrantedTags.Count > 0)
                 || (definition.PeriodicTriggers != null && definition.PeriodicTriggers.Count > 0)
-                || (definition.SignalTriggers != null && definition.SignalTriggers.Count > 0)
+                || (definition.EventTriggers != null && definition.EventTriggers.Count > 0)
                 || (definition.UpdateEffects != null && definition.UpdateEffects.Count > 0)
                 || (definition.RemoveEffects != null && definition.RemoveEffects.Count > 0))
                 throw new ArgumentException($"瞬时 Buff {definition.Id} 不能持有实例状态或结束效果。");
-        }
-
-        private static void ValidateIterator(BuffIteratorId iterator)
-        {
-            if (iterator == LibraryBuff.NoneIterator) throw new ArgumentException("迭代器不能为 0。");
-
-            if (iterator != LibraryBuff.FrameIterator
-                && iterator != LibraryBuff.RoundIterator
-                && LibraryBuff.IsReserved(iterator.AuthorId, iterator.LocalId))
-                throw new ArgumentException($"迭代器 {iterator} 占用未公开的库保留编号。");
         }
 
         private static void ValidateEffects(
@@ -595,10 +624,12 @@ namespace RebornFrame.Spell
             {
                 var apply = effect.Payload as ApplyBuffEffectConfig;
                 if (apply == null
-                    || apply.BuffId == 0
                     || !IsParty(apply.TargetParty)
                     || !IsParty(apply.SourceParty))
                     throw new ArgumentException($"Buff {owner} 的施加 Buff 参数无效。");
+
+                if (apply.BuffId == 0)
+                    throw new ArgumentException($"Buff {owner} 还没有选择要施加的 Buff。");
 
                 return;
             }
@@ -672,6 +703,21 @@ namespace RebornFrame.Spell
                     || cast.TargetParty > (int)BuffCastAim.Source
                     || (cast.TargetParty != (int)BuffCastAim.None && cast.TargetTag == 0))
                     throw new ArgumentException($"Buff {owner} 的使用技能参数无效。");
+
+                return;
+            }
+
+            if (effect.EffectId == LibraryBuff.WriteEventFieldEffect)
+            {
+                var write = effect.Payload as WriteEventFieldBuffEffectConfig;
+                if (write == null) return;
+
+                for (var index = 0; index < write.Entries.Count; index++)
+                {
+                    var entry = write.Entries[index];
+                    if (!string.IsNullOrWhiteSpace(entry.Formula) && string.IsNullOrWhiteSpace(entry.Field))
+                        throw new ArgumentException($"Buff {owner} 的写入事件参数无效。");
+                }
             }
         }
 
@@ -692,7 +738,8 @@ namespace RebornFrame.Spell
                    || effect == LibraryBuff.ChangeStacksEffect
                    || effect == LibraryBuff.RefreshDurationEffect
                    || effect == LibraryBuff.SummonUnitEffect
-                   || effect == LibraryBuff.CastSpellEffect;
+                   || effect == LibraryBuff.CastSpellEffect
+                   || effect == LibraryBuff.WriteEventFieldEffect;
         }
 
         private static void ValidatePeriodic(BuffDefinitionData definition)
@@ -705,23 +752,28 @@ namespace RebornFrame.Spell
                 if (trigger.Interval < 1) throw new ArgumentException($"Buff {definition.Id} 的周期间隔必须为正数。");
 
                 ValidateEffects(definition.Id, trigger.Effects, false);
+                ValidateApplyFormulas(definition.Id, trigger.Effects, Array.Empty<string>());
+                ValidateAim(definition.Id, trigger.Effects, Array.Empty<string>());
             }
         }
 
-        private static void ValidateSignals(BuffDefinitionData definition)
+        private static void ValidateEvents(BuffDefinitionData definition)
         {
-            if (definition.SignalTriggers == null) return;
+            if (definition.EventTriggers == null) return;
 
-            for (var index = 0; index < definition.SignalTriggers.Count; index++)
+            for (var index = 0; index < definition.EventTriggers.Count; index++)
             {
-                var trigger = definition.SignalTriggers[index];
-                if (trigger.SignalId.Value == 0
-                    || LibraryBuff.IsReserved(trigger.SignalId.AuthorId, trigger.SignalId.LocalId)
-                    || trigger.Interval < 0)
-                    throw new ArgumentException($"Buff {definition.Id} 的信号触发器非法。");
+                var trigger = definition.EventTriggers[index];
+                var evt = BuffEvents.Find(trigger.EventId);
+                if (trigger.EventId.Value == 0 || evt == null)
+                    throw new ArgumentException($"Buff {definition.Id} 的事件没有登记。");
 
-                ValidateFormula(definition.Id, trigger.Condition, "信号条件");
+                var names = FieldNames(evt.Fields);
+                ValidateFormula(definition.Id, trigger.Condition, "事件条件", names);
                 ValidateEffects(definition.Id, trigger.Effects, false);
+                ValidateWriteFormulas(definition.Id, trigger.Effects, names);
+                ValidateApplyFormulas(definition.Id, trigger.Effects, names);
+                ValidateAim(definition.Id, trigger.Effects, names);
             }
         }
 
@@ -762,12 +814,11 @@ namespace RebornFrame.Spell
                     hash = HashEffects(hash, trigger.Effects);
                 }
 
-            if (definition.SignalTriggers != null)
-                for (var index = 0; index < definition.SignalTriggers.Count; index++)
+            if (definition.EventTriggers != null)
+                for (var index = 0; index < definition.EventTriggers.Count; index++)
                 {
-                    var trigger = definition.SignalTriggers[index];
-                    hash = Mix(hash, trigger.SignalId.Value);
-                    hash = Mix(hash, (uint)trigger.Interval);
+                    var trigger = definition.EventTriggers[index];
+                    hash = Mix(hash, trigger.EventId.Value);
                     hash = HashText(hash, trigger.Condition);
                     hash = HashEffects(hash, trigger.Effects);
                 }
@@ -775,11 +826,108 @@ namespace RebornFrame.Spell
             return hash;
         }
 
+        private static void ValidateApplyFormulas(BuffId owner, List<BuffEffectAuthoring> effects, string[] fields)
+        {
+            if (effects == null) return;
+
+            for (var index = 0; index < effects.Count; index++)
+            {
+                var effect = effects[index];
+                if (effect.EffectId != LibraryBuff.ApplyBuffEffect) continue;
+
+                var apply = effect.Payload as ApplyBuffEffectConfig;
+                if (apply == null) continue;
+
+                ValidateFormula(owner, apply.Target, "施加对象", fields);
+                ValidateFormula(owner, apply.Source, "施加来源", fields);
+            }
+
+            for (var index = 0; index < effects.Count; index++)
+            {
+                var effect = effects[index];
+                if (effect.EffectId == LibraryBuff.RemoveBuffEffect)
+                {
+                    var remove = effect.Payload as RemoveBuffEffectConfig;
+                    if (remove != null) ValidateFormula(owner, remove.Subject, "移除对象", fields);
+                }
+                else if (effect.EffectId == LibraryBuff.DispelByTagEffect)
+                {
+                    var dispel = effect.Payload as DispelByTagBuffEffectConfig;
+                    if (dispel != null) ValidateFormula(owner, dispel.Subject, "驱散对象", fields);
+                }
+                else if (effect.EffectId == LibraryBuff.ChangeStacksEffect)
+                {
+                    var stacks = effect.Payload as ChangeStacksBuffEffectConfig;
+                    if (stacks != null) ValidateFormula(owner, stacks.Subject, "层数对象", fields);
+                }
+                else if (effect.EffectId == LibraryBuff.RefreshDurationEffect)
+                {
+                    var refresh = effect.Payload as RefreshDurationBuffEffectConfig;
+                    if (refresh != null) ValidateFormula(owner, refresh.Subject, "刷新对象", fields);
+                }
+                else if (effect.EffectId == LibraryBuff.SummonUnitEffect)
+                {
+                    var summon = effect.Payload as SummonUnitBuffEffectConfig;
+                    if (summon == null) continue;
+
+                    ValidateFormula(owner, summon.Owner, "召唤归属", fields);
+                    ValidateFormula(owner, summon.Anchor, "召唤锚点", fields);
+                }
+                else if (effect.EffectId == LibraryBuff.CastSpellEffect)
+                {
+                    var cast = effect.Payload as CastSpellBuffEffectConfig;
+                    if (cast != null) ValidateFormula(owner, cast.Caster, "施法者", fields);
+                }
+                else if (effect.EffectId == LibraryBuff.InterruptCastEffect)
+                {
+                    var interrupt = effect.Payload as InterruptCastBuffEffectConfig;
+                    if (interrupt != null) ValidateFormula(owner, interrupt.Subject, "打断对象", fields);
+                }
+            }
+        }
+
+        private static void ValidateWriteFormulas(BuffId owner, List<BuffEffectAuthoring> effects, string[] fields)
+        {
+            if (effects == null) return;
+
+            for (var index = 0; index < effects.Count; index++)
+            {
+                var effect = effects[index];
+                if (effect.EffectId != LibraryBuff.WriteEventFieldEffect) continue;
+
+                var write = effect.Payload as WriteEventFieldBuffEffectConfig;
+                if (write == null) continue;
+
+                for (var entryIndex = 0; entryIndex < write.Entries.Count; entryIndex++)
+                    ValidateFormula(owner, write.Entries[entryIndex].Formula, "写入事件", fields);
+            }
+        }
+
+        private static void ValidateAim(BuffId owner, List<BuffEffectAuthoring> effects, string[] fields)
+        {
+            if (effects == null) return;
+
+            for (var index = 0; index < effects.Count; index++)
+            {
+                var effect = effects[index];
+                if (effect.TargetParty < 0 || effect.TargetParty > 2 || effect.SourceParty < 0 || effect.SourceParty > 2)
+                    throw new ArgumentException($"Buff {owner} 的施加目标或来源无效。");
+
+                ValidateFormula(owner, effect.Target, "施加给", fields);
+                ValidateFormula(owner, effect.Source, "施加来源", fields);
+            }
+        }
+
         private static void ValidateFormula(BuffId owner, string source, string name)
+        {
+            ValidateFormula(owner, source, name, Array.Empty<string>());
+        }
+
+        private static void ValidateFormula(BuffId owner, string source, string name, string[] fields)
         {
             if (string.IsNullOrWhiteSpace(source)) return;
 
-            if (!FormulaProgram.TryCompile(source, out _, out var error))
+            if (!FormulaProgram.TryCompile(source, fields, out _, out var error))
                 throw new ArgumentException($"Buff {owner} 的{name}无法编译：{error}");
         }
 
@@ -813,6 +961,10 @@ namespace RebornFrame.Spell
                 var effect = effects[index];
                 hash = Mix(hash, effect.EffectId.Value);
                 hash = Mix(hash, effect.Version);
+                hash = Mix(hash, (uint)effect.TargetParty);
+                hash = Mix(hash, (uint)effect.SourceParty);
+                hash = HashText(hash, effect.Target);
+                hash = HashText(hash, effect.Source);
                 var payload = PayloadBytes(effect.Payload);
                 var length = payload.Length;
                 hash = Mix(hash, (uint)length);

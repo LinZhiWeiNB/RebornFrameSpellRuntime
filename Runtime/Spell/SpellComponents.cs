@@ -68,6 +68,9 @@ namespace RebornFrame.Spell
 
         /// <summary>非零表示这个实例是本帧创建的，本帧不再前进。</summary>
         public byte Born;
+
+        /// <summary>非零表示冷却帧已经执行过。</summary>
+        public byte CooldownExecuted;
     }
 
     /// <summary>施法时冻结的一个瞄准载荷字节。</summary>
@@ -88,8 +91,14 @@ namespace RebornFrame.Spell
         /// <summary>法术定义。</summary>
         public SpellId SpellId;
 
-        /// <summary>还要经过的更新次数。</summary>
+        /// <summary>还要经过的步数。没有时钟时每个法术更新算一步。</summary>
         public int RemainFrames;
+
+        /// <summary>冷却时钟。空表示按法术更新递减。</summary>
+        public TagId ClockTag;
+
+        /// <summary>冷却时钟的匹配方式。</summary>
+        public TagMatch Match;
     }
 
     /// <summary>单条事件成功触发后的冷却。</summary>

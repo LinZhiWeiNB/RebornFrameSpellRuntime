@@ -23,7 +23,7 @@ namespace RebornFrame.Spell
                          DynamicBuffer<BuffCreateRequest>,
                          DynamicBuffer<BuffDestroyRequest>,
                          DynamicBuffer<BuffIterateRequest>,
-                         DynamicBuffer<BuffSignalRequest>,
+                         DynamicBuffer<BuffEventRequest>,
                          DynamicBuffer<PendingBuffStackRequest>,
                          DynamicBuffer<PendingBuffRefreshRequest>>())
             {
@@ -35,13 +35,13 @@ namespace RebornFrame.Spell
                 refreshes.Clear();
             }
 
-            foreach (var (signalBytes, effects, worldEvents, summons) in SystemAPI.Query<
-                         DynamicBuffer<BuffSignalByte>,
+            foreach (var (eventValues, effects, worldEvents, summons) in SystemAPI.Query<
+                         DynamicBuffer<BuffEventValue>,
                          DynamicBuffer<BuffEffectRequest>,
                          DynamicBuffer<BuffResolvedEvent>,
                          DynamicBuffer<BuffSummonRequest>>())
             {
-                signalBytes.Clear();
+                eventValues.Clear();
                 effects.Clear();
                 worldEvents.Clear();
                 summons.Clear();

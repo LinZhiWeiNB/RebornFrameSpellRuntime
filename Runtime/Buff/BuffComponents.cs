@@ -12,7 +12,7 @@ namespace RebornFrame.Spell
         public ulong Value;
     }
 
-    /// <summary>Buff 条件编译好的公式。施加条件和信号条件共用这张表。</summary>
+    /// <summary>Buff 条件编译好的公式。施加条件和事件条件共用这张表。</summary>
     public sealed class BuffConditionPrograms : IComponentData
     {
         /// <summary>与目录构建时的公式表顺序一致。</summary>
@@ -116,9 +116,6 @@ namespace RebornFrame.Spell
         /// <summary>这一层的来源。</summary>
         public ulong SourceStableId;
 
-        /// <summary>这一层使用的时钟。</summary>
-        public BuffClockKey Clock;
-
         /// <summary>按层计时的剩余步数。</summary>
         public int Remain;
 
@@ -126,7 +123,7 @@ namespace RebornFrame.Spell
         public int CreatedTick;
     }
 
-    /// <summary>实例上的周期或信号冷却状态。</summary>
+    /// <summary>实例上的周期计数。</summary>
     [InternalBufferCapacity(2)]
     internal struct BuffTriggerStateElement : IBufferElementData
     {
@@ -136,20 +133,14 @@ namespace RebornFrame.Spell
         /// <summary>定义内触发器序号。</summary>
         public int TriggerOrdinal;
 
-        /// <summary>1 表示周期，2 表示信号冷却。</summary>
+        /// <summary>1 表示周期。</summary>
         public byte Kind;
-
-        /// <summary>信号触发器监听的信号。周期触发器为 0。</summary>
-        public BuffSignalId SignalId;
 
         /// <summary>周期监听的时钟 Tag。</summary>
         public TagId ClockTag;
 
         /// <summary>步进 Tag 与时钟 Tag 的匹配方式。</summary>
         public TagMatch Match;
-
-        /// <summary>时长层使用的时钟。周期触发不使用。</summary>
-        public BuffClockKey Clock;
 
         /// <summary>间隔。</summary>
         public int Interval;
@@ -224,14 +215,5 @@ namespace RebornFrame.Spell
 
         /// <summary>变化后剩余步数。</summary>
         public int NewRemain;
-
-        /// <summary>信号请求 ID。</summary>
-        public ulong SignalRequestId;
-
-        /// <summary>信号载荷在本批次信号字节中的起点。</summary>
-        public int SignalPayloadOffset;
-
-        /// <summary>信号载荷字节数。</summary>
-        public int SignalPayloadLength;
     }
 }

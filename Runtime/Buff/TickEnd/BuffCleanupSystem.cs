@@ -65,6 +65,25 @@ namespace RebornFrame.Spell
                     if (triggers[triggerIndex].InstanceId == tombstone.InstanceId)
                         triggers.RemoveAtSwapBack(triggerIndex);
 
+                if (entityManager.HasBuffer<BuffEventSubscriptionElement>(tombstone.Target))
+                {
+                    var subscriptions =
+                        entityManager.GetBuffer<BuffEventSubscriptionElement>(tombstone.Target);
+                    for (var subscriptionIndex = subscriptions.Length - 1;
+                         subscriptionIndex >= 0;
+                         subscriptionIndex--)
+                        if (subscriptions[subscriptionIndex].InstanceId == tombstone.InstanceId)
+                            subscriptions.RemoveAtSwapBack(subscriptionIndex);
+                }
+
+                if (entityManager.HasBuffer<WorldBuffEventSubscription>(singleton))
+                {
+                    var world = entityManager.GetBuffer<WorldBuffEventSubscription>(singleton);
+                    for (var worldIndex = world.Length - 1; worldIndex >= 0; worldIndex--)
+                        if (world[worldIndex].InstanceId == tombstone.InstanceId)
+                            world.RemoveAtSwapBack(worldIndex);
+                }
+
                 var layers =
                     entityManager.GetBuffer<BuffLayerStateElement>(tombstone.Target);
                 for (var layerIndex = layers.Length - 1; layerIndex >= 0; layerIndex--)

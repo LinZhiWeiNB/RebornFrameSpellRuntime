@@ -47,6 +47,12 @@ namespace RebornFrame.Spell.Tests
         public void AttributeSelector_CompilesKnownModes()
         {
             Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2)", out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性编号(1:2)", out _, out _));
+            var context = default(BuffEffectContext);
+            Assert.IsTrue(FormulaProgram.TryEvaluate("属性编号(1:2) == 属性编号(1:2)", in context, out var sameId));
+            Assert.AreEqual(Fixed64.One, sameId);
+            Assert.IsTrue(FormulaProgram.TryEvaluate("属性编号(1:2)", in context, out var idBits));
+            Assert.AreEqual(unchecked((long)AttributeId.Combine(1, 2).Value), idBits.m_rawValue);
             Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 当前)", out _, out _));
             Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 基础)", out _, out _));
             Assert.IsTrue(FormulaProgram.TryCompile("属性(目标, 1:2, 最终)", out _, out _));
@@ -58,6 +64,24 @@ namespace RebornFrame.Spell.Tests
             Assert.IsFalse(FormulaProgram.TryCompile("标签(1:2)", out _, out _));
             Assert.IsFalse(FormulaProgram.TryCompile("属性(目标, 1:2, 没有)", out _, out _));
             Assert.IsFalse(FormulaProgram.TryCompile("属性(别人, 1:2)", out _, out _));
+            var fields = new[] { "甲", "乙" };
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(事件.甲, 1:2, 当前)", fields, out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("属性(事件.乙, 1:2)", fields, out _, out _));
+            Assert.IsTrue(FormulaProgram.TryCompile("标签(事件.甲, 8:1)", fields, out _, out _));
+            Assert.IsFalse(FormulaProgram.TryCompile("属性(事件.丙, 1:2)", fields, out _, out _));
+        }
+
+        /// <summary>目标和来源单独出现时给出稳定编号的原始位。</summary>
+        [Test]
+        public void PartyNames_PushStableIdBits()
+        {
+            var context = new BuffEffectContext(
+                default,
+                new BuffEffectRequest { TargetStableId = 7, SourceStableId = 9 });
+            Assert.IsTrue(FormulaProgram.TryEvaluate("目标", in context, out var target));
+            Assert.AreEqual(7L, target.m_rawValue);
+            Assert.IsTrue(FormulaProgram.TryEvaluate("来源", in context, out var source));
+            Assert.AreEqual(9L, source.m_rawValue);
         }
 
         /// <summary>
@@ -149,9 +173,24 @@ namespace RebornFrame.Spell.Tests
                     new BuffEffectRequest { TargetStableId = 2 });
                 Assert.IsTrue(FormulaProgram.TryEvaluate("属性(目标, 9:9) + 4", in presentContext, out var present));
                 Assert.AreEqual(new Fixed64(4), present);
+
+                BuffEventScope.Begin(
+                    new[]
+                    {
+                        new BuffEventField("持有者", false),
+                        new BuffEventField("旁观者", false)
+                    },
+                    new[] { unchecked((long)2UL), unchecked((long)2UL) });
+                Assert.IsTrue(
+                    FormulaProgram.TryEvaluate("属性(事件.持有者, 1:2) + 4", in missingContext, out var holder));
+                Assert.AreEqual(new Fixed64(4), holder);
+                Assert.IsTrue(
+                    FormulaProgram.TryEvaluate("属性(事件.旁观者, 1:2) + 4", in missingContext, out var other));
+                Assert.AreEqual(new Fixed64(4), other);
             }
             finally
             {
+                BuffEventScope.End();
                 AttributeLayoutIndex.Clear();
                 FormulaProgram.ClearCache();
                 narrow.Dispose();

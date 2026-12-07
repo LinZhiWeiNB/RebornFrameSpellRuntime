@@ -252,31 +252,23 @@ namespace RebornFrame.Spell
     }
 
     /// <summary>
-    ///     由模组 ID 和模组内部编号组成的步进时钟种类。
+    ///     由模组 ID 和模组内部编号组成的事件标识。
     /// </summary>
-    public readonly struct BuffIteratorId : IEquatable<BuffIteratorId>, IComparable<BuffIteratorId>
+    public readonly struct BuffEventId : IEquatable<BuffEventId>, IComparable<BuffEventId>
     {
         /// <summary>完整的 64 位标识。</summary>
         public readonly ulong Value;
 
-        /// <summary>
-        ///     使用完整值创建迭代器标识。
-        /// </summary>
-        /// <param name="value">完整的 64 位标识。</param>
-        public BuffIteratorId(ulong value)
+        /// <summary>使用完整值创建事件标识。</summary>
+        public BuffEventId(ulong value)
         {
             Value = value;
         }
 
-        /// <summary>
-        ///     组合模组 ID 和模组内部编号。
-        /// </summary>
-        /// <param name="authorId">模组 ID。</param>
-        /// <param name="localId">模组内部编号。</param>
-        /// <returns>组合后的迭代器标识。</returns>
-        public static BuffIteratorId Combine(uint authorId, uint localId)
+        /// <summary>组合模组 ID 和模组内部编号。</summary>
+        public static BuffEventId Combine(uint authorId, uint localId)
         {
-            return new BuffIteratorId(((ulong)authorId << 32) | localId);
+            return new BuffEventId(((ulong)authorId << 32) | localId);
         }
 
         /// <summary>模组 ID。</summary>
@@ -286,7 +278,7 @@ namespace RebornFrame.Spell
         public uint LocalId => (uint)Value;
 
         /// <inheritdoc />
-        public bool Equals(BuffIteratorId other)
+        public bool Equals(BuffEventId other)
         {
             return Value == other.Value;
         }
@@ -294,7 +286,7 @@ namespace RebornFrame.Spell
         /// <inheritdoc />
         public override bool Equals(object obj)
         {
-            return obj is BuffIteratorId other && Equals(other);
+            return obj is BuffEventId other && Equals(other);
         }
 
         /// <inheritdoc />
@@ -304,7 +296,7 @@ namespace RebornFrame.Spell
         }
 
         /// <inheritdoc />
-        public int CompareTo(BuffIteratorId other)
+        public int CompareTo(BuffEventId other)
         {
             return Value.CompareTo(other.Value);
         }
@@ -315,90 +307,15 @@ namespace RebornFrame.Spell
             return $"{AuthorId}:{LocalId}";
         }
 
-        /// <summary>判断两个迭代器标识是否相等。</summary>
-        /// <param name="left">左侧标识。</param>
-        /// <param name="right">右侧标识。</param>
-        /// <returns>相等时为 true。</returns>
-        public static bool operator ==(BuffIteratorId left, BuffIteratorId right)
+        public static bool operator ==(BuffEventId left, BuffEventId right)
         {
             return left.Equals(right);
         }
 
-        /// <summary>判断两个迭代器标识是否不相等。</summary>
-        /// <param name="left">左侧标识。</param>
-        /// <param name="right">右侧标识。</param>
-        /// <returns>不相等时为 true。</returns>
-        public static bool operator !=(BuffIteratorId left, BuffIteratorId right)
+        public static bool operator !=(BuffEventId left, BuffEventId right)
         {
             return !left.Equals(right);
         }
     }
 
-    /// <summary>
-    ///     精确步进时钟。ScopeStableId 为 0 时表示全局时钟，不是全体单位的通配。
-    /// </summary>
-    public readonly struct BuffClockKey : IEquatable<BuffClockKey>, IComparable<BuffClockKey>
-    {
-        /// <summary>时钟种类。</summary>
-        public readonly BuffIteratorId IteratorId;
-
-        /// <summary>时钟作用域。0 表示全局时钟。</summary>
-        public readonly ulong ScopeStableId;
-
-        /// <summary>
-        ///     创建精确时钟键。
-        /// </summary>
-        /// <param name="iteratorId">时钟种类。</param>
-        /// <param name="scopeStableId">作用域稳定 ID。全局时钟使用 0。</param>
-        public BuffClockKey(BuffIteratorId iteratorId, ulong scopeStableId)
-        {
-            IteratorId = iteratorId;
-            ScopeStableId = scopeStableId;
-        }
-
-        /// <inheritdoc />
-        public bool Equals(BuffClockKey other)
-        {
-            return IteratorId == other.IteratorId && ScopeStableId == other.ScopeStableId;
-        }
-
-        /// <inheritdoc />
-        public override bool Equals(object obj)
-        {
-            return obj is BuffClockKey other && Equals(other);
-        }
-
-        /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return IteratorId.GetHashCode() ^ ScopeStableId.GetHashCode();
-        }
-
-        /// <inheritdoc />
-        public int CompareTo(BuffClockKey other)
-        {
-            var iterator = IteratorId.CompareTo(other.IteratorId);
-            if (iterator != 0) return iterator;
-
-            return ScopeStableId.CompareTo(other.ScopeStableId);
-        }
-
-        /// <summary>判断两个时钟键是否相等。</summary>
-        /// <param name="left">左侧时钟。</param>
-        /// <param name="right">右侧时钟。</param>
-        /// <returns>相等时为 true。</returns>
-        public static bool operator ==(BuffClockKey left, BuffClockKey right)
-        {
-            return left.Equals(right);
-        }
-
-        /// <summary>判断两个时钟键是否不相等。</summary>
-        /// <param name="left">左侧时钟。</param>
-        /// <param name="right">右侧时钟。</param>
-        /// <returns>不相等时为 true。</returns>
-        public static bool operator !=(BuffClockKey left, BuffClockKey right)
-        {
-            return !left.Equals(right);
-        }
-    }
 }

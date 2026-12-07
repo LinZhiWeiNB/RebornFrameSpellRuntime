@@ -74,6 +74,7 @@ namespace RebornFrame.Spell
             {
                 ComponentType.ReadWrite<BuffLayerStateElement>(),
                 ComponentType.ReadWrite<BuffTriggerStateElement>(),
+                ComponentType.ReadWrite<BuffEventSubscriptionElement>(),
                 ComponentType.ReadWrite<GameplayTagContribution>(),
                 ComponentType.ReadWrite<BuffOwnedAttributeTarget>(),
                 ComponentType.ReadWrite<BuffResolvedEvent>(),

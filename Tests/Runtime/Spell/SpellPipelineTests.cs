@@ -533,6 +533,106 @@ namespace RebornFrame.Spell.Tests
         }
 
         [Test]
+        public void CooldownFormula_UsesTheEvaluatedSteps()
+        {
+            var spell = Active(Fireball, 0, OnOwner(SpellEventTrigger.OnStart, 0, Shield));
+            spell.CooldownSteps = "3";
+            UseStartup(new[] { Infinite(Shield) }, spell);
+            Unit(1);
+            var entityManager = _world.EntityManager;
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1);
+            _startup.Tick(0);
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1);
+            _startup.Tick(1);
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1);
+            _startup.Tick(2);
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1);
+            _startup.Tick(3);
+
+            Assert.AreEqual(2, Count(SpellResolvedEventKind.Started));
+            Assert.AreEqual(2, Count(SpellResolvedEventKind.StartRejected));
+        }
+
+        [Test]
+        public void EndFrame_RunsWhenCastCompletes()
+        {
+            var spell = Active(Fireball, 1);
+            spell.EndEvent = OnOwner(SpellEventTrigger.OnEnd, 0, Shield);
+            UseStartup(new[] { Infinite(Shield) }, spell, Marked);
+            var caster = Unit(1);
+            var mark = Prepare((1UL, Marked));
+            SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1, mark);
+            _startup.Tick(0);
+            Assert.IsFalse(HasBuff(caster, Shield));
+            _startup.Tick(1);
+            Assert.IsTrue(HasBuff(caster, Shield));
+        }
+
+        [Test]
+        public void Interrupt_BeforeCooldownFrame_SkipsInterruptFrame()
+        {
+            var spell = Active(Fireball, 3);
+            spell.EndEvent = OnOwner(SpellEventTrigger.OnEnd, 0, Shield);
+            spell.InterruptEvent = OnOwner(SpellEventTrigger.OnEnd, 0, Burn);
+            spell.CooldownFrames = 2;
+            spell.CooldownEvent = OnOwner(SpellEventTrigger.Frame, 2, BuffId.Combine(1, 3));
+            UseStartup(new[] { Infinite(Shield), Infinite(Burn), Infinite(BuffId.Combine(1, 3)) }, spell, Marked);
+            var caster = Unit(1);
+            var mark = Prepare((1UL, Marked));
+            SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1, mark);
+            _startup.Tick(0);
+            _startup.Tick(1);
+            Assert.IsTrue(SpellAccess.TryInterrupt(_world.EntityManager, 1));
+            _startup.Tick(2);
+            Assert.IsTrue(HasBuff(caster, Shield));
+            Assert.IsFalse(HasBuff(caster, Burn));
+        }
+
+        [Test]
+        public void Interrupt_AfterCooldownFrame_RunsInterruptFrame()
+        {
+            var spell = Active(Fireball, 4);
+            spell.EndEvent = OnOwner(SpellEventTrigger.OnEnd, 0, Shield);
+            spell.InterruptEvent = OnOwner(SpellEventTrigger.OnEnd, 0, Burn);
+            spell.CooldownFrames = 2;
+            spell.CooldownEvent = OnOwner(SpellEventTrigger.Frame, 1, BuffId.Combine(1, 3));
+            UseStartup(new[] { Infinite(Shield), Infinite(Burn), Infinite(BuffId.Combine(1, 3)) }, spell, Marked);
+            var caster = Unit(1);
+            var mark = Prepare((1UL, Marked));
+            SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1, mark);
+            _startup.Tick(0);
+            _startup.Tick(1);
+            Assert.IsTrue(SpellAccess.TryInterrupt(_world.EntityManager, 1));
+            _startup.Tick(2);
+            Assert.IsTrue(HasBuff(caster, Shield));
+            Assert.IsTrue(HasBuff(caster, Burn));
+        }
+
+        [Test]
+        public void CooldownClock_StepsWithTheBuffClock()
+        {
+            var spell = Active(Fireball, 1);
+            spell.CooldownFrames = 2;
+            spell.CooldownClockTag = Marked;
+            spell.CooldownEvent = OnOwner(SpellEventTrigger.Frame, 1, Shield);
+            UseStartup(new[] { Infinite(Shield) }, spell, Marked);
+            Unit(1);
+            var mark = Prepare((1UL, Marked));
+            var entityManager = _world.EntityManager;
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1, mark);
+            _startup.Tick(0);
+            _startup.Tick(1);
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1);
+            _startup.Tick(2);
+            Assert.AreEqual(1, Count(SpellResolvedEventKind.StartRejected));
+            Assert.IsTrue(BuffAccess.TryIterate(entityManager, Marked, 2, 1));
+            _startup.Tick(3);
+            SpellAccess.TryBeginCast(entityManager, Fireball, 1);
+            _startup.Tick(4);
+            Assert.AreEqual(2, Count(SpellResolvedEventKind.Started));
+        }
+
+        [Test]
         public void OwnerOrder_AssignsInstanceIds()
         {
             UseStartup(new[] { Infinite(Shield) }, Active(Fireball, 5, OnOwner(SpellEventTrigger.OnStart, 0, Shield)));

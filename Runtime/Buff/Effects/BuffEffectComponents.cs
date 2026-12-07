@@ -75,15 +75,6 @@ namespace RebornFrame.Spell
         /// <summary>变化后剩余步数。</summary>
         public int Remain;
 
-        /// <summary>信号请求 ID。不是信号触发时为 0。</summary>
-        public ulong SignalRequestId;
-
-        /// <summary>信号载荷在本批次信号字节中的起点。</summary>
-        public int SignalPayloadOffset;
-
-        /// <summary>信号载荷字节数。不是信号触发时为 0。</summary>
-        public int SignalPayloadLength;
-
         /// <summary>定义内触发器序号。不是触发效果时为 -1。</summary>
         public int TriggerOrdinal;
 

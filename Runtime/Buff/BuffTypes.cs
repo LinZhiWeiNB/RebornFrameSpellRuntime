@@ -84,35 +84,6 @@ namespace RebornFrame.Spell
         Reset = 2
     }
 
-    /// <summary>定义阶段把时钟作用域解析成具体稳定 ID 的方式。</summary>
-    public enum BuffClockScope : byte
-    {
-        /// <summary>全局时钟，作用域固定为 0。</summary>
-        Global = 0,
-
-        /// <summary>使用目标单位的稳定 ID。</summary>
-        Target = 1,
-
-        /// <summary>使用来源单位的稳定 ID。</summary>
-        Source = 2
-    }
-
-    /// <summary>一组 Tag 条件的组合方式。</summary>
-    public enum BuffTagQuery : byte
-    {
-        /// <summary>未设置，配置中不得使用。</summary>
-        None = 0,
-
-        /// <summary>必须命中全部 Tag。</summary>
-        All = 1,
-
-        /// <summary>命中任意一个 Tag。</summary>
-        Any = 2,
-
-        /// <summary>不得命中其中任何一个 Tag。</summary>
-        NotAny = 3
-    }
-
     /// <summary>施加或免疫的判断方式。</summary>
     public enum BuffGateMode : byte
     {
@@ -188,17 +159,17 @@ namespace RebornFrame.Spell
         /// <summary>实例结束。</summary>
         Remove = 3,
 
-        /// <summary>周期或外部信号触发。</summary>
+        /// <summary>周期或事件触发。</summary>
         Trigger = 4
     }
 
     /// <summary>效果参数里选择这次请求的哪一方。</summary>
     public enum BuffEffectParty : byte
     {
-        /// <summary>这次效果的目标。</summary>
+        /// <summary>当前 Buff 的目标。</summary>
         Target = 0,
 
-        /// <summary>这次效果的来源。</summary>
+        /// <summary>当前 Buff 的来源。</summary>
         Source = 1
     }
 
@@ -276,6 +247,24 @@ namespace RebornFrame.Spell
 
         /// <summary>效果参数。null 表示没有参数。</summary>
         public IMessage Payload;
+
+        /// <summary>
+        ///     施加给谁。0 沿用此效果原本的目标，1 此 buff 的目标，2 此 buff 的来源。
+        ///     <see cref="Target" /> 非空时以公式为准。
+        /// </summary>
+        public int TargetParty;
+
+        /// <summary>
+        ///     施加来源。0 沿用此效果原本的来源，1 此 buff 的目标，2 此 buff 的来源。
+        ///     <see cref="Source" /> 非空时以公式为准。
+        /// </summary>
+        public int SourceParty;
+
+        /// <summary>施加目标公式。空则使用 <see cref="TargetParty" />。结果的原始位是单位。</summary>
+        public string Target;
+
+        /// <summary>施加来源公式。空则使用 <see cref="SourceParty" />。结果的原始位是单位。</summary>
+        public string Source;
     }
 
     /// <summary>构建目录时使用的一条周期触发器。</summary>
@@ -297,21 +286,16 @@ namespace RebornFrame.Spell
         public List<BuffEffectAuthoring> Effects;
     }
 
-    /// <summary>构建目录时使用的一条外部信号触发器。</summary>
-    public struct BuffSignalTriggerAuthoring
+    /// <summary>构建目录时使用的一条事件订阅。</summary>
+    public struct BuffEventTriggerAuthoring
     {
-        /// <summary>监听的信号。</summary>
-        public BuffSignalId SignalId;
+        /// <summary>监听的事件。</summary>
+        public BuffEventId EventId;
 
-        /// <summary>触发后需要跳过的后续信号数。0 或 1 表示每个信号都触发。</summary>
-        public int Interval;
-
-        /// <summary>
-        ///     信号公式。空公式不筛选。结果大于 0 才触发。目标是收到信号的单位。
-        /// </summary>
+        /// <summary>条件公式。空公式不筛选。结果大于 0 才触发。公式可以读这次事件的字段。</summary>
         public string Condition;
 
-        /// <summary>这条触发器自己的效果。</summary>
+        /// <summary>这条订阅自己的效果。</summary>
         public List<BuffEffectAuthoring> Effects;
     }
 
@@ -391,8 +375,8 @@ namespace RebornFrame.Spell
         /// <summary>施加 Tag。按施加方式组合。</summary>
         public List<TagId> RequirementTags = new();
 
-        /// <summary>外部信号触发器。</summary>
-        public List<BuffSignalTriggerAuthoring> SignalTriggers = new();
+        /// <summary>事件订阅。</summary>
+        public List<BuffEventTriggerAuthoring> EventTriggers = new();
 
         /// <summary>更新效果。</summary>
         public List<BuffEffectAuthoring> UpdateEffects = new();

@@ -2,45 +2,57 @@ syntax = "proto3";
 
 option csharp_namespace = "RebornFrame.Spell";
 
-// 施加另一条 Buff。target_party、source_party：0 本次目标，1 本次来源。
+// 施加另一条 Buff。
+// target、source 非空时，公式结果的原始位是稳定编号。空则用对应的 party。
+// target_party、source_party：0 当前 Buff 的目标，1 当前 Buff 的来源。
 message ApplyBuffEffectConfig {
   uint64 buff_id = 1;
   int32 target_party = 2;
   int32 source_party = 3;
+  string target = 4;
+  string source = 5;
 }
 
-// 按定义移除。subject_party：0 本次目标，1 本次来源。
-// source_filter：0 不看来源，1 只拆来源是本次来源的，2 只拆来源是本次目标的。
+// 按定义移除。subject 非空时公式结果的原始位是单位。空则用 subject_party。
+// subject_party：0 此 Buff 的目标，1 此 Buff 的来源。
+// source_filter：0 不看来源，1 只拆来源是此 Buff 来源的，2 只拆来源是此 Buff 目标的。
 message RemoveBuffEffectConfig {
   uint64 buff_id = 1;
   int32 subject_party = 2;
   int32 source_filter = 3;
+  string subject = 4;
 }
 
 // 按标签驱散。limit 为 0 表示在上限内能拆多少拆多少。
+// subject 非空时公式结果的原始位是单位。空则用 subject_party。
 message DispelByTagBuffEffectConfig {
   uint64 tag = 1;
   int32 subject_party = 2;
   int32 limit = 3;
+  string subject = 4;
 }
 
 // 改层数。buff_id 为 0 表示当前实例。正数加层，负数减层。
 // formula 非空时运行时计算，空则用 delta。
+// subject 非空时公式结果的原始位是单位。空则用 subject_party。
 message ChangeStacksBuffEffectConfig {
   uint64 buff_id = 1;
   int32 subject_party = 2;
   string formula = 3;
   int64 delta = 4;
+  string subject = 5;
 }
 
 // 刷新持续。buff_id 为 0 表示当前实例。
+// subject 非空时公式结果的原始位是单位。空则用 subject_party。
 message RefreshDurationBuffEffectConfig {
   uint64 buff_id = 1;
   int32 subject_party = 2;
+  string subject = 3;
 }
 
 // 召唤单位。运行时只记下请求，单位由外面在事件窗口里创建。
-// owner_party、anchor_party：0 本次目标，1 本次来源。
+// owner、anchor 非空时公式结果的原始位是单位。空则用对应的 party。
 // formula 非空时作为个数，空则用 count。
 message SummonUnitBuffEffectConfig {
   uint64 unit_id = 1;
@@ -48,14 +60,23 @@ message SummonUnitBuffEffectConfig {
   int32 anchor_party = 3;
   int32 count = 4;
   string formula = 5;
+  string owner = 6;
+  string anchor = 7;
 }
 
-// 使用技能。caster_party：0 本次目标，1 本次来源。
-// target_party：0 不指定目标，1 本次目标，2 本次来源。
+// 使用技能。caster 非空时公式结果的原始位是施法者。空则用 caster_party。
+// target_party：0 不指定目标，1 此 Buff 的目标，2 此 Buff 的来源。
 // 指定了目标时，target_tag 挂到那个单位上，供法术收集。
 message CastSpellBuffEffectConfig {
   uint64 spell_id = 1;
   int32 caster_party = 2;
   int32 target_party = 3;
   uint64 target_tag = 4;
+  string caster = 5;
+}
+
+// 打断一名单位当前正在施放的主动法术。subject 非空时公式结果的原始位是单位。空则用 subject_party。
+message InterruptCastBuffEffectConfig {
+  int32 subject_party = 1;
+  string subject = 2;
 }

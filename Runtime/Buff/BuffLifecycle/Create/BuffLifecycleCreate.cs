@@ -233,7 +233,7 @@ namespace RebornFrame.Spell
             }
         }
 
-        /// <summary>把该实例的周期触发剩余重置为间隔。信号冷却不动。</summary>
+        /// <summary>把该实例的周期触发剩余重置为间隔。</summary>
         private static void ResetPeriods(EntityManager entityManager, Entity entity, long instanceId)
         {
             var triggers =
@@ -342,7 +342,7 @@ namespace RebornFrame.Spell
                 Remain = definition.DurationSteps,
                 CreatedTick = logicTick
             });
-            AddTriggerStates(entityManager, catalog, entity, instanceId, in definition);
+            AddTriggerStates(entityManager, singleton, catalog, entity, instanceId, request.TargetStableId, in definition);
             FireCreatePeriodics(entityManager, singleton, catalog, entity, instance, request.RequestId, in definition);
             GrantDefinedTags(entityManager, catalog, entity, instanceId, in definition);
             QueueEffects(
@@ -417,12 +417,14 @@ namespace RebornFrame.Spell
             }
         }
 
-        /// <summary>为新实例写入周期和信号触发状态。周期剩余从间隔加一开始，抵消创建当拍的一步。信号冷却从 0 开始。</summary>
+        /// <summary>为新实例写入周期计数，并按事件种类挂上订阅。周期剩余从间隔加一开始。</summary>
         private static void AddTriggerStates(
             EntityManager entityManager,
+            Entity singleton,
             BlobAssetReference<BuffCatalogBlob> catalog,
             Entity entity,
             long instanceId,
+            ulong ownerStableId,
             in BuffDefinition definition)
         {
             var triggers =
@@ -444,18 +446,29 @@ namespace RebornFrame.Spell
                 });
             }
 
-            for (var index = 0; index < definition.SignalCount; index++)
+            var local = entityManager.GetBuffer<BuffEventSubscriptionElement>(entity);
+            var world = entityManager.GetBuffer<WorldBuffEventSubscription>(singleton);
+            for (var index = 0; index < definition.EventCount; index++)
             {
-                ref var signal =
-                    ref catalog.Value.SignalTriggers[definition.SignalStart + index];
-                triggers.Add(new BuffTriggerStateElement
+                ref var trigger = ref catalog.Value.EventTriggers[definition.EventStart + index];
+                var evt = BuffEvents.Find(trigger.EventId);
+                if (evt != null && evt.World)
+                {
+                    world.Add(new WorldBuffEventSubscription
+                    {
+                        OwnerStableId = ownerStableId,
+                        InstanceId = instanceId,
+                        TriggerOrdinal = index,
+                        EventId = trigger.EventId.Value
+                    });
+                    continue;
+                }
+
+                local.Add(new BuffEventSubscriptionElement
                 {
                     InstanceId = instanceId,
                     TriggerOrdinal = index,
-                    // Kind 2 是信号冷却，Remain 默认 0，第一次信号就能触发。
-                    Kind = 2,
-                    SignalId = signal.SignalId,
-                    Interval = signal.Interval
+                    EventId = trigger.EventId.Value
                 });
             }
         }

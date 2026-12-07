@@ -45,7 +45,8 @@ namespace RebornFrame.Spell
                         draft.Target,
                         draft.OldBits,
                         draft.NewBits,
-                        draft.DeltaBits));
+                        draft.DeltaBits,
+                        draft.SourceStableId));
                     if (draft.Recalculation != 0)
                         AttributeRequestTags.AddRecalculation(eventTags, eventId);
                     else

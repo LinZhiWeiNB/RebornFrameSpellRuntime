@@ -1429,6 +1429,29 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
+        ///     验证提交时的来源稳定编号原样留在结算事件上。
+        /// </summary>
+        [Test]
+        public void Resource_RequestSource_ReachesResolvedEvent()
+        {
+            const ulong source = 42UL;
+            Assert.IsTrue(AttributeAccess.TryRequestCurrentValueChange(
+                _entityManager,
+                _unit,
+                HealthId,
+                -10,
+                source));
+
+            _pipeline.UpdateOnce();
+
+            var captured =
+                _entityManager.GetBuffer<CapturedAttributeResolvedEvent>(_unit, true);
+            Assert.AreEqual(1, captured.Length);
+            Assert.AreEqual(source, captured[0].Value.SourceStableId);
+            Assert.AreEqual(AttributeResolvedEventKind.RequestApplied, captured[0].Value.Kind);
+        }
+
+        /// <summary>
         ///     验证消费者能读取事件，且消费窗口结束后生产事件缓冲已经清空。
         /// </summary>
         [Test]

@@ -95,7 +95,7 @@ namespace RebornFrame.Spell.Tests
         private static readonly TagId SharedTag = TagId.Combine(1, 20);
         private static readonly TagId Exclusive = TagId.Combine(1, 21);
         private static readonly AttributeId Power = AttributeId.Combine(1, 1);
-        private static readonly BuffSignalId OnHit = BuffSignalId.Combine(1, 1);
+        private static readonly BuffEventId OnHit = TestHitEvent.Hit;
         private static readonly BuffEffectId CustomEffect = BuffEffectId.Combine(1, 50);
         private AttributePipeline _attributes;
         private BlobAssetReference<AttributeCatalogBlob> _attributesCatalog;
@@ -397,28 +397,25 @@ namespace RebornFrame.Spell.Tests
         public void NewInstance_AppliesSameTickStepAndSignal()
         {
             var definition = Duration(Burn, 3);
-            definition.SignalTriggers.Add(new BuffSignalTriggerAuthoring
+            definition.EventTriggers.Add(new BuffEventTriggerAuthoring
             {
-                SignalId = OnHit,
-                Interval = 1,
+                EventId = OnHit,
                 Effects = new List<BuffEffectAuthoring>()
             });
             UseCatalog(definition);
             AddUnit(1);
             BuffAccess.TryCreate(_entityManager, Burn, 1, 1);
             BuffAccess.TryIterate(_entityManager, SharedTag, 1, 1);
-            BuffAccess.TrySignal(_entityManager, OnHit, 1, 1, null);
+            BuffEventAccess.Fire(_entityManager, OnHit, 1, 1, null);
             ClearCapture();
             _buffs.UpdateOnce(0);
             Assert.AreEqual(2, Remain(Unit(1), Burn));
             Assert.AreEqual(1, Count(BuffResolvedEventKind.Triggered));
 
             ClearCapture();
-            byte[] payload = { 4, 5, 6 };
-            BuffAccess.TrySignal(_entityManager, OnHit, 1, 1, payload);
+            BuffEventAccess.Fire(_entityManager, OnHit, 1, 1, null);
             _buffs.UpdateOnce(1);
             Assert.AreEqual(1, Count(BuffResolvedEventKind.Triggered));
-            Assert.AreEqual(payload.Length, Last(BuffResolvedEventKind.Triggered).SignalPayloadLength);
         }
 
         [Test]
@@ -431,10 +428,9 @@ namespace RebornFrame.Spell.Tests
                 Version = 1,
                 Payload = null
             });
-            definition.SignalTriggers.Add(new BuffSignalTriggerAuthoring
+            definition.EventTriggers.Add(new BuffEventTriggerAuthoring
             {
-                SignalId = OnHit,
-                Interval = 1,
+                EventId = OnHit,
                 Effects = new List<BuffEffectAuthoring>()
             });
             UseCatalog(definition);
@@ -607,6 +603,32 @@ namespace RebornFrame.Spell.Tests
             _buffs.UpdateOnce(1);
             Assert.AreEqual(1, Stack(Unit(1), Burn));
             Assert.AreEqual(2UL, SourceOf(Unit(1), Burn));
+        }
+
+        [Test]
+        public void EffectAim_RedirectsApplyTargetAndSource()
+        {
+            var carrier = Instant(InstantHit);
+            var effect = Command(
+                LibraryBuff.ApplyBuffEffect,
+                new ApplyBuffEffectConfig
+                {
+                    BuffId = Burn.Value,
+                    TargetParty = (int)BuffEffectParty.Target,
+                    SourceParty = (int)BuffEffectParty.Source
+                });
+            effect.TargetParty = 2;
+            effect.SourceParty = 1;
+            carrier.CreateEffects.Add(effect);
+            UseCatalog(carrier, Duration(Burn, 4));
+            AddUnit(1);
+            AddUnit(2);
+            BuffAccess.TryCreate(_entityManager, InstantHit, 1, 2);
+            _buffs.UpdateOnce(0);
+            _buffs.UpdateOnce(1);
+            Assert.AreEqual(0, Stack(Unit(1), Burn));
+            Assert.AreEqual(1, Stack(Unit(2), Burn));
+            Assert.AreEqual(1UL, SourceOf(Unit(2), Burn));
         }
 
         [Test]
@@ -1076,8 +1098,19 @@ namespace RebornFrame.Spell.Tests
         }
     }
 
+    /// <summary>测试用的队列事件。创建效果发出它，订阅在同一拍收到。</summary>
+    [BuffEvent("测试受击")]
+    public sealed class TestHitEvent : BuffEventBase
+    {
+        /// <summary>测试事件标识。</summary>
+        public static readonly BuffEventId Hit = BuffEventId.Combine(1, 1);
+
+        /// <inheritdoc />
+        public override BuffEventId Id => Hit;
+    }
+
     /// <summary>
-    ///     测试用分发器：遇到自定义效果时提交一次受击信号。
+    ///     测试用分发器：遇到自定义效果时发出一次测试事件。
     /// </summary>
     [DisableAutoCreation]
     [UpdateInGroup(typeof(BuffEffectDispatchSystemGroup))]
@@ -1096,7 +1129,7 @@ namespace RebornFrame.Spell.Tests
         }
 
         /// <summary>
-        ///     把本系统队列里的自定义效果变成一条信号请求。
+        ///     把本系统队列里的自定义效果变成一条测试事件。
         /// </summary>
         protected override void OnUpdate()
         {
@@ -1118,9 +1151,9 @@ namespace RebornFrame.Spell.Tests
                 var request = effects[effectIndex];
                 if (request.Handled != 0) continue;
 
-                BuffAccess.TrySignal(
+                BuffEventAccess.Fire(
                     entityManager,
-                    BuffSignalId.Combine(1, 1),
+                    TestHitEvent.Hit,
                     request.SourceStableId,
                     request.TargetStableId,
                     null);

@@ -400,19 +400,22 @@ namespace RebornFrame.Spell
         /// <param name="entity">目标单位。</param>
         /// <param name="attributeId">资源属性标识。</param>
         /// <param name="deltaBits">符合属性类型的原始变化量。</param>
+        /// <param name="sourceStableId">提交者的稳定编号。0 表示没有来源。</param>
         /// <returns>请求通过同步校验并成功入队时为 true。</returns>
         public static bool TryRequestCurrentValueChange(
             EntityManager entityManager,
             Entity entity,
             AttributeId attributeId,
-            long deltaBits)
+            long deltaBits,
+            ulong sourceStableId = 0)
         {
             return AttributeCurrentValueAccess.TryRequest(
                 entityManager,
                 entity,
                 attributeId,
                 deltaBits,
-                default);
+                default,
+                sourceStableId);
         }
 
         /// <summary>
@@ -423,13 +426,15 @@ namespace RebornFrame.Spell
         /// <param name="attributeId">资源属性标识。</param>
         /// <param name="deltaBits">符合属性类型的原始变化量。</param>
         /// <param name="tag">已在 Tag 目录中注册的原因 Tag。</param>
+        /// <param name="sourceStableId">提交者的稳定编号。0 表示没有来源。</param>
         /// <returns>请求通过同步校验并成功入队时为 true。</returns>
         public static bool TryRequestCurrentValueChange(
             EntityManager entityManager,
             Entity entity,
             AttributeId attributeId,
             long deltaBits,
-            TagId tag)
+            TagId tag,
+            ulong sourceStableId = 0)
         {
             var tags = new NativeArray<TagId>(1, Allocator.Temp);
             tags[0] = tag;
@@ -438,7 +443,8 @@ namespace RebornFrame.Spell
                 entity,
                 attributeId,
                 deltaBits,
-                tags);
+                tags,
+                sourceStableId);
             tags.Dispose();
             return queued;
         }
@@ -451,20 +457,23 @@ namespace RebornFrame.Spell
         /// <param name="attributeId">资源属性标识。</param>
         /// <param name="deltaBits">符合属性类型的原始变化量。</param>
         /// <param name="tags">已在 Tag 目录中注册的原因 Tag；未创建则视为空。</param>
+        /// <param name="sourceStableId">提交者的稳定编号。0 表示没有来源。</param>
         /// <returns>请求通过同步校验并成功入队时为 true。</returns>
         public static bool TryRequestCurrentValueChange(
             EntityManager entityManager,
             Entity entity,
             AttributeId attributeId,
             long deltaBits,
-            NativeArray<TagId> tags)
+            NativeArray<TagId> tags,
+            ulong sourceStableId = 0)
         {
             return AttributeCurrentValueAccess.TryRequest(
                 entityManager,
                 entity,
                 attributeId,
                 deltaBits,
-                tags);
+                tags,
+                sourceStableId);
         }
 
         internal static bool TryResolve(

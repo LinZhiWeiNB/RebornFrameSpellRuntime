@@ -54,8 +54,11 @@ namespace RebornFrame.Spell
         /// <summary>开始帧之后的自动前进步数。</summary>
         public int DurationFrames;
 
-        /// <summary>主动法术的准入冷却帧数。</summary>
+        /// <summary>主动法术的准入冷却帧数。公式下标有效时不使用。</summary>
         public int CooldownFrames;
+
+        /// <summary>冷却步数公式在程序表中的下标。-1 表示使用 <see cref="CooldownFrames" />。</summary>
+        public int CooldownSteps;
 
         /// <summary>准入公式在程序表中的下标。-1 表示不筛选。</summary>
         public int AdmissionCondition;
@@ -71,6 +74,27 @@ namespace RebornFrame.Spell
 
         /// <summary>结束事件。没有结束事件时不使用。</summary>
         public SpellEventDefinition EndEvent;
+
+        /// <summary>冷却时钟。空表示按法术更新帧递减。</summary>
+        public TagId CooldownClockTag;
+
+        /// <summary>冷却时钟的匹配方式。</summary>
+        public TagMatch CooldownMatch;
+
+        /// <summary>冷却帧在施法时间轴上的位置。没有冷却帧时不使用。</summary>
+        public int CooldownFrame;
+
+        /// <summary>非零表示冷却从冷却帧执行后才开始。</summary>
+        public byte HasCooldownEvent;
+
+        /// <summary>冷却帧要提交的目标。没有冷却帧时不使用。</summary>
+        public SpellEventDefinition CooldownEvent;
+
+        /// <summary>非零表示定义带有打断帧。</summary>
+        public byte HasInterruptEvent;
+
+        /// <summary>打断帧。没有打断帧时不使用。</summary>
+        public SpellEventDefinition InterruptEvent;
 
         /// <summary>表现轨道起点。</summary>
         public int TrackStart;
@@ -272,16 +296,34 @@ namespace RebornFrame.Spell
                 throw new ArgumentException($"法术 {definition.Id} 的冷却帧数超出范围。");
 
             if (definition.Activation == SpellActivation.Passive
-                && (definition.DurationFrames != 0 || definition.CooldownFrames != 0))
+                && (definition.DurationFrames != 0
+                    || definition.CooldownFrames != 0
+                    || !string.IsNullOrWhiteSpace(definition.CooldownSteps)
+                    || definition.CooldownEvent != null
+                    || definition.CooldownClockTag != LibraryTags.None))
                 throw new ArgumentException($"被动法术 {definition.Id} 不能设置持续帧数或准入冷却。");
 
             ValidateFormula(definition.Id, definition.AdmissionCondition, "准入");
+            ValidateFormula(definition.Id, definition.CooldownSteps, "冷却时长");
             if (definition.Events == null) throw new ArgumentException($"法术 {definition.Id} 的事件列表不能为 null。");
 
             for (var index = 0; index < definition.Events.Count; index++)
                 ValidateEvent(definition, definition.Events[index], false, knownBuffs);
 
             if (definition.EndEvent != null) ValidateEvent(definition, definition.EndEvent, true, knownBuffs);
+
+            if (definition.CooldownEvent != null)
+                ValidateEvent(definition, definition.CooldownEvent, false, knownBuffs);
+
+            if (definition.InterruptEvent != null)
+                ValidateEvent(definition, definition.InterruptEvent, true, knownBuffs);
+
+            if (definition.CooldownMatch != TagMatch.None
+                && definition.CooldownMatch != TagMatch.Exact
+                && definition.CooldownMatch != TagMatch.Upward
+                && definition.CooldownMatch != TagMatch.Downward
+                && definition.CooldownMatch != TagMatch.Any)
+                throw new ArgumentException($"法术 {definition.Id} 的冷却时钟匹配无效。");
 
             if (definition.PresentationTracks == null)
                 throw new ArgumentException($"法术 {definition.Id} 的表现轨道列表不能为 null。");
@@ -411,11 +453,14 @@ namespace RebornFrame.Spell
                 Activation = source.Activation,
                 DurationFrames = source.DurationFrames,
                 CooldownFrames = source.CooldownFrames,
+                CooldownSteps = CompileCondition(source.CooldownSteps, conditions),
                 AdmissionCondition = CompileCondition(source.AdmissionCondition, conditions),
                 EventStart = events.Count,
                 EventCount = source.Events.Count,
                 TrackStart = tracks.Count,
-                TrackCount = source.PresentationTracks.Count
+                TrackCount = source.PresentationTracks.Count,
+                CooldownClockTag = source.CooldownClockTag,
+                CooldownMatch = source.CooldownMatch
             };
             for (var index = 0; index < source.Events.Count; index++)
                 events.Add(PackEvent(source.Events[index], tags, buffs, parameters, conditions));
@@ -424,6 +469,19 @@ namespace RebornFrame.Spell
             {
                 definition.HasEndEvent = 1;
                 definition.EndEvent = PackEvent(source.EndEvent, tags, buffs, parameters, conditions);
+            }
+
+            if (source.CooldownEvent != null)
+            {
+                definition.HasCooldownEvent = 1;
+                definition.CooldownFrame = source.CooldownEvent.Frame;
+                definition.CooldownEvent = PackEvent(source.CooldownEvent, tags, buffs, parameters, conditions);
+            }
+
+            if (source.InterruptEvent != null)
+            {
+                definition.HasInterruptEvent = 1;
+                definition.InterruptEvent = PackEvent(source.InterruptEvent, tags, buffs, parameters, conditions);
             }
 
             for (var index = 0; index < source.PresentationTracks.Count; index++)
@@ -506,11 +564,20 @@ namespace RebornFrame.Spell
             hash = Mix(hash, (byte)definition.Activation);
             hash = Mix(hash, (uint)definition.DurationFrames);
             hash = Mix(hash, (uint)definition.CooldownFrames);
+            hash = HashText(hash, definition.CooldownSteps);
             hash = HashText(hash, definition.AdmissionCondition);
             for (var index = 0; index < definition.Events.Count; index++) hash = HashEvent(hash, definition.Events[index]);
 
             hash = Mix(hash, definition.EndEvent == null ? (byte)0 : (byte)1);
             if (definition.EndEvent != null) hash = HashEvent(hash, definition.EndEvent);
+
+            hash = Mix(hash, definition.CooldownClockTag.Value);
+            hash = Mix(hash, (byte)definition.CooldownMatch);
+            hash = Mix(hash, definition.CooldownEvent == null ? (byte)0 : (byte)1);
+            if (definition.CooldownEvent != null) hash = HashEvent(hash, definition.CooldownEvent);
+
+            hash = Mix(hash, definition.InterruptEvent == null ? (byte)0 : (byte)1);
+            if (definition.InterruptEvent != null) hash = HashEvent(hash, definition.InterruptEvent);
 
             hash = Mix(hash, (uint)definition.PresentationTracks.Count);
             for (var index = 0; index < definition.PresentationTracks.Count; index++)

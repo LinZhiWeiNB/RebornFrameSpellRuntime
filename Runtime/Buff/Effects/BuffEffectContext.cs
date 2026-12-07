@@ -39,7 +39,8 @@ namespace RebornFrame.Spell
                 _entityManager,
                 target,
                 attributeId,
-                deltaBits);
+                deltaBits,
+                Request.SourceStableId);
             SpellDebug.CurrentValueWrite += SpellDebug.Clock() - writeStart;
             if (!wrote) return false;
 
@@ -220,28 +221,6 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     把外部信号放入 Pending。后续信号收集会拿走它；三次收集都结束后留到下一次 UpdateOnce。
-        /// </summary>
-        /// <param name="signalId">信号标识。</param>
-        /// <param name="sourceStableId">来源稳定 ID。</param>
-        /// <param name="subjectStableId">主体稳定 ID。</param>
-        /// <param name="payload">信号载荷。</param>
-        /// <returns>请求成功入队时为 true。</returns>
-        public bool TryEnqueueSignal(
-            BuffSignalId signalId,
-            ulong sourceStableId,
-            ulong subjectStableId,
-            byte[] payload)
-        {
-            return BuffAccess.TrySignal(
-                _entityManager,
-                signalId,
-                sourceStableId,
-                subjectStableId,
-                payload);
-        }
-
-        /// <summary>
         ///     读取效果目标上的属性快照。
         /// </summary>
         /// <param name="attributeId">属性标识。</param>
@@ -386,32 +365,6 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     把本次信号载荷复制到调用方缓冲。没有信号载荷时直接成功。
-        /// </summary>
-        /// <param name="destination">至少能容纳载荷的目标缓冲。</param>
-        /// <returns>复制完成时为 true。缓冲不足或载荷越界时为 false。</returns>
-        public bool TryCopySignalPayload(Span<byte> destination)
-        {
-            var length = Request.SignalPayloadLength;
-            if (length <= 0) return true;
-
-            if (destination.Length < length) return false;
-
-            using var query =
-                _entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuffSignalByte>());
-            if (query.CalculateEntityCount() != 1) return false;
-
-            var bytes =
-                _entityManager.GetBuffer<BuffSignalByte>(query.GetSingletonEntity(), true);
-            var offset = Request.SignalPayloadOffset;
-            if (offset < 0 || length > bytes.Length - offset) return false;
-
-            for (var index = 0; index < length; index++) destination[index] = bytes[offset + index].Value;
-
-            return true;
-        }
-
-        /// <summary>
         ///     给一方施加另一条 Buff。创建留到下一次收集。
         /// </summary>
         /// <param name="buffId">要施加的 Buff。</param>
@@ -420,12 +373,41 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public bool TryApplyBuff(BuffId buffId, int targetParty, int sourceParty)
         {
-            if (buffId.Value == 0
-                || !TryParty(targetParty, out var target)
-                || !TryParty(sourceParty, out var source))
+            return TryParty(targetParty, out var target)
+                   && TryApplyBuff(buffId, target, sourceParty);
+        }
+
+        /// <summary>
+        ///     给指定稳定编号施加另一条 Buff。创建留到下一次收集。
+        /// </summary>
+        /// <param name="buffId">要施加的 Buff。</param>
+        /// <param name="target">接收者的稳定编号。</param>
+        /// <param name="sourceParty">新 Buff 的来源，<see cref="BuffEffectParty" />。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TryApplyBuff(BuffId buffId, ulong target, int sourceParty)
+        {
+            if (buffId.Value == 0 || target == 0 || !TryParty(sourceParty, out var source))
                 return false;
 
             return TryEnqueueCreate(buffId, target, source);
+        }
+
+        /// <summary>
+        ///     解析单位。公式非空时用结果的原始位，空公式用当前 Buff 的目标或来源。
+        /// </summary>
+        /// <param name="formula">算出稳定编号的式子。目标、来源和事件字段都可以。</param>
+        /// <param name="party">公式为空时使用的一方，<see cref="BuffEffectParty" />。</param>
+        /// <param name="stableId">接收者的稳定编号。</param>
+        /// <returns>得到非 0 编号时为 true。</returns>
+        public bool TryResolveUnit(string formula, int party, out ulong stableId)
+        {
+            if (string.IsNullOrWhiteSpace(formula)) return TryParty(party, out stableId);
+
+            stableId = 0;
+            if (!FormulaProgram.TryEvaluate(formula, in this, out var value)) return false;
+
+            stableId = unchecked((ulong)value.m_rawValue);
+            return stableId != 0;
         }
 
         /// <summary>
@@ -437,7 +419,21 @@ namespace RebornFrame.Spell
         /// <returns>成功入队的实例数。</returns>
         public int TryRemoveBuff(BuffId buffId, int subjectParty, int sourceFilter)
         {
-            if (buffId.Value == 0 || !TryParty(subjectParty, out var subject)) return 0;
+            return TryParty(subjectParty, out var subject)
+                ? TryRemoveBuff(buffId, subject, sourceFilter)
+                : 0;
+        }
+
+        /// <summary>
+        ///     按定义把指定单位身上的活实例排进销毁。结束原因是脚本。
+        /// </summary>
+        /// <param name="buffId">要移除的定义。</param>
+        /// <param name="subject">单位的稳定编号。</param>
+        /// <param name="sourceFilter">来源过滤，<see cref="BuffSourceFilter" />。</param>
+        /// <returns>成功入队的实例数。</returns>
+        public int TryRemoveBuff(BuffId buffId, ulong subject, int sourceFilter)
+        {
+            if (buffId.Value == 0 || subject == 0) return 0;
 
             if (sourceFilter != (int)BuffSourceFilter.Any
                 && sourceFilter != (int)BuffSourceFilter.EffectSource
@@ -478,7 +474,21 @@ namespace RebornFrame.Spell
         /// <returns>成功入队的实例数。</returns>
         public int TryDispel(TagId tag, int subjectParty, int limit)
         {
-            if (tag == LibraryTags.None || !TryParty(subjectParty, out var subject)) return 0;
+            return TryParty(subjectParty, out var subject)
+                ? TryDispel(tag, subject, limit)
+                : 0;
+        }
+
+        /// <summary>
+        ///     拆掉指定单位身上授予了指定 Tag 的活实例。结束原因是驱散。
+        /// </summary>
+        /// <param name="tag">查询 Tag。授予的 Tag 等于它或是它的子孙时命中。</param>
+        /// <param name="subject">单位的稳定编号。</param>
+        /// <param name="limit">最多拆几条。小于 1 时用库上限。</param>
+        /// <returns>成功入队的实例数。</returns>
+        public int TryDispel(TagId tag, ulong subject, int limit)
+        {
+            if (tag == LibraryTags.None || subject == 0) return 0;
 
             var cap = limit < 1 ? LibraryBuff.MaxDispelCount : limit;
             if (cap > LibraryBuff.MaxDispelCount) cap = LibraryBuff.MaxDispelCount;
@@ -510,7 +520,20 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public bool TryChangeStacks(BuffId buffId, int subjectParty, int delta)
         {
-            if (delta == 0 || !TryParty(subjectParty, out var subject)) return false;
+            return TryParty(subjectParty, out var subject)
+                   && TryChangeStacks(buffId, subject, delta);
+        }
+
+        /// <summary>
+        ///     提交层数变化。0 层变化直接跳过。buff 为 0 时改当前实例。
+        /// </summary>
+        /// <param name="buffId">要改的定义。0 表示当前实例。</param>
+        /// <param name="subject">单位的稳定编号。</param>
+        /// <param name="delta">正数加层，负数减层。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TryChangeStacks(BuffId buffId, ulong subject, int delta)
+        {
+            if (delta == 0 || subject == 0) return false;
 
             return BuffAccess.TryRequestStackChange(
                 _entityManager,
@@ -529,7 +552,19 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public bool TryRefreshDuration(BuffId buffId, int subjectParty)
         {
-            if (!TryParty(subjectParty, out var subject)) return false;
+            return TryParty(subjectParty, out var subject)
+                   && TryRefreshDuration(buffId, subject);
+        }
+
+        /// <summary>
+        ///     提交刷新。buff 为 0 时刷新当前实例。
+        /// </summary>
+        /// <param name="buffId">要刷新的定义。0 表示当前实例。</param>
+        /// <param name="subject">单位的稳定编号。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TryRefreshDuration(BuffId buffId, ulong subject)
+        {
+            if (subject == 0) return false;
 
             return BuffAccess.TryRequestRefresh(_entityManager, subject, buffId, Request.InstanceId);
         }
@@ -544,11 +579,24 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public bool TrySummon(ulong unitId, int ownerParty, int anchorParty, int count)
         {
-            if (unitId == 0 || count < 1) return false;
+            return TryParty(ownerParty, out var owner)
+                   && TryParty(anchorParty, out var anchor)
+                   && TrySummon(unitId, owner, anchor, count);
+        }
+
+        /// <summary>
+        ///     提交召唤请求。个数小于 1 时跳过，超过库上限时截断。
+        /// </summary>
+        /// <param name="unitId">单位定义。</param>
+        /// <param name="owner">召唤物归属的稳定编号。</param>
+        /// <param name="anchor">位置参照的稳定编号。</param>
+        /// <param name="count">个数。</param>
+        /// <returns>请求成功入队时为 true。</returns>
+        public bool TrySummon(ulong unitId, ulong owner, ulong anchor, int count)
+        {
+            if (unitId == 0 || owner == 0 || anchor == 0 || count < 1) return false;
 
             if (count > LibraryBuff.MaxSummonCount) count = LibraryBuff.MaxSummonCount;
-
-            if (!TryParty(ownerParty, out var owner) || !TryParty(anchorParty, out var anchor)) return false;
 
             return BuffAccess.TrySummon(_entityManager, unitId, owner, anchor, count);
         }
@@ -563,7 +611,21 @@ namespace RebornFrame.Spell
         /// <returns>施法请求成功入队时为 true。</returns>
         public bool TryCastSpell(SpellId spellId, int casterParty, int aim, TagId tag)
         {
-            if (spellId.Value == 0 || !TryParty(casterParty, out var caster)) return false;
+            return TryParty(casterParty, out var caster)
+                   && TryCastSpell(spellId, caster, aim, tag);
+        }
+
+        /// <summary>
+        ///     让指定单位施放法术。指定了目标时先分配施法标记并挂上 Tag。
+        /// </summary>
+        /// <param name="spellId">法术定义。</param>
+        /// <param name="caster">施法者的稳定编号。</param>
+        /// <param name="aim">施法目标，<see cref="BuffCastAim" />。</param>
+        /// <param name="tag">挂到目标上的收集 Tag。</param>
+        /// <returns>施法请求成功入队时为 true。</returns>
+        public bool TryCastSpell(SpellId spellId, ulong caster, int aim, TagId tag)
+        {
+            if (spellId.Value == 0 || caster == 0) return false;
 
             var mark = 0L;
             if (aim != (int)BuffCastAim.None)
@@ -582,6 +644,16 @@ namespace RebornFrame.Spell
             }
 
             return SpellAccess.TryBeginCast(_entityManager, spellId, caster, mark);
+        }
+
+        /// <summary>
+        ///     打断一名单位当前正在施放的主动法术。
+        /// </summary>
+        /// <param name="ownerStableId">施法者的稳定编号。</param>
+        /// <returns>至少有一条施法被排进打断时为 true。</returns>
+        public bool TryInterruptCast(ulong ownerStableId)
+        {
+            return ownerStableId != 0 && SpellAccess.TryInterrupt(_entityManager, ownerStableId);
         }
 
         private bool TryParty(int party, out ulong stableId)

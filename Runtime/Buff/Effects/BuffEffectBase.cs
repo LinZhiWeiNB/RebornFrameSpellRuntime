@@ -21,6 +21,7 @@ namespace RebornFrame.Spell
         private static readonly RefreshDurationBuffEffect RefreshDuration = new();
         private static readonly SummonUnitBuffEffect SummonUnit = new();
         private static readonly CastSpellBuffEffect CastSpell = new();
+        private static readonly WriteEventFieldBuffEffect WriteEventField = new();
 
         /// <summary>
         ///     用本次请求和对应的参数消息执行效果。
@@ -51,6 +52,7 @@ namespace RebornFrame.Spell
                 case 9: return RefreshDuration;
                 case 10: return SummonUnit;
                 case 11: return CastSpell;
+                case 12: return WriteEventField;
                 default: return null;
             }
         }

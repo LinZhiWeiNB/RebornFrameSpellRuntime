@@ -52,7 +52,10 @@ namespace RebornFrame.Spell
         Cancelled = 2,
 
         /// <summary>被动被收回。</summary>
-        Revoked = 3
+        Revoked = 3,
+
+        /// <summary>施法被打断。</summary>
+        Interrupted = 4
     }
 
     /// <summary>一次法术更新发布的结果种类。</summary>
@@ -162,8 +165,30 @@ namespace RebornFrame.Spell
         /// <summary>主动或被动。</summary>
         public SpellActivation Activation;
 
-        /// <summary>主动法术两次成功施法之间要空出的帧数。被动必须为 0。</summary>
+        /// <summary>
+        ///     冷却步数。没有 <see cref="CooldownEvent" /> 时从施法开始按法术更新递减。
+        ///     有冷却帧时，那一帧执行后才开始。被动必须为 0。
+        ///     <see cref="CooldownSteps" /> 非空时以公式结果为准。
+        /// </summary>
         public int CooldownFrames;
+
+        /// <summary>
+        ///     冷却步数公式。空公式使用 <see cref="CooldownFrames" />。
+        ///     目标和来源都是施法者。结果截成整数步，小于 0 视为 0。
+        /// </summary>
+        public string CooldownSteps = string.Empty;
+
+        /// <summary>冷却时钟。空表示按法术更新帧递减。</summary>
+        public TagId CooldownClockTag;
+
+        /// <summary>冷却时钟的匹配方式。未设置视为向下。</summary>
+        public TagMatch CooldownMatch;
+
+        /// <summary>冷却帧。null 表示沿用施法开始即冷却。</summary>
+        public SpellEventAuthoring CooldownEvent;
+
+        /// <summary>打断帧。null 表示打断时不再收集目标。</summary>
+        public SpellEventAuthoring InterruptEvent;
 
         /// <summary>
         ///     主动法术在开始帧之后再自动前进的帧数。0 表示只有开始帧。被动必须为 0。

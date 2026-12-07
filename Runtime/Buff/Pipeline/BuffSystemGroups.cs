@@ -12,7 +12,7 @@ namespace RebornFrame.Spell
     }
 
     /// <summary>
-    ///     项目时钟的接入窗口。一次 Buff 批次开始时先执行本组，再处理创建、信号和步进。
+    ///     项目时钟的接入窗口。一次 Buff 批次开始时先执行本组，再处理创建、事件和步进。
     ///     组内系统筛好单位后调用 <see cref="BuffAccess.TryIterate(EntityManager, TagId, int, ulong)"/>。时长和周期都按这次的 Tag 判断。
     /// </summary>
     [DisableAutoCreation]

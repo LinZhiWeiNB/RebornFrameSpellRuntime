@@ -21,8 +21,8 @@ namespace RebornFrame.Spell
     }
 
     /// <summary>
-    ///     分批抽走 Pending 并改 Buff 结构。前半段是创建、信号、步进、信号。
-    ///     销毁和最后一轮信号在属性结算之后执行。每个结构阶段后立即分发该阶段排出的效果。
+    ///     分批抽走 Pending 并改 Buff 结构。前半段是创建、事件、步进、事件。
+    ///     销毁和最后一轮事件在属性结算之后执行。每个结构阶段后立即分发该阶段排出的效果。
     ///     热路径只复用本系统持有的 NativeList。
     /// </summary>
     [DisableAutoCreation]
@@ -33,7 +33,7 @@ namespace RebornFrame.Spell
         private NativeList<BuffCreateRequest> _creates;
         private NativeList<BuffDestroyRequest> _destroys;
         private NativeList<BuffIterateRequest> _iterates;
-        private NativeList<BuffSignalRequest> _signals;
+        private NativeList<BuffEventRequest> _events;
         private NativeList<int> _layerIds;
         private int _effectCapacity;
         private byte _enqueueOpen;
@@ -51,7 +51,7 @@ namespace RebornFrame.Spell
             _creates = new NativeList<BuffCreateRequest>(32, Allocator.Persistent);
             _destroys = new NativeList<BuffDestroyRequest>(16, Allocator.Persistent);
             _iterates = new NativeList<BuffIterateRequest>(16, Allocator.Persistent);
-            _signals = new NativeList<BuffSignalRequest>(16, Allocator.Persistent);
+            _events = new NativeList<BuffEventRequest>(16, Allocator.Persistent);
             _layerIds = new NativeList<int>(16, Allocator.Persistent);
         }
 
@@ -65,12 +65,12 @@ namespace RebornFrame.Spell
             Dispose(ref _creates);
             Dispose(ref _destroys);
             Dispose(ref _iterates);
-            Dispose(ref _signals);
+            Dispose(ref _events);
             Dispose(ref _layerIds);
         }
 
         /// <summary>
-        ///     处理创建、信号、步进，以及步进之后的信号。销毁留到属性结算之后。
+        ///     处理创建、事件、步进，以及步进之后的事件。销毁留到属性结算之后。
         /// </summary>
         /// <param name="state">系统状态。</param>
         public void OnUpdate(ref SystemState state)
@@ -86,7 +86,7 @@ namespace RebornFrame.Spell
 
             SpellDebug.StructurePrepare += SpellDebug.Clock() - prepareStart;
             var logicTick = entityManager.GetComponentData<BuffSimulationState>(singleton).LogicTick;
-            // 创建先落地，后面的信号和步进才能作用到本 tick 的新实例。
+            // 创建先落地，后面的事件和步进才能作用到本 tick 的新实例。
             var phaseStart = SpellDebug.Clock();
             var enqueueStart = SpellDebug.StructureEnqueue;
             BeginEnqueue(entityManager, singleton);
@@ -108,8 +108,8 @@ namespace RebornFrame.Spell
             BeginEnqueue(entityManager, singleton);
             try
             {
-                DrainSignals(entityManager, singleton);
-                ProcessSignals(entityManager, singleton, catalog);
+                DrainEvents(entityManager, singleton);
+                ProcessEvents(entityManager, singleton, catalog);
             }
             finally
             {
@@ -135,14 +135,14 @@ namespace RebornFrame.Spell
             SpellDebug.StructureIterate += ExcludingEnqueue(phaseStart, enqueueStart);
             DispatchEffects(ref state);
 
-            // 只拿走步进和上一轮效果新提交的信号，已处理过的不在 Pending 里。
+            // 只拿走步进和上一轮效果新提交的事件，已处理过的不在 Pending 里。
             phaseStart = SpellDebug.Clock();
             enqueueStart = SpellDebug.StructureEnqueue;
             BeginEnqueue(entityManager, singleton);
             try
             {
-                DrainSignals(entityManager, singleton);
-                ProcessSignals(entityManager, singleton, catalog);
+                DrainEvents(entityManager, singleton);
+                ProcessEvents(entityManager, singleton, catalog);
             }
             finally
             {
@@ -154,7 +154,7 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
-        ///     属性结算完成后处理销毁和最后一轮信号。
+        ///     属性结算完成后处理销毁和最后一轮事件。
         /// </summary>
         /// <param name="state">系统状态。</param>
         public void OnCompleteAfterAttributes(ref SystemState state)
@@ -180,8 +180,8 @@ namespace RebornFrame.Spell
             BeginEnqueue(entityManager, singleton);
             try
             {
-                DrainSignals(entityManager, singleton);
-                ProcessSignals(entityManager, singleton, catalog);
+                DrainEvents(entityManager, singleton);
+                ProcessEvents(entityManager, singleton, catalog);
             }
             finally
             {
@@ -470,6 +470,7 @@ namespace RebornFrame.Spell
             var sequence = session ? _enqueueSequence : state.EffectSequence;
             var baseIndex = effects.Length;
             if (count > 0) effects.ResizeUninitialized(baseIndex + count);
+            var programs = queue.AimApplied == 0 ? Conditions(entityManager, singleton) : null;
 
             for (var index = 0; index < count; index++)
             {
@@ -477,6 +478,26 @@ namespace RebornFrame.Spell
                 ref var slot = ref effects.ElementAt(baseIndex + index);
                 // Sequence 只记录本 tick 的入队先后，下一次 UpdateOnce 会从 0 重新计。
                 sequence++;
+                var target = queue.Instance.TargetStableId;
+                var source = queue.Instance.SourceStableId;
+                if (queue.AimApplied != 0)
+                {
+                    target = queue.AimTarget;
+                    source = queue.AimSource;
+                }
+                else
+                {
+                    BuffEffectAim.Apply(
+                        ref target,
+                        ref source,
+                        binding.TargetParty,
+                        binding.TargetFormula,
+                        binding.SourceParty,
+                        binding.SourceFormula,
+                        programs,
+                        entityManager);
+                }
+
                 slot.CauseRequestId = queue.CauseRequestId;
                 slot.Sequence = sequence;
                 slot.EffectId = binding.EffectId;
@@ -485,16 +506,13 @@ namespace RebornFrame.Spell
                 slot.RemoveReason = queue.RemoveReason;
                 slot.InstanceId = queue.Instance.InstanceId;
                 slot.DefinitionId = queue.Instance.DefinitionId;
-                slot.TargetStableId = queue.Instance.TargetStableId;
-                slot.SourceStableId = queue.Instance.SourceStableId;
+                slot.TargetStableId = target;
+                slot.SourceStableId = source;
                 slot.OldStackCount = queue.OldStackCount;
                 // 调用方传 0 表示“沿用实例当前层数”，不是真的把层数写成 0。
                 slot.StackCount = queue.StackCount == 0 ? queue.Instance.StackCount : queue.StackCount;
                 slot.OldRemain = queue.OldRemain;
                 slot.Remain = queue.Remain == 0 ? queue.Instance.SharedRemain : queue.Remain;
-                slot.SignalRequestId = queue.SignalRequestId;
-                slot.SignalPayloadOffset = queue.SignalPayloadOffset;
-                slot.SignalPayloadLength = queue.SignalPayloadLength;
                 slot.TriggerOrdinal = queue.Phase == BuffEffectPhase.Trigger ? queue.TriggerOrdinal : -1;
                 slot.EffectOrdinal = index;
                 slot.BindingIndex = start + index;
@@ -717,16 +735,16 @@ namespace RebornFrame.Spell
         /// <summary>变化后剩余步数。0 表示使用实例快照。</summary>
         public int Remain;
 
-        /// <summary>信号请求。</summary>
-        public ulong SignalRequestId;
-
-        /// <summary>信号载荷起点。</summary>
-        public int SignalPayloadOffset;
-
-        /// <summary>信号载荷字节数。</summary>
-        public int SignalPayloadLength;
-
         /// <summary>触发器序号。不是触发效果时由入队逻辑写成 -1。</summary>
         public int TriggerOrdinal;
+
+        /// <summary>非零表示目标和来源已经按效果基类改写过。</summary>
+        public byte AimApplied;
+
+        /// <summary>改写后的施加目标。只在 <see cref="AimApplied" /> 非零时使用。</summary>
+        public ulong AimTarget;
+
+        /// <summary>改写后的施加来源。只在 <see cref="AimApplied" /> 非零时使用。</summary>
+        public ulong AimSource;
     }
 }

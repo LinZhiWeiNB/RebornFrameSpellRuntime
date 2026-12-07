@@ -27,6 +27,12 @@ namespace RebornFrame.Spell
         /// <summary>结束事件在结算事件中的序号。</summary>
         public const int EndEventIndex = -2;
 
+        /// <summary>打断帧在结算事件中的序号。</summary>
+        public const int InterruptEventIndex = -3;
+
+        /// <summary>冷却帧在结算事件中的序号。</summary>
+        public const int CooldownEventIndex = -4;
+
         /// <summary>
         ///     判断法术标识是否落在模组 ID 0 的保留编号内。
         /// </summary>

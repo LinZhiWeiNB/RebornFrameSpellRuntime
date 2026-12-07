@@ -272,6 +272,8 @@ namespace RebornFrame.Spell
             return name == "attr"
                    || name == "tag"
                    || name == "属性"
+                   || name == "属性编号"
+                   || name == "attrId"
                    || name == "标签"
                    || name == "目标"
                    || name == "来源"

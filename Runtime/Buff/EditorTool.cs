@@ -23,7 +23,16 @@ namespace RebornFrame.Spell
         Tag = 5,
 
         /// <summary>公式。字段必须是 Formula。编辑器保存源码，运行时编译成定点指令。</summary>
-        Formula = 6
+        Formula = 6,
+
+        /// <summary>Buff 选择。字段必须是 BuffId。编辑器列出项目里的 Buff。</summary>
+        Buff = 7,
+
+        /// <summary>
+        ///     单位一方。平时在此 Buff 的目标和来源里选。
+        ///     事件里还可以选其他，再用公式写稳定编号。
+        /// </summary>
+        Party = 8
     }
 
     /// <summary>

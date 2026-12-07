@@ -140,7 +140,8 @@ namespace RebornFrame.Spell
                 Target = AttributeValueTarget.Current,
                 OldBits = oldBits,
                 NewBits = newBits,
-                DeltaBits = request.DeltaBits
+                DeltaBits = request.DeltaBits,
+                SourceStableId = request.SourceStableId
             });
         }
     }

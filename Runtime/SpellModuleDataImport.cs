@@ -111,11 +111,20 @@ namespace RebornFrame.Spell
                 Activation = (SpellActivation)source.Activation,
                 DurationFrames = source.DurationFrames,
                 CooldownFrames = source.CooldownFrames,
+                CooldownSteps = source.CooldownSteps ?? string.Empty,
                 AdmissionCondition = source.AdmissionCondition ?? string.Empty,
+                CooldownClockTag = new TagId(source.CooldownClockTag),
+                CooldownMatch = (TagMatch)source.CooldownMatch,
                 Events = SpellEvents(source.Events),
                 PresentationTracks = PresentationTracks(source.PresentationTracks)
             };
             if (source.EndEvent != null && source.EndEvent.Trigger != 0) definition.EndEvent = SpellEvent(source.EndEvent);
+
+            if (source.CooldownEvent != null && source.CooldownEvent.Trigger != 0)
+                definition.CooldownEvent = SpellEvent(source.CooldownEvent);
+
+            if (source.InterruptEvent != null && source.InterruptEvent.Trigger != 0)
+                definition.InterruptEvent = SpellEvent(source.InterruptEvent);
 
             return definition;
         }
@@ -201,7 +210,7 @@ namespace RebornFrame.Spell
                 UpdateEffects = Effects(source.UpdateEffects),
                 RemoveEffects = Effects(source.RemoveEffects),
                 PeriodicTriggers = Periodics(source.PeriodicTriggers),
-                SignalTriggers = Signals(source.SignalTriggers)
+                EventTriggers = Events(source.EventTriggers)
             };
         }
 
@@ -228,7 +237,11 @@ namespace RebornFrame.Spell
                 {
                     EffectId = new BuffEffectId(effect.EffectId),
                     Version = (ushort)effect.Version,
-                    Payload = ParsePayload(new BuffEffectId(effect.EffectId), payload)
+                    Payload = ParsePayload(new BuffEffectId(effect.EffectId), payload),
+                    TargetParty = effect.TargetParty,
+                    SourceParty = effect.SourceParty,
+                    Target = effect.Target ?? string.Empty,
+                    Source = effect.Source ?? string.Empty
                 });
             }
 
@@ -261,6 +274,12 @@ namespace RebornFrame.Spell
 
             if (effectId == LibraryBuff.CastSpellEffect) return CastSpellBuffEffectConfig.Parser.ParseFrom(payload);
 
+            if (effectId == LibraryBuff.InterruptCastEffect)
+                return InterruptCastBuffEffectConfig.Parser.ParseFrom(payload);
+
+            if (effectId == LibraryBuff.WriteEventFieldEffect)
+                return WriteEventFieldBuffEffectConfig.Parser.ParseFrom(payload);
+
             if (payload.Length == 0) return null;
 
             return new RawEffectMessage(payload);
@@ -285,16 +304,15 @@ namespace RebornFrame.Spell
             return triggers;
         }
 
-        private static List<BuffSignalTriggerAuthoring> Signals(RepeatedField<BuffSignalTriggerConfig> source)
+        private static List<BuffEventTriggerAuthoring> Events(RepeatedField<BuffEventTriggerConfig> source)
         {
-            var triggers = new List<BuffSignalTriggerAuthoring>(source.Count);
+            var triggers = new List<BuffEventTriggerAuthoring>(source.Count);
             for (var index = 0; index < source.Count; index++)
             {
                 var trigger = source[index];
-                triggers.Add(new BuffSignalTriggerAuthoring
+                triggers.Add(new BuffEventTriggerAuthoring
                 {
-                    SignalId = new BuffSignalId(trigger.SignalId),
-                    Interval = trigger.Interval,
+                    EventId = new BuffEventId(trigger.EventId),
                     Condition = trigger.Condition ?? string.Empty,
                     Effects = Effects(trigger.Effects)
                 });

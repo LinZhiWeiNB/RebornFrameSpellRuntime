@@ -320,14 +320,72 @@ namespace RebornFrame.Spell
         /// <returns>请求成功入队时为 true。</returns>
         public static bool TryCancel(EntityManager entityManager, long instanceId)
         {
-            if (instanceId <= 0 || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
+            return instanceId > 0
+                   && EnqueueCancel(entityManager, instanceId, default, 0, SpellEndReason.Cancelled);
+        }
+
+        /// <summary>
+        ///     打断一名单位当前正在施放的主动法术。每条主动实例都会结束。
+        ///     结束帧仍会走。冷却帧已经执行过的实例还会走打断帧。
+        /// </summary>
+        /// <param name="entityManager">目标 World 的实体管理器。</param>
+        /// <param name="ownerStableId">施法者稳定 ID。</param>
+        /// <returns>至少有一条施法被排进打断时为 true。</returns>
+        public static bool TryInterrupt(EntityManager entityManager, ulong ownerStableId)
+        {
+            if (ownerStableId == 0) return false;
+
+            using var query = entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<SpellStableId>(),
+                ComponentType.ReadOnly<SpellInstanceElement>());
+            using var entities = query.ToEntityArray(Allocator.Temp);
+            Entity owner = Entity.Null;
+            for (var index = 0; index < entities.Length; index++)
+            {
+                if (entityManager.GetComponentData<SpellStableId>(entities[index]).Value != ownerStableId)
+                    continue;
+
+                owner = entities[index];
+                break;
+            }
+
+            if (owner == Entity.Null) return false;
+
+            var instances = entityManager.GetBuffer<SpellInstanceElement>(owner);
+            using var ids = new NativeList<long>(instances.Length, Allocator.Temp);
+            for (var index = 0; index < instances.Length; index++)
+            {
+                if (instances[index].Activation != SpellActivation.Active) continue;
+
+                ids.Add(instances[index].InstanceId);
+            }
+
+            var any = false;
+            for (var index = 0; index < ids.Length; index++)
+            {
+                if (EnqueueCancel(entityManager, ids[index], default, 0, SpellEndReason.Interrupted))
+                    any = true;
+            }
+
+            return any;
+        }
+
+        private static bool EnqueueCancel(
+            EntityManager entityManager,
+            long instanceId,
+            SpellId spellId,
+            ulong ownerStableId,
+            SpellEndReason reason)
+        {
+            if ((instanceId <= 0 && (spellId.Value == 0 || ownerStableId == 0))
+                || !TryPrepareCommand(entityManager, out var requestId, out var singleton))
                 return false;
 
             var writeStart = SpellDebug.Clock();
             if (SpellCommandBatch.IsActive(entityManager))
             {
                 SpellCommandBatch.AppendCancel(
-                    entityManager, requestId, instanceId, default, 0, SpellEndReason.Cancelled);
+                    entityManager, requestId, instanceId, spellId, ownerStableId, reason);
                 SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
                 return true;
             }
@@ -336,7 +394,9 @@ namespace RebornFrame.Spell
             {
                 RequestId = requestId,
                 InstanceId = instanceId,
-                Reason = SpellEndReason.Cancelled
+                SpellId = spellId,
+                OwnerStableId = ownerStableId,
+                Reason = reason
             });
             SpellDebug.Accumulate(ref SpellDebug.SpellCommandWrite, writeStart);
             return true;

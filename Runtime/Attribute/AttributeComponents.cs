@@ -78,6 +78,9 @@ namespace RebornFrame.Spell
         /// <summary>请求变化量。修改器重算为 0。</summary>
         public long DeltaBits;
 
+        /// <summary>提交这次请求的单位。修改器重算为 0。</summary>
+        public ulong SourceStableId;
+
         /// <summary>非零表示这是修改器重算草稿。</summary>
         public byte Recalculation;
     }
@@ -115,6 +118,9 @@ namespace RebornFrame.Spell
         /// <summary>监听结束后的最终请求变化量；重算事件为 0。</summary>
         public readonly long DeltaBits;
 
+        /// <summary>提交这次请求的单位。重算事件为 0。</summary>
+        public readonly ulong SourceStableId;
+
         internal AttributeResolvedEvent(
             ulong eventId,
             ulong requestId,
@@ -124,7 +130,8 @@ namespace RebornFrame.Spell
             AttributeValueTarget target,
             long oldBits,
             long newBits,
-            long deltaBits)
+            long deltaBits,
+            ulong sourceStableId)
         {
             EventId = eventId;
             RequestId = requestId;
@@ -135,6 +142,7 @@ namespace RebornFrame.Spell
             OldBits = oldBits;
             NewBits = newBits;
             DeltaBits = deltaBits;
+            SourceStableId = sourceStableId;
         }
     }
 }

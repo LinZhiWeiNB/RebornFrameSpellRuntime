@@ -35,6 +35,7 @@ namespace RebornFrame.Spell
     ///     资源当前值的一次变化请求。监听系统可以修改 DeltaBits，
     ///     并通过同实体上的 <see cref="AttributeRequestTag" /> 缓冲读写原因/取消 Tag。
     ///     取消集合在监听窗口结束后仍非空时，这条请求不会被应用。
+    ///     来源在提交时写入，之后不再改。
     /// </summary>
     [InternalBufferCapacity(4)]
     public struct AttributeCurrentValueRequest : IBufferElementData
@@ -48,18 +49,23 @@ namespace RebornFrame.Spell
         /// <summary>加到资源当前值上的原始变化量。</summary>
         public long DeltaBits;
 
+        /// <summary>提交这次请求的单位。0 表示没有来源。</summary>
+        public ulong SourceStableId { get; }
+
         internal int Slot { get; }
 
         internal AttributeCurrentValueRequest(
             ulong requestId,
             AttributeId attributeId,
             int slot,
-            long deltaBits)
+            long deltaBits,
+            ulong sourceStableId)
         {
             RequestId = requestId;
             AttributeId = attributeId;
             Slot = slot;
             DeltaBits = deltaBits;
+            SourceStableId = sourceStableId;
         }
     }
 
