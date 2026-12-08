@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FixedMathSharp;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -30,6 +31,7 @@ namespace RebornFrame.Spell
         private SpellPipeline _spellPipeline;
         private UnitDeathJudgmentSystemGroup _deathJudgment;
         private SystemHandle _recycleSystem;
+        private SystemHandle _spaceSystem;
         private bool _disposed;
         private bool _started;
         private BlobAssetReference<TagCatalogBlob> _tagCatalog;
@@ -58,10 +60,13 @@ namespace RebornFrame.Spell
                 if (_deathJudgment != null) _world.DestroySystemManaged(_deathJudgment);
 
                 if (_recycleSystem != SystemHandle.Null) _world.DestroySystem(_recycleSystem);
+
+                if (_spaceSystem != SystemHandle.Null) _world.DestroySystem(_spaceSystem);
             }
 
             _deathJudgment = null;
             _recycleSystem = default;
+            _spaceSystem = default;
             Dispose(ref _spellCatalog);
             Dispose(ref _buffCatalog);
             Dispose(ref _attributeLayout);
@@ -220,6 +225,7 @@ namespace RebornFrame.Spell
             SpellPipeline spellPipeline = null;
             UnitDeathJudgmentSystemGroup deathJudgment = null;
             var recycleSystem = SystemHandle.Null;
+            var spaceSystem = SystemHandle.Null;
             var unitLifecycle = Entity.Null;
             try
             {
@@ -240,6 +246,7 @@ namespace RebornFrame.Spell
                 unitLifecycle = UnitAccess.CreateSingleton(entityManager);
                 deathJudgment = world.GetOrCreateSystemManaged<UnitDeathJudgmentSystemGroup>();
                 recycleSystem = world.GetOrCreateSystem<UnitRecycleSystem>();
+                spaceSystem = world.GetOrCreateSystem<SpellSpaceSystem>();
                 SpellPresentation.Prepare(spells);
             }
             catch
@@ -256,6 +263,8 @@ namespace RebornFrame.Spell
                     if (deathJudgment != null) world.DestroySystemManaged(deathJudgment);
 
                     if (recycleSystem != SystemHandle.Null) world.DestroySystem(recycleSystem);
+
+                    if (spaceSystem != SystemHandle.Null) world.DestroySystem(spaceSystem);
 
                     DestroyIfExists(entityManager, unitLifecycle);
                     DestroyIfExists(entityManager, spellEntity);
@@ -283,12 +292,13 @@ namespace RebornFrame.Spell
             _spellPipeline = spellPipeline;
             _deathJudgment = deathJudgment;
             _recycleSystem = recycleSystem;
+            _spaceSystem = spaceSystem;
             _started = true;
         }
 
         /// <summary>
-        ///     推进一个逻辑 tick：先判断并回收阵亡单位，再推进法术时间轴，然后处理 Buff 的创建、信号和步进，
-        ///     结算属性，最后收尾 Buff。
+        ///     推进一个逻辑 tick：先判断并回收阵亡单位，再让有目标的单位直线移动，
+        ///     然后落地创建请求并写上初始属性、Tag 和 Buff，处理施法，再处理 Buff 的创建、信号和步进，结算属性，最后收尾 Buff。
         /// </summary>
         /// <param name="logicTick">当前逻辑 tick，必须大于等于 0。</param>
         /// <exception cref="InvalidOperationException">尚未启动或已经释放。</exception>
@@ -298,6 +308,8 @@ namespace RebornFrame.Spell
             SpellDebug.Tick = logicTick;
             _deathJudgment.Update();
             RunRecycle();
+            SpellSpaceAccess.Advance(_world.EntityManager);
+            AdmitPendingCreates();
             _spellPipeline.Update(logicTick);
             _buffPipeline.BeginUpdate(logicTick);
             _attributePipeline.UpdateOnce();
@@ -318,12 +330,26 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
+        ///     提交一次创建。不立即改动单位。
+        ///     这一帧移动结束之后、施法开始之前落地，同一帧可以接着施法。
+        /// </summary>
+        /// <param name="unit">完整的单位数据。属性、Buff 和 Tag 先写入公用列表。</param>
+        /// <returns>请求入队，或同一个稳定 ID 已经在排队时为 true。</returns>
+        /// <exception cref="InvalidOperationException">尚未启动或已经释放。</exception>
+        public bool TryRequestCreate(in UnitCreateData unit)
+        {
+            ThrowIfNotStarted();
+            return UnitAccess.TryRequestCreate(_world.EntityManager, unit);
+        }
+
+        /// <summary>
         ///     用启动时冻结的共享布局初始化单位，并写入 Buff 稳定 ID。
+        ///     由创建请求落地时调用。
         /// </summary>
         /// <param name="entity">待初始化的单位。</param>
         /// <param name="stableId">非零且当前战斗内唯一的稳定 ID。</param>
         /// <exception cref="InvalidOperationException">尚未启动或已经释放。</exception>
-        public void InitializeUnit(Entity entity, ulong stableId)
+        internal void InitializeUnit(Entity entity, ulong stableId)
         {
             InitializeUnit(entity, stableId, null);
         }
@@ -335,7 +361,7 @@ namespace RebornFrame.Spell
         /// <param name="stableId">非零且当前战斗内唯一的稳定 ID。</param>
         /// <param name="currentOverrides">资源初始当前值；null 表示不覆盖。</param>
         /// <exception cref="InvalidOperationException">尚未启动或已经释放。</exception>
-        public void InitializeUnit(
+        internal void InitializeUnit(
             Entity entity,
             ulong stableId,
             IReadOnlyList<UnitResourceCurrentOverride> currentOverrides)
@@ -348,36 +374,51 @@ namespace RebornFrame.Spell
             SpellStableIdIndex.Remember(entityManager, stableId, entity);
         }
 
-        /// <summary>
-        ///     初始化这一批单位。运行时组件分两次批量挂上，字典在全部写完后重建一次。
-        /// </summary>
-        /// <param name="entities">待初始化的单位。都还不能带技能运行时组件。</param>
-        /// <param name="stableIds">与单位一一对应的稳定 ID。非零且当前战斗内唯一。</param>
-        /// <exception cref="InvalidOperationException">尚未启动或已经释放。</exception>
-        /// <exception cref="ArgumentException">数组长度不一致，或稳定 ID 无效、重复。</exception>
-        public void InitializeUnits(NativeArray<Entity> entities, NativeArray<ulong> stableIds)
+        private void AdmitPendingCreates()
         {
-            ThrowIfNotStarted();
-            if (entities.Length != stableIds.Length)
-                throw new ArgumentException("单位和稳定 ID 的数量不一致。", nameof(stableIds));
-
-            if (entities.Length == 0) return;
-
             var entityManager = _world.EntityManager;
-            using var seen = new NativeHashSet<ulong>(entities.Length, Allocator.Temp);
-            for (var index = 0; index < entities.Length; index++)
+            using var query =
+                entityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitLifecycleSingleton>());
+            if (query.CalculateEntityCount() != 1) return;
+
+            var singleton = query.GetSingletonEntity();
+            using var pending = CopyBuffer(entityManager.GetBuffer<UnitCreateData>(singleton));
+            entityManager.GetBuffer<UnitCreateData>(singleton).Clear();
+            using var attributes = CopyBuffer(entityManager.GetBuffer<UnitCreateAttribute>(singleton));
+            entityManager.GetBuffer<UnitCreateAttribute>(singleton).Clear();
+            using var buffs = CopyBuffer(entityManager.GetBuffer<UnitCreateBuff>(singleton));
+            entityManager.GetBuffer<UnitCreateBuff>(singleton).Clear();
+            using var tags = CopyBuffer(entityManager.GetBuffer<UnitCreateTag>(singleton));
+            entityManager.GetBuffer<UnitCreateTag>(singleton).Clear();
+            if (pending.Length == 0) return;
+
+            for (var index = 0; index < pending.Length; index++)
             {
-                var stableId = stableIds[index];
-                ValidateNewUnit(entityManager, entities[index], stableId);
-                if (!seen.Add(stableId))
-                    throw new ArgumentException($"稳定 ID {stableId} 已经存在。", nameof(stableIds));
+                var request = pending[index];
+                if (request.StableId == 0
+                    || request.Radius < Fixed64.Zero
+                    || !entityManager.Exists(request.Entity)
+                    || entityManager.HasComponent<SpellStableId>(request.Entity)
+                    || SpellStableIdIndex.Contains(entityManager, request.StableId))
+                    continue;
+
+                InitializeUnit(request.Entity, request.StableId);
+                if (!SpellSpaceAccess.TryPlace(
+                        entityManager,
+                        request.StableId,
+                        request.Position,
+                        request.Facing,
+                        request.Radius))
+                    throw new InvalidOperationException("单位没有挂进空间划分。");
+
+                UnitAccess.ApplyAdmitted(entityManager, request, attributes, buffs, tags);
             }
+        }
 
-            SpellUnitComponents.Add(entityManager, entities);
-            for (var index = 0; index < entities.Length; index++)
-                WriteNewUnit(entityManager, entities[index], stableIds[index], null);
-
-            SpellStableIdIndex.Synchronize(entityManager);
+        private static NativeArray<T> CopyBuffer<T>(DynamicBuffer<T> buffer)
+            where T : unmanaged
+        {
+            return buffer.ToNativeArray(Allocator.Temp);
         }
 
         private void ValidateNewUnit(EntityManager entityManager, Entity entity, ulong stableId)

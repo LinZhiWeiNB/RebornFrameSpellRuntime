@@ -213,48 +213,93 @@ namespace RebornFrame.Spell
                 ? entityManager.GetBuffer<AttributeModifierState>(entity)
                 : default;
             for (var index = 0; index < initials.Count; index++)
+                ApplyInitial(layout, values, states, hasStates, initials[index]);
+        }
+
+        /// <summary>写入创建请求公用列表里的一段初始属性。</summary>
+        internal static void ApplyInitials(
+            EntityManager entityManager,
+            Entity entity,
+            NativeArray<UnitCreateAttribute> initials)
+        {
+            if (initials.Length == 0) return;
+
+            if (!entityManager.Exists(entity)) throw new ArgumentException("单位实体不存在。", nameof(entity));
+
+            if (!entityManager.HasComponent<AttributeLayoutReference>(entity)
+                || !entityManager.HasBuffer<AttributeValueSlot>(entity))
+                throw new ArgumentException("单位还没有初始化属性。", nameof(entity));
+
+            var layout = entityManager.GetComponentData<AttributeLayoutReference>(entity).Value;
+            var values = entityManager.GetBuffer<AttributeValueSlot>(entity);
+            var hasStates = entityManager.HasBuffer<AttributeModifierState>(entity);
+            var states = hasStates
+                ? entityManager.GetBuffer<AttributeModifierState>(entity)
+                : default;
+            for (var index = 0; index < initials.Length; index++)
             {
                 var initial = initials[index];
-                if (!AttributeCatalog.TryFindSlot(layout, initial.Id, out var slot)) continue;
-
-                var definition = layout.Value.Entries[slot].Definition;
-                if (!WideMath.IsRawValueValid(definition.ValueKind, initial.Raw)) continue;
-                if (initial.HasMax && !WideMath.IsRawValueValid(definition.ValueKind, initial.Max)) continue;
-
-                ref var value = ref values.ElementAt(slot);
-                if (definition.Behavior == AttributeBehavior.Resource)
-                {
-                    var max = initial.HasMax ? initial.Max : value.MaxBits;
-                    if (max < 0) max = 0;
-                    var current = WideMath.Normalize(definition.ValueKind, initial.Raw, true);
-                    if (current < 0) current = 0;
-                    if (current > max) current = max;
-                    if (initial.HasMax)
+                ApplyInitial(
+                    layout,
+                    values,
+                    states,
+                    hasStates,
+                    new UnitAttributeInitial
                     {
-                        value.DefaultBits = max;
-                        value.BaseBits = max;
-                        value.MaxBits = max;
-                        if (hasStates && (uint)slot < (uint)states.Length)
-                        {
-                            ref var state = ref states.ElementAt(slot);
-                            state.BaseBits = max;
-                        }
-                    }
+                        Id = initial.Id,
+                        Raw = initial.Raw,
+                        HasMax = initial.HasMax,
+                        Max = initial.Max
+                    });
+            }
+        }
 
-                    value.CurrentBits = current;
-                    continue;
-                }
+        private static void ApplyInitial(
+            BlobAssetReference<AttributeLayoutBlob> layout,
+            DynamicBuffer<AttributeValueSlot> values,
+            DynamicBuffer<AttributeModifierState> states,
+            bool hasStates,
+            UnitAttributeInitial initial)
+        {
+            if (!AttributeCatalog.TryFindSlot(layout, initial.Id, out var slot)) return;
 
-                var nonNegative = definition.NonNegative != 0;
-                var raw = WideMath.Normalize(definition.ValueKind, initial.Raw, nonNegative);
-                value.DefaultBits = raw;
-                value.BaseBits = raw;
-                value.CurrentBits = raw;
-                if (hasStates && (uint)slot < (uint)states.Length)
+            var definition = layout.Value.Entries[slot].Definition;
+            if (!WideMath.IsRawValueValid(definition.ValueKind, initial.Raw)) return;
+            if (initial.HasMax && !WideMath.IsRawValueValid(definition.ValueKind, initial.Max)) return;
+
+            ref var value = ref values.ElementAt(slot);
+            if (definition.Behavior == AttributeBehavior.Resource)
+            {
+                var max = initial.HasMax ? initial.Max : value.MaxBits;
+                if (max < 0) max = 0;
+                var current = WideMath.Normalize(definition.ValueKind, initial.Raw, true);
+                if (current < 0) current = 0;
+                if (current > max) current = max;
+                if (initial.HasMax)
                 {
-                    ref var state = ref states.ElementAt(slot);
-                    state.BaseBits = raw;
+                    value.DefaultBits = max;
+                    value.BaseBits = max;
+                    value.MaxBits = max;
+                    if (hasStates && (uint)slot < (uint)states.Length)
+                    {
+                        ref var state = ref states.ElementAt(slot);
+                        state.BaseBits = max;
+                    }
                 }
+
+                value.CurrentBits = current;
+                return;
+            }
+
+            var nonNegative = definition.NonNegative != 0;
+            var raw = WideMath.Normalize(definition.ValueKind, initial.Raw, nonNegative);
+            value.DefaultBits = raw;
+            value.BaseBits = raw;
+            value.CurrentBits = raw;
+            if (hasStates && (uint)slot < (uint)states.Length)
+            {
+                ref var state = ref states.ElementAt(slot);
+                state.BaseBits = raw;
             }
         }
 

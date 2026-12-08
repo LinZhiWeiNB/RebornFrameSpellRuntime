@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FixedMathSharp;
 using Google.Protobuf;
 using NUnit.Framework;
 using Unity.Collections;
@@ -65,6 +66,7 @@ namespace RebornFrame.Spell.Tests
         private static readonly SpellId Fireball = SpellId.Combine(1, 1);
         private static readonly SpellId Aura = SpellId.Combine(1, 2);
         private static readonly TagId Marked = TagId.Combine(1, 1);
+        private static readonly AttributeId Power = AttributeId.Combine(1, 1);
         private static readonly TagId NodeA = TagId.Combine(1, 10);
         private static readonly TagId NodeAb = TagId.Combine(1, 11);
         private static readonly TagId NodeAbc = TagId.Combine(1, 12);
@@ -147,6 +149,65 @@ namespace RebornFrame.Spell.Tests
             Assert.IsFalse(HasSpell(caster));
             Assert.IsTrue(HasBuff(caster, Burn));
             Assert.AreEqual(1, Count(SpellResolvedEventKind.Ended));
+        }
+
+        /// <summary>创建请求在同一帧的施法之前落地，空单位可以当帧开始施法。</summary>
+        [Test]
+        public void CreateRequest_CastsOnTheSameFrame()
+        {
+            _world = new World(TestContext.CurrentContext.Test.Name);
+            _startup = new SpellStartup();
+            _startup.AddTags(new[] { new TagDefinition { Id = Marked, ParentId = LibraryTags.None } });
+            _startup.AddAttributes(new[]
+            {
+                new AttributeDefinition
+                {
+                    Id = Power,
+                    ValueKind = AttributeValueKind.Int32,
+                    Behavior = AttributeBehavior.Numeric
+                }
+            });
+            _startup.AddAttributeLayout(new[] { new UnitAttributePresetEntry { Id = Power } });
+            _startup.AddBuffs(new[] { Infinite(Shield), Infinite(Burn) });
+            _startup.AddSpells(new[] { Active(Fireball, 2, OnOwner(SpellEventTrigger.Frame, 0, Shield)) });
+            _startup.Start(_world);
+            InstallCapture();
+            var entity = _world.EntityManager.CreateEntity();
+            Assert.IsTrue(SpellAccess.TryAllocateCastMark(_world.EntityManager, out var mark));
+            var attributeIndex = AppendAttribute(Power, 12);
+            var buffIndex = AppendBuff(Burn, 1);
+            var tagIndex = AppendCastTag(Marked, mark);
+            Assert.IsTrue(_startup.TryRequestCreate(new UnitCreateData
+            {
+                Entity = entity,
+                StableId = 1,
+                Position = Vector3d.Zero,
+                Facing = new Vector3d(0, 0, 1),
+                Radius = Fixed64.One,
+                AttributeIndex = attributeIndex,
+                AttributeCount = 1,
+                BuffIndex = buffIndex,
+                BuffCount = 1,
+                TagIndex = tagIndex,
+                TagCount = 1
+            }));
+            Assert.IsTrue(SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1, mark));
+
+            _startup.Tick(0);
+
+            Assert.IsTrue(HasBuff(entity, Shield));
+            Assert.IsTrue(HasBuff(entity, Burn));
+            Assert.IsTrue(AttributeAccess.TryRead(_world.EntityManager, entity, Power, out var power));
+            Assert.AreEqual(12, power.CurrentBits);
+            Assert.IsTrue(SpellSpaceAccess.TryGetPose(
+                _world.EntityManager,
+                1,
+                out var position,
+                out var facing,
+                out var radius));
+            Assert.AreEqual(Fixed64.Zero, position.X);
+            Assert.AreEqual(Fixed64.One, facing.Z);
+            Assert.AreEqual(Fixed64.One, radius);
         }
 
         [Test]
@@ -786,6 +847,35 @@ namespace RebornFrame.Spell.Tests
             SpellAccess.CreateCatalogSingleton(entityManager, _spellCatalog, conditions);
             _manual = SpellPipeline.Create(_world);
             InstallCapture();
+        }
+
+        private int AppendAttribute(AttributeId id, long raw)
+        {
+            Assert.IsTrue(UnitAccess.TryGetCreateAttributes(_world.EntityManager, out var attributes));
+            var index = attributes.Length;
+            attributes.Add(new UnitCreateAttribute { Id = id, Raw = raw });
+            return index;
+        }
+
+        private int AppendBuff(BuffId id, ulong sourceStableId)
+        {
+            Assert.IsTrue(UnitAccess.TryGetCreateBuffs(_world.EntityManager, out var buffs));
+            var index = buffs.Length;
+            buffs.Add(new UnitCreateBuff { Id = id, SourceStableId = sourceStableId });
+            return index;
+        }
+
+        private int AppendCastTag(TagId id, long mark)
+        {
+            Assert.IsTrue(UnitAccess.TryGetCreateTags(_world.EntityManager, out var tags));
+            var index = tags.Length;
+            tags.Add(new UnitCreateTag
+            {
+                Id = id,
+                SourceKind = GameplayTagSourceKind.SpellCast,
+                SourceId = mark
+            });
+            return index;
         }
 
         private long Prepare(params (ulong stableId, TagId tag)[] targets)

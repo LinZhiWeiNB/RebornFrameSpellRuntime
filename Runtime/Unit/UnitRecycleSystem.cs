@@ -64,6 +64,9 @@ namespace RebornFrame.Spell
                 if (!deadIds.IsEmpty) ScrubOwnedTargets(entityManager, candidates, deadIds);
             }
 
+            for (var index = 0; index < recycledIds.Length; index++)
+                SpellSpaceAccess.Forget(entityManager, recycledIds[index]);
+
             SpellUnitComponents.Remove(entityManager, entities.AsArray());
             for (var index = 0; index < recycledIds.Length; index++)
                 SpellStableIdIndex.Forget(entityManager, recycledIds[index]);

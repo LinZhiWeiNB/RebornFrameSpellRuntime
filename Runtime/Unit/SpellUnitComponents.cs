@@ -83,6 +83,8 @@ namespace RebornFrame.Spell
                 ComponentType.ReadWrite<SpellCooldownElement>(),
                 ComponentType.ReadWrite<SpellEventCooldownElement>(),
                 ComponentType.ReadWrite<SpellResolvedEvent>(),
+                ComponentType.ReadWrite<SpellSpacePose>(),
+                ComponentType.ReadWrite<SpellSpaceMove>(),
             });
             _ready = true;
         }
