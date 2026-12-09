@@ -746,6 +746,30 @@ namespace RebornFrame.Spell
             int eventIndex,
             ulong requestId)
         {
+            if (ProjectileRuntime.TrySpawn(entityManager, catalog, instance, evt, eventIndex))
+            {
+                Publish(entityManager, entity, singleton, new SpellResolvedEvent
+                {
+                    RequestId = requestId,
+                    InstanceId = instance.InstanceId,
+                    SpellId = instance.SpellId,
+                    OwnerStableId = instance.OwnerStableId,
+                    Kind = SpellResolvedEventKind.EventApplied,
+                    EventIndex = eventIndex
+                });
+                SpellDebug.Report(new SpellDebugNotice
+                {
+                    Step = SpellDebugStep.EventApplied,
+                    DefinitionId = instance.SpellId.Value,
+                    InstanceId = instance.InstanceId,
+                    EventIndex = eventIndex,
+                    OwnerId = instance.OwnerStableId,
+                    CastMark = instance.CastMark,
+                    Passed = 1
+                });
+                return true;
+            }
+
             _targets.Clear();
 #if DEBUG
             var tagHits = new List<ulong>();

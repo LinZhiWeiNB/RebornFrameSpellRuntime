@@ -208,6 +208,70 @@ namespace RebornFrame.Spell
         public List<SpellPresentationTrackAuthoring> PresentationTracks = new();
     }
 
+    /// <summary>
+    ///     技能时间轴上的一次弹道发射。运动数值来自技能帧。
+    ///     表现时长来自弹道定义，命中时再按当时的来源和目标结算 Buff。
+    /// </summary>
+    public sealed class SpellProjectileLaunch
+    {
+        /// <summary>直线。沿施法者朝向飞行，扫过的半径从起点插到终点。</summary>
+        public const byte Linear = 1;
+
+        /// <summary>追踪。只追创建时选中的那个目标。</summary>
+        public const byte Homing = 2;
+
+        /// <summary>飞完这段距离后结束。直线用它收束行程，追踪在没有目标时也用它。</summary>
+        public float Distance;
+
+        /// <summary>命中后先播命中表现，再进入销毁。</summary>
+        public bool DestroyOnHit;
+
+        /// <summary>销毁表现的秒数。0 表示命中流程结束后立刻移除。</summary>
+        public float DestroySeconds;
+
+        /// <summary>可被躲避。只对追踪生效。</summary>
+        public bool Dodgeable;
+
+        /// <summary>这条发射挂在法术事件列表中的下标。</summary>
+        public int EventIndex;
+
+        /// <summary>命中表现的秒数。0 表示命中后立刻回到移动或进入销毁。</summary>
+        public float HitSeconds;
+
+        /// <summary>1 直线，2 追踪。</summary>
+        public byte Motion = Linear;
+
+        /// <summary>弹道定义。表现轨道从这里取，运动数值不从定义上读。</summary>
+        public ulong ProjectileId;
+
+        /// <summary>行程结束时的扫掠半径。</summary>
+        public float RadiusEnd = 0.5f;
+
+        /// <summary>出发时的扫掠半径。追踪只用这个半径。</summary>
+        public float RadiusStart = 0.5f;
+
+        /// <summary>所属法术。</summary>
+        public SpellId Spell;
+
+        /// <summary>每个逻辑帧前进的距离。</summary>
+        public float Speed = 1f;
+
+        /// <summary>创建表现的秒数。这段时间不移动，也不做命中判断。</summary>
+        public float StartSeconds;
+
+        /// <summary>出生点偏移。技能帧里相对施法者，预览里可以改成世界坐标。</summary>
+        public float OffsetX;
+
+        /// <summary>出生点偏移。</summary>
+        public float OffsetY;
+
+        /// <summary>出生点偏移。</summary>
+        public float OffsetZ;
+
+        /// <summary>为 true 时偏移是世界坐标，不跟随施法者。</summary>
+        public bool WorldOffset;
+    }
+
     /// <summary>构建目录时使用的一条表现轨道。</summary>
     public sealed class SpellPresentationTrackAuthoring
     {

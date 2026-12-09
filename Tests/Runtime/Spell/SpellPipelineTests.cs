@@ -803,6 +803,152 @@ namespace RebornFrame.Spell.Tests
             Assert.AreEqual(1, Count(SpellResolvedEventKind.EventSkipped));
         }
 
+        [Test]
+        public void Projectile_GrantsOnHitFromTheLiveSource()
+        {
+            var spell = Active(Fireball, 2, OpenShot(Shield));
+            PrepareShot(spell, new SpellProjectileLaunch
+            {
+                Spell = Fireball,
+                EventIndex = 0,
+                ProjectileId = 9,
+                Motion = SpellProjectileLaunch.Linear,
+                Speed = 4f,
+                Distance = 20f,
+                RadiusStart = 1f,
+                RadiusEnd = 1f
+            });
+            var victim = Place(2, new Vector3d(Fixed64.Zero, Fixed64.Zero, (Fixed64)3f), new Vector3d(0, 0, 1));
+            Place(1, Vector3d.Zero, new Vector3d(0, 0, 1));
+            Assert.IsTrue(SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1));
+
+            _startup.Tick(0);
+
+            Assert.IsTrue(HasBuff(victim, Shield));
+            Assert.AreEqual(1UL, BuffSource(victim, Shield));
+            var views = new List<ProjectileView>();
+            ProjectileRuntime.CopyViews(views);
+            Assert.Greater(views.Count, 0);
+            Assert.Greater(views[0].Z, 0f);
+        }
+
+        [Test]
+        public void Projectile_SkipsBuffWhenSourceIsDead()
+        {
+            var spell = Active(Fireball, 3, OpenShot(Shield));
+            PrepareShot(spell, new SpellProjectileLaunch
+            {
+                Spell = Fireball,
+                EventIndex = 0,
+                ProjectileId = 9,
+                Motion = SpellProjectileLaunch.Linear,
+                Speed = 4f,
+                Distance = 20f,
+                RadiusStart = 1f,
+                RadiusEnd = 1f,
+                StartSeconds = 1f
+            }, 1f);
+            var victim = Place(2, new Vector3d(Fixed64.Zero, Fixed64.Zero, (Fixed64)3f), new Vector3d(0, 0, 1));
+            Place(1, Vector3d.Zero, new Vector3d(0, 0, 1));
+            Assert.IsTrue(SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1));
+
+            _startup.Tick(0);
+            Assert.IsFalse(HasBuff(victim, Shield));
+            Assert.IsTrue(UnitAccess.TryDeclareDead(_world.EntityManager, 1));
+
+            _startup.Tick(1);
+            Assert.IsFalse(HasBuff(victim, Shield));
+        }
+
+        [Test]
+        public void Projectile_HomingHitsOnlyItsTarget()
+        {
+            var spell = Active(Fireball, 2, OpenShot(Shield));
+            PrepareShot(spell, new SpellProjectileLaunch
+            {
+                Spell = Fireball,
+                EventIndex = 0,
+                ProjectileId = 9,
+                Motion = SpellProjectileLaunch.Homing,
+                Speed = 5f,
+                Distance = 20f,
+                RadiusStart = 1f,
+                RadiusEnd = 1f
+            });
+            var victim = Place(2, new Vector3d((Fixed64)2f, Fixed64.Zero, Fixed64.Zero), new Vector3d(0, 0, 1));
+            var bystander = Place(3, new Vector3d((Fixed64)8f, Fixed64.Zero, Fixed64.Zero), new Vector3d(0, 0, 1));
+            Place(1, Vector3d.Zero, new Vector3d(0, 0, 1));
+            Assert.IsTrue(SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1));
+
+            _startup.Tick(0);
+
+            Assert.IsTrue(HasBuff(victim, Shield));
+            Assert.IsFalse(HasBuff(bystander, Shield));
+        }
+
+        [Test]
+        public void Projectile_DodgeDropsAMarkedHomingShot()
+        {
+            var spell = Active(Fireball, 3, OpenShot(Shield));
+            PrepareShot(spell, new SpellProjectileLaunch
+            {
+                Spell = Fireball,
+                EventIndex = 0,
+                ProjectileId = 9,
+                Motion = SpellProjectileLaunch.Homing,
+                Speed = 5f,
+                Distance = 20f,
+                RadiusStart = 1f,
+                RadiusEnd = 1f,
+                Dodgeable = true,
+                StartSeconds = 1f
+            }, 1f);
+            var victim = Place(2, new Vector3d((Fixed64)4f, Fixed64.Zero, Fixed64.Zero), new Vector3d(0, 0, 1));
+            Place(1, Vector3d.Zero, new Vector3d(0, 0, 1));
+            Assert.IsTrue(SpellAccess.TryBeginCast(_world.EntityManager, Fireball, 1));
+
+            _startup.Tick(0);
+            ProjectileRuntime.TryDodge(2);
+            _startup.Tick(1);
+            Assert.IsFalse(HasBuff(victim, Shield));
+        }
+
+        private void PrepareShot(SpellDefinitionData spell, SpellProjectileLaunch launch, float secondsPerFrame = 1f / 30f)
+        {
+            _world = new World(TestContext.CurrentContext.Test.Name);
+            _startup = new SpellStartup();
+            _startup.AddBuffs(new[] { Infinite(Shield) });
+            _startup.AddSpells(new[] { spell });
+            _startup.AddProjectileLaunches(new[] { launch }, secondsPerFrame);
+            _startup.Start(_world);
+            InstallCapture();
+        }
+
+        private Entity Place(ulong stableId, Vector3d position, Vector3d facing)
+        {
+            var entity = _world.EntityManager.CreateEntity();
+            Assert.IsTrue(_startup.TryRequestCreate(new UnitCreateData
+            {
+                Entity = entity,
+                StableId = stableId,
+                Position = position,
+                Facing = facing,
+                Radius = Fixed64.One
+            }));
+            return entity;
+        }
+
+        private static SpellEventAuthoring OpenShot(BuffId buff)
+        {
+            return new SpellEventAuthoring
+            {
+                Trigger = SpellEventTrigger.OnStart,
+                Tags = new List<TagId>(),
+                Buffs = new List<BuffId> { buff },
+                Match = TagMatch.Exact
+            };
+        }
+
         private void UseStartup(BuffDefinitionData[] buffs, SpellDefinitionData spell, params TagId[] tags)
         {
             _world = new World(TestContext.CurrentContext.Test.Name);

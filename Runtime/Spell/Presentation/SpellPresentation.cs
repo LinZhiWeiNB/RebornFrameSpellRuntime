@@ -276,11 +276,25 @@ namespace RebornFrame.Spell
             ReconcilePreview(_preview.Time, true, false, 0, false);
         }
 
+        /// <summary>停掉预览轨道。不撤销工厂注册，也不清逻辑帧时长。</summary>
+        public static void StopPreview()
+        {
+            StopPreviewTracks(SpellEndReason.None);
+            if (_preview == null) return;
+
+            _preview.Playing = false;
+            _preview.Time = -1f;
+        }
+
         private static void ReconcilePreview(float time, bool play, bool reshow, ulong typeId, bool recreate)
         {
             ref var definition = ref _preview.Catalog.Value.Definitions[_preview.DefinitionIndex];
             var slots = new Dictionary<ulong, int>();
             var alive = new HashSet<PreviewKey>();
+            var covered = new HashSet<ulong>();
+            var holdTrack = new Dictionary<ulong, int>();
+            var holdSlot = new Dictionary<ulong, int>();
+            var holdEnd = new Dictionary<ulong, float>();
             for (var index = 0; index < definition.TrackCount; index++)
             {
                 var source = _preview.Catalog.Value.Tracks[definition.TrackStart + index];
@@ -289,35 +303,27 @@ namespace RebornFrame.Spell
                 if (slots.TryGetValue(type, out var used)) slot = used;
                 slots[type] = slot + 1;
                 if (typeId != 0 && type != typeId) continue;
+
+                var end = source.StartSeconds + source.DurationSeconds;
+                if (source.DurationSeconds > 0f && time >= end
+                    && (!holdEnd.TryGetValue(type, out var best) || end >= best))
+                {
+                    holdEnd[type] = end;
+                    holdTrack[type] = index;
+                    holdSlot[type] = slot;
+                }
+
                 if (!Covers(time, source.StartSeconds, source.DurationSeconds, definition.DurationFrames)) continue;
-                if (!Factories.TryGetValue(type, out var factory)) continue;
 
-                var key = new PreviewKey(type, slot);
-                alive.Add(key);
-                var exists = _preview.Tracks.TryGetValue(key, out var player);
-                if (exists && recreate)
-                {
-                    player.Stop(SpellEndReason.None);
-                    _preview.Tracks.Remove(key);
-                    exists = false;
-                }
+                covered.Add(type);
+                TouchPreviewTrack(index, slot, time, play, reshow, recreate, alive);
+            }
 
-                if (!exists)
-                {
-                    var parameters = CopyParameters(_preview.Catalog, source.ParameterStart, source.ParameterCount);
-                    var context = new SpellPresentationContext
-                    {
-                        DelaySeconds = source.StartSeconds,
-                        DurationSeconds = source.DurationSeconds,
-                        OwnerStableId = _preview.OwnerStableId,
-                        SpellId = _preview.SpellId
-                    };
-                    player = factory.Create(parameters, context);
-                    _preview.Tracks.Add(key, player);
-                }
+            foreach (var pair in holdTrack)
+            {
+                if (covered.Contains(pair.Key)) continue;
 
-                if (!exists || reshow)
-                    player.Show(Math.Max(0f, time - source.StartSeconds), play);
+                TouchPreviewTrack(pair.Value, holdSlot[pair.Key], time, play, reshow, recreate, alive);
             }
 
             var remove = new List<PreviewKey>();
@@ -331,6 +337,48 @@ namespace RebornFrame.Spell
             }
 
             for (var index = 0; index < remove.Count; index++) _preview.Tracks.Remove(remove[index]);
+        }
+
+        private static void TouchPreviewTrack(
+            int trackIndex,
+            int slot,
+            float time,
+            bool play,
+            bool reshow,
+            bool recreate,
+            HashSet<PreviewKey> alive)
+        {
+            ref var definition = ref _preview.Catalog.Value.Definitions[_preview.DefinitionIndex];
+            var source = _preview.Catalog.Value.Tracks[definition.TrackStart + trackIndex];
+            var type = source.TypeId.Value;
+            if (!Factories.TryGetValue(type, out var factory)) return;
+
+            var key = new PreviewKey(type, slot);
+            alive.Add(key);
+            var exists = _preview.Tracks.TryGetValue(key, out var player);
+            if (exists && recreate)
+            {
+                player.Stop(SpellEndReason.None);
+                _preview.Tracks.Remove(key);
+                exists = false;
+            }
+
+            if (!exists)
+            {
+                var parameters = CopyParameters(_preview.Catalog, source.ParameterStart, source.ParameterCount);
+                var context = new SpellPresentationContext
+                {
+                    DelaySeconds = source.StartSeconds,
+                    DurationSeconds = source.DurationSeconds,
+                    OwnerStableId = _preview.OwnerStableId,
+                    SpellId = _preview.SpellId
+                };
+                player = factory.Create(parameters, context);
+                _preview.Tracks.Add(key, player);
+            }
+
+            if (!exists || reshow)
+                player.Show(Math.Max(0f, time - source.StartSeconds), play);
         }
 
         private static bool Covers(float time, float startSeconds, float durationSeconds, int spellDurationFrames)

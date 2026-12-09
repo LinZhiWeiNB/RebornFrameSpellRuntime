@@ -105,10 +105,13 @@ namespace RebornFrame.Spell.Tests
 
             SpellPresentation.ShowTime(catalog, Fireball, 1, 4f, true);
 
-            CollectionAssert.AreEqual(new[] { "create:1", "show:0.5:0", "stop:" + SpellEndReason.None }, late);
+            CollectionAssert.AreEqual(new[] { "create:1", "show:0.5:0", "show:3:1" }, late);
             CollectionAssert.AreEqual(new[] { "create:1", "show:1:1" }, early);
 
             SpellPresentation.Advance(1f);
+            CollectionAssert.AreEqual(new[] { "create:1", "show:1:1" }, early);
+            SpellPresentation.StopPreview();
+            CollectionAssert.AreEqual(new[] { "create:1", "show:0.5:0", "show:3:1", "stop:" + SpellEndReason.None }, late);
             CollectionAssert.AreEqual(new[] { "create:1", "show:1:1", "stop:" + SpellEndReason.None }, early);
         }
 

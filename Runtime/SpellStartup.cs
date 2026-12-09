@@ -20,8 +20,10 @@ namespace RebornFrame.Spell
         private readonly List<AttributeDefinition> _attributes = new();
         private readonly List<BuffDefinitionData> _buffs = new();
         private readonly List<UnitAttributePresetEntry> _layout = new();
+        private readonly List<SpellProjectileLaunch> _projectiles = new();
         private readonly List<SpellDefinitionData> _spells = new();
         private readonly List<TagDefinition> _tags = new();
+        private float _projectileSeconds = 1f / 30f;
         private BlobAssetReference<AttributeCatalogBlob> _attributeCatalog;
         private BlobAssetReference<AttributeLayoutBlob> _attributeLayout;
         private AttributePipeline _attributePipeline;
@@ -46,6 +48,7 @@ namespace RebornFrame.Spell
             if (_disposed) return;
 
             _disposed = true;
+            ProjectileRuntime.Clear();
             AttributeLayoutIndex.Clear();
             UnitLayoutIndex.Clear();
             AttributeModifierAccess.ClearApplied();
@@ -196,6 +199,32 @@ namespace RebornFrame.Spell
         }
 
         /// <summary>
+        ///     登记技能帧上的弹道发射。运动数值来自这些发射，不读弹道定义上的预览数值。
+        ///     必须在 <see cref="Start" /> 之前调用。
+        /// </summary>
+        /// <param name="launches">发射表。null 表示这一场没有弹道。</param>
+        /// <param name="secondsPerFrame">一个逻辑帧的秒数，用来换算创建、命中和销毁表现的长度。</param>
+        /// <exception cref="InvalidOperationException">已经启动或已经释放。</exception>
+        public void AddProjectileLaunches(IReadOnlyList<SpellProjectileLaunch> launches, float secondsPerFrame)
+        {
+            ThrowIfClosed();
+            if (_started) throw new InvalidOperationException("Spell 已经启动。");
+
+            _projectiles.Clear();
+            if (launches != null)
+            {
+                for (var index = 0; index < launches.Count; index++)
+                {
+                    if (launches[index] != null)
+                        _projectiles.Add(launches[index]);
+                }
+            }
+
+            if (secondsPerFrame > 0f)
+                _projectileSeconds = secondsPerFrame;
+        }
+
+        /// <summary>
         ///     冻结已加入的目录，创建目录单例，并装配法术、属性和 Buff 流水线。
         /// </summary>
         /// <param name="world">承载本场战斗的有效 World。</param>
@@ -281,6 +310,7 @@ namespace RebornFrame.Spell
                 throw;
             }
 
+            ProjectileRuntime.Install(_projectiles, _projectileSeconds);
             _world = world;
             _tagCatalog = tags;
             _attributeCatalog = attributes;
@@ -298,7 +328,7 @@ namespace RebornFrame.Spell
 
         /// <summary>
         ///     推进一个逻辑 tick：先判断并回收阵亡单位，再让有目标的单位直线移动，
-        ///     然后落地创建请求并写上初始属性、Tag 和 Buff，处理施法，再处理 Buff 的创建、信号和步进，结算属性，最后收尾 Buff。
+        ///     然后落地创建请求并写上初始属性、Tag 和 Buff，处理施法，再推进弹道，接着处理 Buff 的创建、信号和步进，结算属性，最后收尾 Buff。
         /// </summary>
         /// <param name="logicTick">当前逻辑 tick，必须大于等于 0。</param>
         /// <exception cref="InvalidOperationException">尚未启动或已经释放。</exception>
@@ -311,6 +341,7 @@ namespace RebornFrame.Spell
             SpellSpaceAccess.Advance(_world.EntityManager);
             AdmitPendingCreates();
             _spellPipeline.Update(logicTick);
+            ProjectileRuntime.Tick(_world.EntityManager, _tagCatalog);
             _buffPipeline.BeginUpdate(logicTick);
             _attributePipeline.UpdateOnce();
             _buffPipeline.CompleteAfterAttributes();
