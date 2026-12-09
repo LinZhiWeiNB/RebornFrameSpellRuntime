@@ -267,49 +267,6 @@ namespace RebornFrame.Spell
             return false;
         }
 
-        /// <summary>
-        ///     放进一批已经处于移动阶段的直线弹道，给负载测试用。
-        ///     会清掉场上原有的弹道。rejectHits 为真时带一个无法层级匹配的标签，查询照常做，但不会进入命中阶段。
-        /// </summary>
-        internal static void SeedLoad(
-            int count,
-            float speed,
-            float distance,
-            float radius,
-            float spacing,
-            bool rejectHits)
-        {
-            Shots.Clear();
-            Views.Clear();
-            _nextId = 1;
-            _seconds = 1f / 30f;
-            const int columns = 100;
-            for (var index = 0; index < count; index++)
-            {
-                var x = (index % columns) * spacing - columns * spacing * 0.5f;
-                var z = index / columns * 0.25f;
-                var shot = new Shot
-                {
-                    Id = _nextId++,
-                    Motion = SpellProjectileLaunch.Linear,
-                    Speed = speed,
-                    Distance = distance,
-                    RadiusStart = radius,
-                    RadiusEnd = radius,
-                    Phase = Move,
-                    Position = new Vector3d((Fixed64)x, Fixed64.Zero, (Fixed64)z),
-                    Forward = new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.One),
-                    Condition = -1,
-                    Match = TagMatch.None
-                };
-                if (rejectHits)
-                    shot.Tags.Add(1);
-                Shots.Add(shot);
-            }
-
-            Publish();
-        }
-
         /// <summary>把当前仍在飞的弹道复制出去。</summary>
         public static void CopyViews(List<ProjectileView> into)
         {

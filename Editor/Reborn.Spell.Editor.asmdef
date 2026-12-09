@@ -2,11 +2,7 @@
   "name": "reborn.spell.editor",
   "rootNamespace": "RebornFrame.Spell.Editor",
   "references": [
-    "reborn.spell",
-    "Unity.Entities",
-    "Unity.Collections",
-    "Unity.Burst",
-    "Unity.Mathematics"
+    "reborn.spell"
   ],
   "includePlatforms": [
     "Editor"
@@ -14,9 +10,7 @@
   "excludePlatforms": [],
   "allowUnsafeCode": false,
   "overrideReferences": false,
-  "precompiledReferences": [
-    "FixedMathSharp.dll"
-  ],
+  "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [],
   "versionDefines": [],
